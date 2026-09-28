@@ -154,7 +154,7 @@ button { cursor: pointer; }
 .stage { position: relative; min-width: 0; min-height: 0; }
 .stage canvas { display: block; }
 .stage-hud { position: absolute; inset: 0; pointer-events: none; }
-.hand-pip, .stage-controls, .fallback, .gesture-legend, .layer-hud { pointer-events: auto; }
+.hand-pip, .stage-controls, .fallback, .gesture-legend, .layer-hud, .skeleton-toast { pointer-events: auto; }
 .hand-pip {
   position: absolute;
   left: 14px;
@@ -212,6 +212,24 @@ button { cursor: pointer; }
   padding: 6px 12px;
 }
 .fallback { color: #f0d2ae; }
+.skeleton-toast {
+  position: absolute;
+  top: 56px;
+  left: 14px;
+  z-index: 4;
+  display: grid;
+  gap: 8px;
+  width: min(280px, calc(100% - 28px));
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(42, 24, 22, 0.92);
+  border: 1px solid rgba(224, 122, 114, 0.45);
+  color: #f3d2cc;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.skeleton-toast button { justify-self: start; }
 
 .eyebrow { margin: 0 0 6px; color: var(--teal); letter-spacing: 0.08em; text-transform: uppercase; font-size: 12px; }
 .detail-panel h2 { margin: 0 0 8px; font-family: Fraunces, Georgia, serif; font-size: 30px; font-weight: 560; }

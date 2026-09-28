@@ -53,7 +53,7 @@ export const packs: Pack[] = [
     'Full body',
     'Whole schematic mannequin',
     '/models/schematic-anatomy.glb',
-    { position: [0.62, 1.42, 2.7], target: [0, 1.15, 0], minDistance: 1.25, maxDistance: 6.2 },
+    { position: [0.85, 1.15, 3.45], target: [0, 0.9, 0], minDistance: 1.4, maxDistance: 8 },
     catalog,
   ),
   makePack(

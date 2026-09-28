@@ -700,6 +700,7 @@ export function App() {
             labelFor={labelFor}
             onSelect={selectStructure}
             resetToken={resetToken}
+            showSkeleton={packId === 'full'}
           />
           <div className="stage-hud">
             <HandTracker explode={explode} onPhase={onPhase} onLabel={onLabel} />

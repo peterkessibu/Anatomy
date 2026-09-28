@@ -126,4 +126,6 @@ The explain prompt asks for location, function, brief clinical relevance, and ne
 
 ## 3D models
 
-The GLB files in `public/models/` are original schematic teaching diagrams, not clinical scans. They are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). They are not derived from BodyParts3D, Z-Anatomy, or other anatomy libraries. Mesh names match the pack catalogs. Regenerate with `npm run model`. See `public/models/SOURCE.txt`.
+Schematic pack files (`public/models/schematic-*.glb`) are original teaching diagrams, not clinical scans. They are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). They are not derived from BodyParts3D, Z-Anatomy, or other anatomy libraries. Mesh names match the pack catalogs. Regenerate with `npm run model`. See `public/models/SOURCE.txt`.
+
+The full-body view also loads a reference skeleton from `/models/skeleton.glb` (Open3Dmodel, CC BY-SA 4.0, based on Z-Anatomy and BodyParts3D). It is centered, scaled to 1.8 units, and stands on y = 0. Draco decoding uses `/draco/`. If that file fails to load, a toast appears and the schematic mannequin stays usable. Credits are in `ATTRIBUTIONS.md` and `public/models/manifest.json`.

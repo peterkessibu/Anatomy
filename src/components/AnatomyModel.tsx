@@ -21,6 +21,7 @@ type AnatomyModelProps = {
   interactive: boolean
   labelFor: (id: string) => string | null
   onSelect: (id: string) => void
+  concealSchematicBones?: boolean
 }
 
 type LabelAnchor = {
@@ -46,6 +47,7 @@ export function AnatomyModel({
   interactive,
   labelFor,
   onSelect,
+  concealSchematicBones = false,
 }: AnatomyModelProps) {
   const { scene } = useGLTF(modelUrl)
   const cloned = useMemo(() => {
@@ -90,9 +92,12 @@ export function AnatomyModel({
         return
       }
       const visible = structureVisible(entry.system, peel)
-      object.visible = visible
-      object.userData.selectable = visible
       const diseased = Boolean(pathology && pathology.structureId === id && visible)
+      const emphasized =
+        id === highlightId || related.has(id) || id === hoverId || diseased || explode > 0
+      const yielded = concealSchematicBones && entry.system === 'bone' && visible && !emphasized
+      object.visible = visible && !yielded
+      object.userData.selectable = visible && !yielded
       object.position.set(
         rest.x + entry.explode[0] * explode + (diseased ? pathology!.offset[0] : 0),
         rest.y + entry.explode[1] * explode + (diseased ? pathology!.offset[1] : 0),
@@ -124,7 +129,7 @@ export function AnatomyModel({
           material.emissiveIntensity = hovered ? 0.22 : 0
         }
       }
-      if (!visible) return
+      if (!object.visible) return
       const text = labelFor(id)
       if (text) {
         nextLabels.push({
@@ -141,7 +146,7 @@ export function AnatomyModel({
       setLabels(nextLabels)
     })
     return () => cancelAnimationFrame(frame)
-  }, [byId, cloned, explode, highlightColor, highlightId, hoverId, labelFor, pathology, peel, relatedColor, relatedIds])
+  }, [byId, cloned, concealSchematicBones, explode, highlightColor, highlightId, hoverId, labelFor, pathology, peel, relatedColor, relatedIds])
 
   return (
     <>

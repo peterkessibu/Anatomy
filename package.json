@@ -7,8 +7,8 @@
     "model": "node scripts/build-anatomy-glb.mjs",
     "mediapipe": "node scripts/copy-mediapipe.mjs",
     "postinstall": "node scripts/copy-mediapipe.mjs",
-    "predev": "node scripts/copy-mediapipe.mjs",
-    "prebuild": "node scripts/build-anatomy-glb.mjs && node scripts/copy-mediapipe.mjs",
+    "predev": "node scripts/copy-mediapipe.mjs && node scripts/copy-draco.mjs",
+    "prebuild": "node scripts/build-anatomy-glb.mjs && node scripts/copy-mediapipe.mjs && node scripts/copy-draco.mjs",
     "dev": "vite --host --port 4317 --strictPort",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host --port 4317 --strictPort"

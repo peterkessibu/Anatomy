@@ -1,0 +1,16 @@
+{
+  "models": [
+    {
+      "id": "skeleton",
+      "file": "/models/skeleton.glb",
+      "system": "bone",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "author": "Open3Dmodel project (Paul Gobée, George J.R. Maat, Eungyeol Lee, and contributors), Leiden University Medical Center and partner anatomy departments",
+      "sourceUrl": "https://caskanatomy.info/open3dmodelfiles/overview-skeleton/overview-skeleton-glb.zip",
+      "upstreamFile": "overview-skeleton.glb",
+      "sha256": "e83543abb5c8de013a4bdcbf2c0536ae1ce92980c7aa7951c6aa3ddea804d10f",
+      "notes": "June 2025 Open3Dmodel overview skeleton. The file in this repo is the upstream Draco GLB renamed to skeleton.glb (byte-identical). It contains midline bones plus right-side bones and costal cartilages. The app mirrors Bones_right and Cartilages_right across X at load time, the same way the Open3D viewer does, so both sides are on screen. Upstream models are based on Z-Anatomy (CC BY-SA 4.0) and BodyParts3D (CC BY-SA 2.1 Japan). See ATTRIBUTIONS.md."
+    }
+  ]
+}
