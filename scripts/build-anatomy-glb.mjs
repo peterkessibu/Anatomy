@@ -3,7 +3,12 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const catalog = JSON.parse(readFileSync(resolve(root, 'src/data/catalog.json'), 'utf8'))
+const catalog = [
+  ...JSON.parse(readFileSync(resolve(root, 'src/data/catalog.json'), 'utf8')),
+  ...JSON.parse(readFileSync(resolve(root, 'src/data/coverings.json'), 'utf8')),
+]
+const SKIN = [0.86, 0.68, 0.56]
+const FASCIA = [0.74, 0.58, 0.56]
 
 const BONE = [0.93, 0.86, 0.74]
 const MUSCLE = [0.78, 0.36, 0.38]
@@ -239,6 +244,7 @@ function segment(id, a, b, radius, color) {
     rotation: quatFromToY(delta),
     scale: [1, 1, 1],
     color,
+    opacity: 1,
   }
 }
 
@@ -250,6 +256,7 @@ function ellipsoid(id, translation, scaleVec, color, frontCut = null) {
     rotation: [0, 0, 0, 1],
     scale: scaleVec,
     color,
+    opacity: 1,
   }
 }
 
@@ -306,6 +313,10 @@ function sideParts(side, sign) {
       0.032,
       [0.7, 0.32, 0.36],
     ),
+    { ...segment(`skin_arm_${prefix}`, shoulder, wrist, 0.058, SKIN), opacity: 0.34 },
+    { ...segment(`fascia_arm_${prefix}`, shoulder, wrist, 0.046, FASCIA), opacity: 0.42 },
+    { ...segment(`skin_leg_${prefix}`, hip, ankle, 0.068, SKIN), opacity: 0.34 },
+    { ...segment(`fascia_leg_${prefix}`, hip, ankle, 0.052, FASCIA), opacity: 0.42 },
   ]
 }
 
@@ -337,6 +348,10 @@ const parts = [
   ellipsoid('small_intestine', [0.01, 0.9, 0.06], [0.095, 0.058, 0.062], ORGAN.small_intestine),
   ...sideParts(right, -1),
   ...sideParts(left, 1),
+  { ...ellipsoid('skin_head', [0, 1.64, 0.02], [0.145, 0.168, 0.155], SKIN), opacity: 0.3 },
+  { ...ellipsoid('fascia_head', [0, 1.645, 0.01], [0.128, 0.15, 0.138], FASCIA), opacity: 0.38 },
+  { ...ellipsoid('skin_torso', [0, 1.16, 0.04], [0.24, 0.4, 0.19], SKIN), opacity: 0.28 },
+  { ...ellipsoid('fascia_torso', [0, 1.16, 0.03], [0.21, 0.36, 0.16], FASCIA), opacity: 0.36 },
   {
     id: 'pedestal',
     geometry: { kind: 'cylinder', radius: 0.46, height: 0.045 },
@@ -363,10 +378,10 @@ for (const entry of catalog) {
   }
 }
 
-const binChunks = []
+let binChunks = []
 let byteOffset = 0
-const bufferViews = []
-const accessors = []
+let bufferViews = []
+let accessors = []
 
 function align(size) {
   const pad = (size - (byteOffset % size)) % size
@@ -402,7 +417,7 @@ function u16(values) {
   return addBuffer(data, 34963)
 }
 
-const geometryCache = new Map()
+let geometryCache = new Map()
 
 function geometryKey(geometry) {
   return JSON.stringify(geometry)
@@ -458,29 +473,39 @@ function accessorForGeometry(geometry) {
   return record
 }
 
-const materials = []
-const materialIndex = new Map()
-function materialFor(color) {
-  const factor = [...color.map((channel) => srgbToLinear(channel)), 1]
+let materials = []
+let materialIndex = new Map()
+function materialFor(color, opacity = 1) {
+  const factor = [...color.map((channel) => srgbToLinear(channel)), opacity]
   const key = factor.map((value) => value.toFixed(5)).join(',')
   if (materialIndex.has(key)) return materialIndex.get(key)
   const index = materials.length
-  materials.push({
+  const material = {
     doubleSided: true,
     pbrMetallicRoughness: {
       baseColorFactor: factor,
       metallicFactor: 0.02,
-      roughnessFactor: 0.62,
+      roughnessFactor: 0.72,
     },
-  })
+  }
+  if (opacity < 0.99) material.alphaMode = 'BLEND'
+  materials.push(material)
   materialIndex.set(key, index)
   return index
 }
 
-const meshes = []
-const nodes = [{ name: 'schematic_mannequin', children: [] }]
+function emitGlb(partList, outPath) {
+  binChunks = []
+  byteOffset = 0
+  bufferViews = []
+  accessors = []
+  materials = []
+  materialIndex = new Map()
+  geometryCache = new Map()
+  const meshes = []
+  const nodes = [{ name: 'schematic_mannequin', children: [] }]
 
-for (const part of parts) {
+for (const part of partList) {
   const geom = accessorForGeometry(part.geometry)
   const meshIndex = meshes.length
   meshes.push({
@@ -489,7 +514,7 @@ for (const part of parts) {
       {
         attributes: { POSITION: geom.positionAccessor, NORMAL: geom.normalAccessor },
         indices: geom.indexAccessor,
-        material: materialFor(part.color),
+        material: materialFor(part.color, part.opacity ?? 1),
       },
     ],
   })
@@ -540,7 +565,32 @@ const binHeader = Buffer.alloc(8)
 binHeader.writeUInt32LE(binPadded.length, 0)
 binHeader.writeUInt32LE(0x004e4942, 4)
 
-const outPath = resolve(root, 'public/models/schematic-anatomy.glb')
 mkdirSync(dirname(outPath), { recursive: true })
 writeFileSync(outPath, Buffer.concat([header, jsonHeader, jsonBuffer, binHeader, binPadded]))
-console.log(`Wrote ${outPath} (${total} bytes, ${partIds.length} named structures)`)
+console.log(`Wrote ${outPath} (${total} bytes, ${partList.filter((part) => part.id !== 'pedestal').length} named structures)`)
+}
+
+emitGlb(parts, resolve(root, 'public/models/schematic-anatomy.glb'))
+const upperLimbIds = new Set([
+  'clavicle_left',
+  'clavicle_right',
+  'humerus_left',
+  'humerus_right',
+  'radius_left',
+  'radius_right',
+  'ulna_left',
+  'ulna_right',
+  'deltoid_left',
+  'deltoid_right',
+  'biceps_left',
+  'biceps_right',
+  'skin_arm_left',
+  'skin_arm_right',
+  'fascia_arm_left',
+  'fascia_arm_right',
+  'pedestal',
+])
+emitGlb(
+  parts.filter((part) => upperLimbIds.has(part.id)),
+  resolve(root, 'public/models/upper-limb.glb'),
+)

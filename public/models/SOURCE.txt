@@ -1,8 +1,11 @@
-Schematic anatomy mannequin (schematic-anatomy.glb)
+Schematic anatomy mannequin
+
+schematic-anatomy.glb is the full-body teaching diagram.
+upper-limb.glb is the same generator limited to the shoulder girdle, arm, forearm, and their skin and fascia.
 
 Original geometry created for Anatomy Lab as a teaching diagram.
 It is not a clinical scan and is not derived from BodyParts3D, Z-Anatomy, or other anatomy libraries.
 Dedicated to the public domain under CC0 1.0 Universal.
 
-Mesh names match src/data/catalog.json.
-Regenerate with: npm run model
+Mesh names match src/data/catalog.json and src/data/coverings.json.
+Regenerate both files with: npm run model

@@ -3,28 +3,28 @@ import { useEffect } from 'react'
 import type { RefObject } from 'react'
 import { Spherical, Vector3 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
+import type { CameraFrame } from '../data/packs.ts'
 import { bridge } from '../lib/bridge.ts'
 
 type CameraRigProps = {
   controlsRef: RefObject<OrbitControlsImpl | null>
   resetToken: number
+  frame: CameraFrame
 }
 
-const HOME_POSITION = new Vector3(0.62, 1.42, 2.7)
-const HOME_TARGET = new Vector3(0, 1.15, 0)
 const spherical = new Spherical()
 const offset = new Vector3()
 
-export function CameraRig({ controlsRef, resetToken }: CameraRigProps) {
+export function CameraRig({ controlsRef, resetToken, frame }: CameraRigProps) {
   const camera = useThree((state) => state.camera)
 
   useEffect(() => {
     const controls = controlsRef.current
     if (!controls) return
-    camera.position.copy(HOME_POSITION)
-    controls.target.copy(HOME_TARGET)
+    camera.position.set(frame.position[0], frame.position[1], frame.position[2])
+    controls.target.set(frame.target[0], frame.target[1], frame.target[2])
     controls.update()
-  }, [camera, controlsRef, resetToken])
+  }, [camera, controlsRef, frame, resetToken])
 
   useEffect(() => {
     const apply = (mutate: (radiusScale: number, theta: number, phi: number) => void) => {
@@ -34,7 +34,7 @@ export function CameraRig({ controlsRef, resetToken }: CameraRigProps) {
       spherical.setFromVector3(offset)
       mutate(spherical.radius, spherical.theta, spherical.phi)
       spherical.phi = Math.max(0.35, Math.min(Math.PI - 0.35, spherical.phi))
-      spherical.radius = Math.max(1.25, Math.min(6.2, spherical.radius))
+      spherical.radius = Math.max(0.45, Math.min(6.2, spherical.radius))
       offset.setFromSpherical(spherical)
       camera.position.copy(controls.target).add(offset)
       camera.lookAt(controls.target)

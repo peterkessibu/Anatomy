@@ -1,18 +1,19 @@
 import { useMemo, useState } from 'react'
-import { catalog, systemLabel, type SystemName } from '../catalog.ts'
+import { systemLabel, type Structure, type SystemName } from '../catalog.ts'
 
-const order: SystemName[] = ['bone', 'muscle', 'organ']
+const order: SystemName[] = ['bone', 'muscle', 'organ', 'covering']
 
 type StructureListProps = {
+  structures: Structure[]
   selectedId: string
   onSelect: (id: string) => void
 }
 
-export function StructureList({ selectedId, onSelect }: StructureListProps) {
+export function StructureList({ structures, selectedId, onSelect }: StructureListProps) {
   const [query, setQuery] = useState('')
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    return catalog.filter((structure) => {
+    return structures.filter((structure) => {
       if (!needle) return true
       return (
         structure.name.toLowerCase().includes(needle) ||
@@ -20,7 +21,7 @@ export function StructureList({ selectedId, onSelect }: StructureListProps) {
         structure.system.includes(needle)
       )
     })
-  }, [query])
+  }, [query, structures])
 
   return (
     <aside className="panel list-panel">

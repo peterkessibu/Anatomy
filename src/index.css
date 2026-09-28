@@ -33,7 +33,8 @@ button { cursor: pointer; }
 .topbar {
   display: flex;
   align-items: center;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 16px 24px;
   padding: 12px 18px;
   border-bottom: 1px solid var(--line);
 }
@@ -63,7 +64,27 @@ button { cursor: pointer; }
   background: transparent;
   color: var(--muted);
   border-radius: 999px;
-  padding: 7px 16px;
+  padding: 7px 12px;
+  font-size: 14px;
+}
+.due-count {
+  font-style: normal;
+  margin-left: 6px;
+  font-size: 12px;
+}
+.pack-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pack-select select {
+  border: 1px solid var(--line);
+  background: #101820;
+  color: var(--text);
+  border-radius: 999px;
+  padding: 7px 12px;
 }
 .modes button[aria-selected="true"] {
   background: var(--teal);
@@ -141,6 +162,7 @@ button { cursor: pointer; }
 .swatch-bone { background: var(--bone); }
 .swatch-muscle { background: #c45458; }
 .swatch-organ { background: #d27a62; }
+.swatch-covering { background: #8fbfc4; }
 .list-panel { padding-bottom: 8px; }
 .list-panel > h2, .quiz-help, .list-panel .catalog-note { padding-left: 16px; padding-right: 16px; }
 
@@ -161,11 +183,42 @@ button { cursor: pointer; }
 .hand-stage { position: relative; border-radius: 10px; overflow: hidden; background: #070b10; aspect-ratio: 4 / 3; }
 .hand-stage video, .hand-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
 .hand-pip p { margin: 8px 4px 4px; font-size: 12px; color: var(--muted); }
-.hand-pip button, .stage-controls button, .neighbors button, .quiz-actions button, .choices button {
+.hand-pip button, .stage-controls button, .neighbors button, .quiz-actions button, .choices button, .grade-row button, .kind-switch button, .case-list button, .layer-hud button {
   border: 1px solid var(--line);
   background: var(--panel-2);
   border-radius: 999px;
   padding: 7px 12px;
+}
+.stage-controls button[aria-pressed="true"], .layer-hud button[aria-pressed="true"], .kind-switch button[aria-pressed="true"] {
+  background: var(--teal);
+  color: #06241f;
+  border-color: transparent;
+  font-weight: 600;
+}
+.layer-hud {
+  position: absolute;
+  top: 52px;
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: auto;
+}
+.kind-switch, .grade-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.case-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; }
+.case-list button { width: 100%; text-align: left; border-radius: 12px; }
+.case-list button.is-selected { background: #1c3336; }
+.chip {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 13px;
+  color: var(--bone);
 }
 .stage-controls {
   position: absolute;
@@ -174,8 +227,11 @@ button { cursor: pointer; }
   transform: translateX(-50%);
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
   padding: 8px 12px;
+  max-width: calc(100% - 28px);
   border-radius: 999px;
   background: rgba(10, 16, 22, 0.82);
   border: 1px solid var(--line);
