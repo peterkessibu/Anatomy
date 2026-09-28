@@ -1,0 +1,159 @@
+import { FilesetResolver, HandLandmarker, type HandLandmarker as HandLandmarkerType } from '@mediapipe/tasks-vision'
+import { useEffect, useRef, useState } from 'react'
+import { bridge } from '../lib/bridge.ts'
+import { createGestureMemory, stepGesture, type Landmark } from '../lib/gestures.ts'
+
+export type CameraPhase = 'starting' | 'live' | 'denied' | 'error'
+
+type HandTrackerProps = {
+  explode: number
+  onPhase: (phase: CameraPhase) => void
+  onLabel: (label: string) => void
+}
+
+const WASM_BASE = '/mediapipe'
+const MODEL_PATH = '/mediapipe/hand_landmarker.task'
+
+export function HandTracker({ explode, onPhase, onLabel }: HandTrackerProps) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const explodeRef = useRef(explode)
+  const [hint, setHint] = useState('Starting camera…')
+  const [retry, setRetry] = useState(0)
+
+  useEffect(() => {
+    explodeRef.current = explode
+  }, [explode])
+
+  useEffect(() => {
+    const video = videoRef.current
+    const canvas = canvasRef.current
+    if (!video || !canvas) return
+
+    let stopped = false
+    let frame = 0
+    let landmarker: HandLandmarkerType | null = null
+    const memory = createGestureMemory()
+    const context = canvas.getContext('2d')
+
+    const setPhase = (phase: CameraPhase, message: string) => {
+      if (stopped) return
+      setHint(message)
+      onPhase(phase)
+    }
+
+    const drawHand = (landmarks: Landmark[]) => {
+      if (!context) return
+      const width = canvas.width
+      const height = canvas.height
+      context.clearRect(0, 0, width, height)
+      context.lineWidth = 2
+      context.strokeStyle = 'rgba(61, 206, 180, 0.9)'
+      context.fillStyle = '#f3e6d4'
+      context.beginPath()
+      for (const connection of HandLandmarker.HAND_CONNECTIONS) {
+        const start = landmarks[connection.start]
+        const end = landmarks[connection.end]
+        if (!start || !end) continue
+        context.moveTo(start.x * width, start.y * height)
+        context.lineTo(end.x * width, end.y * height)
+      }
+      context.stroke()
+      for (const landmark of landmarks) {
+        context.beginPath()
+        context.arc(landmark.x * width, landmark.y * height, 3.2, 0, Math.PI * 2)
+        context.fill()
+      }
+    }
+
+    const loop = () => {
+      if (stopped) return
+      frame = requestAnimationFrame(loop)
+      if (!landmarker || video.readyState < 2) return
+      const result = landmarker.detectForVideo(video, performance.now())
+      const landmarks = (result.landmarks[0] as Landmark[] | undefined) ?? null
+      if (landmarks && context) drawHand(landmarks)
+      else context?.clearRect(0, 0, canvas.width, canvas.height)
+      const step = stepGesture(landmarks, memory, performance.now(), explodeRef.current)
+      if (step.orbitX || step.orbitY) bridge.orbit?.(step.orbitX, step.orbitY)
+      if (step.zoom) bridge.zoom?.(step.zoom)
+      if (step.explode != null) bridge.explode?.(step.explode)
+      if (step.select) bridge.select?.()
+      if (step.reset) bridge.reset?.()
+      onLabel(landmarks ? step.label : 'Show your hand')
+    }
+
+    const start = async () => {
+      setPhase('starting', 'Starting camera…')
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+        })
+        if (stopped) {
+          for (const track of stream.getTracks()) track.stop()
+          return
+        }
+        video.srcObject = stream
+        await video.play()
+        canvas.width = video.videoWidth || 640
+        canvas.height = video.videoHeight || 480
+        const vision = await FilesetResolver.forVisionTasks(WASM_BASE)
+        try {
+          landmarker = await HandLandmarker.createFromOptions(vision, {
+            baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'GPU' },
+            runningMode: 'VIDEO',
+            numHands: 1,
+          })
+        } catch {
+          landmarker = await HandLandmarker.createFromOptions(vision, {
+            baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'CPU' },
+            runningMode: 'VIDEO',
+            numHands: 1,
+          })
+        }
+        if (stopped) return
+        setPhase('live', 'Hand tracking on')
+        onLabel('Show your hand')
+        frame = requestAnimationFrame(loop)
+      } catch (error) {
+        const denied = error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'SecurityError')
+        setPhase(
+          denied ? 'denied' : 'error',
+          denied
+            ? 'Camera blocked. Use the mouse: drag to orbit, scroll to zoom, click to select.'
+            : 'Hand tracking failed to load. Mouse controls are active.',
+        )
+        onLabel(denied ? 'Camera off' : 'Mouse only')
+      }
+    }
+
+    void start()
+
+    return () => {
+      stopped = true
+      cancelAnimationFrame(frame)
+      landmarker?.close()
+      const stream = video.srcObject
+      if (stream instanceof MediaStream) {
+        for (const track of stream.getTracks()) track.stop()
+      }
+      video.srcObject = null
+    }
+  }, [onLabel, onPhase, retry])
+
+  return (
+    <div className="hand-pip">
+      <div className="hand-stage">
+        <video ref={videoRef} muted playsInline autoPlay />
+        <canvas ref={canvasRef} />
+      </div>
+      <p>{hint}</p>
+      {hint.startsWith('Camera blocked') || hint.startsWith('Hand tracking failed') ? (
+        <button type="button" onClick={() => setRetry((value) => value + 1)}>
+          Try camera again
+        </button>
+      ) : null}
+    </div>
+  )
+}

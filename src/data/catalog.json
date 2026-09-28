@@ -1,0 +1,422 @@
+[
+  {
+    "id": "skull",
+    "name": "Skull",
+    "system": "bone",
+    "region": "Head",
+    "note": "Bony case of the brain and scaffold of the face. The neurocranium encloses the cranial cavity; the facial skeleton frames the orbits, nasal cavity, and jaw.",
+    "neighbors": ["brain", "mandible", "cervical_spine"],
+    "explode": [0, 0.22, 0],
+    "quiz": true
+  },
+  {
+    "id": "mandible",
+    "name": "Mandible",
+    "system": "bone",
+    "region": "Head",
+    "note": "The lower jaw. It meets the temporal bone at the temporomandibular joints and carries the lower teeth. Muscles of mastication move it.",
+    "neighbors": ["skull", "cervical_spine"],
+    "explode": [0, -0.02, 0.2],
+    "quiz": false
+  },
+  {
+    "id": "brain",
+    "name": "Brain",
+    "system": "organ",
+    "region": "Head",
+    "note": "The central organ of the nervous system, sitting in the cranial cavity. Cerebrum, cerebellum, and brainstem are continuous with the spinal cord at the foramen magnum.",
+    "neighbors": ["skull", "cervical_spine"],
+    "explode": [0, 0.16, 0.28],
+    "quiz": true
+  },
+  {
+    "id": "cervical_spine",
+    "name": "Cervical spine",
+    "system": "bone",
+    "region": "Neck",
+    "note": "Seven cervical vertebrae. They support the skull, allow nodding and rotation, and transmit the spinal cord. The vertebral arteries ascend through the transverse foramina.",
+    "neighbors": ["skull", "mandible", "ribcage"],
+    "explode": [0, 0.06, -0.16],
+    "quiz": false
+  },
+  {
+    "id": "clavicle_left",
+    "name": "Left clavicle",
+    "system": "bone",
+    "region": "Shoulder",
+    "note": "The left collarbone, a strut from the sternum to the shoulder. It holds the upper limb away from the trunk and is subcutaneous along its full length.",
+    "neighbors": ["sternum", "humerus_left", "deltoid_left"],
+    "explode": [0.22, 0.12, 0.04],
+    "quiz": false
+  },
+  {
+    "id": "clavicle_right",
+    "name": "Right clavicle",
+    "system": "bone",
+    "region": "Shoulder",
+    "note": "The right collarbone. It transmits force from the upper limb to the axial skeleton and protects the neurovascular structures passing into the axilla.",
+    "neighbors": ["sternum", "humerus_right", "deltoid_right"],
+    "explode": [-0.22, 0.12, 0.04],
+    "quiz": false
+  },
+  {
+    "id": "sternum",
+    "name": "Sternum",
+    "system": "bone",
+    "region": "Thorax",
+    "note": "Flat bone in the anterior midline of the chest: manubrium, body, and xiphoid process. The clavicles and upper costal cartilages attach here.",
+    "neighbors": ["clavicle_left", "clavicle_right", "ribcage", "heart"],
+    "explode": [0, 0.02, 0.28],
+    "quiz": true
+  },
+  {
+    "id": "ribcage",
+    "name": "Rib cage",
+    "system": "bone",
+    "region": "Thorax",
+    "note": "Twelve pairs of ribs plus the thoracic spine and costal cartilages, drawn here as one teaching shell. It protects the heart and lungs and moves with breathing.",
+    "neighbors": ["sternum", "heart", "lung_left", "lung_right"],
+    "explode": [0, 0.04, -0.08],
+    "quiz": false
+  },
+  {
+    "id": "humerus_left",
+    "name": "Left humerus",
+    "system": "bone",
+    "region": "Upper limb",
+    "note": "Bone of the left arm. The head sits at the shoulder; the condyles form the elbow with the radius and ulna.",
+    "neighbors": ["clavicle_left", "radius_left", "ulna_left", "deltoid_left", "biceps_left"],
+    "explode": [0.26, 0.02, 0],
+    "quiz": true
+  },
+  {
+    "id": "humerus_right",
+    "name": "Right humerus",
+    "system": "bone",
+    "region": "Upper limb",
+    "note": "Bone of the right arm, from shoulder to elbow. The deltoid tuberosity and the radial groove are relationships students use to organize the arm compartments.",
+    "neighbors": ["clavicle_right", "radius_right", "ulna_right", "deltoid_right", "biceps_right"],
+    "explode": [-0.26, 0.02, 0],
+    "quiz": false
+  },
+  {
+    "id": "radius_left",
+    "name": "Left radius",
+    "system": "bone",
+    "region": "Upper limb",
+    "note": "Lateral bone of the left forearm in anatomical position. It rotates around the ulna during pronation and supination and carries the wrist joint.",
+    "neighbors": ["humerus_left", "ulna_left", "biceps_left"],
+    "explode": [0.32, -0.06, 0.06],
+    "quiz": false
+  },
+  {
+    "id": "radius_right",
+    "name": "Right radius",
+    "system": "bone",
+    "region": "Upper limb",
+    "note": "Lateral bone of the right forearm. The biceps tendon inserts on the radial tuberosity, so the biceps both flexes and supinates.",
+    "neighbors": ["humerus_right", "ulna_right", "biceps_right"],
+    "explode": [-0.32, -0.06, 0.06],
+    "quiz": false
+  },
+  {
+    "id": "ulna_left",
+    "name": "Left ulna",
+    "system": "bone",
+    "region": "Upper limb",
+    "note": "Medial bone of the left forearm. The olecranon forms the point of the elbow; the ulna is stable during pronation while the radius swings around it.",
+    "neighbors": ["humerus_left", "radius_left"],
+    "explode": [0.3, -0.06, -0.06],
+    "quiz": false
+  },
+  {
+    "id": "ulna_right",
+    "name": "Right ulna",
+    "system": "bone",
+    "region": "Upper limb",
+    "note": "Medial bone of the right forearm and the main bony partner of the humerus at the elbow hinge.",
+    "neighbors": ["humerus_right", "radius_right"],
+    "explode": [-0.3, -0.06, -0.06],
+    "quiz": false
+  },
+  {
+    "id": "pelvis",
+    "name": "Pelvis",
+    "system": "bone",
+    "region": "Pelvis",
+    "note": "Ring of hip bones (ilium, ischium, pubis) plus the sacrum. It transfers weight from the trunk to the femurs and protects pelvic viscera.",
+    "neighbors": ["femur_left", "femur_right", "small_intestine", "rectus_abdominis"],
+    "explode": [0, -0.06, 0],
+    "quiz": true
+  },
+  {
+    "id": "femur_left",
+    "name": "Left femur",
+    "system": "bone",
+    "region": "Lower limb",
+    "note": "Bone of the left thigh and the longest bone in the body. The head fits the acetabulum; the condyles meet the tibia at the knee.",
+    "neighbors": ["pelvis", "patella_left", "tibia_left", "quadriceps_left"],
+    "explode": [0.2, -0.02, 0],
+    "quiz": false
+  },
+  {
+    "id": "femur_right",
+    "name": "Right femur",
+    "system": "bone",
+    "region": "Lower limb",
+    "note": "Bone of the right thigh. Neck fractures and the blood supply through the retinacular arteries are classic clinical relationships of the proximal femur.",
+    "neighbors": ["pelvis", "patella_right", "tibia_right", "quadriceps_right"],
+    "explode": [-0.2, -0.02, 0],
+    "quiz": true
+  },
+  {
+    "id": "patella_left",
+    "name": "Left patella",
+    "system": "bone",
+    "region": "Lower limb",
+    "note": "Sesamoid bone in the left quadriceps tendon. It increases the lever arm of knee extension and articulates with the femoral trochlea.",
+    "neighbors": ["femur_left", "tibia_left", "quadriceps_left"],
+    "explode": [0.16, 0, 0.2],
+    "quiz": false
+  },
+  {
+    "id": "patella_right",
+    "name": "Right patella",
+    "system": "bone",
+    "region": "Lower limb",
+    "note": "Sesamoid bone in the right quadriceps tendon, sitting on the front of the knee.",
+    "neighbors": ["femur_right", "tibia_right", "quadriceps_right"],
+    "explode": [-0.16, 0, 0.2],
+    "quiz": false
+  },
+  {
+    "id": "tibia_left",
+    "name": "Left tibia",
+    "system": "bone",
+    "region": "Lower limb",
+    "note": "Medial and weight-bearing bone of the left leg. The tibial plateau meets the femur; the medial malleolus forms the inner ankle.",
+    "neighbors": ["femur_left", "fibula_left", "patella_left", "gastrocnemius_left"],
+    "explode": [0.16, -0.08, 0.04],
+    "quiz": true
+  },
+  {
+    "id": "tibia_right",
+    "name": "Right tibia",
+    "system": "bone",
+    "region": "Lower limb",
+    "note": "Medial weight-bearing bone of the right leg. Shin pain and plateau fractures are localized to this subcutaneous anterior border.",
+    "neighbors": ["femur_right", "fibula_right", "patella_right", "gastrocnemius_right"],
+    "explode": [-0.16, -0.08, 0.04],
+    "quiz": false
+  },
+  {
+    "id": "fibula_left",
+    "name": "Left fibula",
+    "system": "bone",
+    "region": "Lower limb",
+    "note": "Slender lateral bone of the left leg. It is not a major weight-bearer; it anchors muscles and forms the lateral malleolus of the ankle.",
+    "neighbors": ["tibia_left", "femur_left", "gastrocnemius_left"],
+    "explode": [0.24, -0.08, -0.04],
+    "quiz": false
+  },
+  {
+    "id": "fibula_right",
+    "name": "Right fibula",
+    "system": "bone",
+    "region": "Lower limb",
+    "note": "Slender lateral bone of the right leg, ending as the lateral malleolus.",
+    "neighbors": ["tibia_right", "femur_right", "gastrocnemius_right"],
+    "explode": [-0.24, -0.08, -0.04],
+    "quiz": false
+  },
+  {
+    "id": "deltoid_left",
+    "name": "Left deltoid",
+    "system": "muscle",
+    "region": "Shoulder",
+    "note": "Caps the left shoulder. The middle fibers abduct the arm once the supraspinatus has started the motion. Innervated by the axillary nerve.",
+    "neighbors": ["humerus_left", "clavicle_left", "pectoralis_major"],
+    "explode": [0.34, 0.1, 0.06],
+    "quiz": true
+  },
+  {
+    "id": "deltoid_right",
+    "name": "Right deltoid",
+    "system": "muscle",
+    "region": "Shoulder",
+    "note": "Caps the right shoulder and abducts the arm. The axillary nerve and posterior humeral circumflex artery wind around the surgical neck just deep to it.",
+    "neighbors": ["humerus_right", "clavicle_right", "pectoralis_major"],
+    "explode": [-0.34, 0.1, 0.06],
+    "quiz": false
+  },
+  {
+    "id": "pectoralis_major",
+    "name": "Pectoralis major",
+    "system": "muscle",
+    "region": "Thorax",
+    "note": "Broad chest muscle from clavicle, sternum, and costal cartilages to the humerus. It flexes, adducts, and medially rotates the arm.",
+    "neighbors": ["sternum", "clavicle_left", "clavicle_right", "humerus_left", "humerus_right"],
+    "explode": [0, 0.08, 0.32],
+    "quiz": true
+  },
+  {
+    "id": "biceps_left",
+    "name": "Left biceps brachii",
+    "system": "muscle",
+    "region": "Upper limb",
+    "note": "Anterior muscle of the left arm. It flexes the elbow and supinates the forearm, and its long head crosses the shoulder. Musculocutaneous nerve.",
+    "neighbors": ["humerus_left", "radius_left", "deltoid_left"],
+    "explode": [0.3, 0.02, 0.16],
+    "quiz": false
+  },
+  {
+    "id": "biceps_right",
+    "name": "Right biceps brachii",
+    "system": "muscle",
+    "region": "Upper limb",
+    "note": "Anterior muscle of the right arm. The tendon of the long head runs in the intertubercular groove; the distal tendon inserts on the radial tuberosity.",
+    "neighbors": ["humerus_right", "radius_right", "deltoid_right"],
+    "explode": [-0.3, 0.02, 0.16],
+    "quiz": true
+  },
+  {
+    "id": "rectus_abdominis",
+    "name": "Rectus abdominis",
+    "system": "muscle",
+    "region": "Abdomen",
+    "note": "Paired vertical strap on the anterior abdominal wall, divided by tendinous intersections. It flexes the trunk and compresses the abdomen. The linea alba separates left and right.",
+    "neighbors": ["ribcage", "sternum", "pelvis", "small_intestine"],
+    "explode": [0, 0, 0.3],
+    "quiz": false
+  },
+  {
+    "id": "quadriceps_left",
+    "name": "Left quadriceps femoris",
+    "system": "muscle",
+    "region": "Lower limb",
+    "note": "Four-headed extensor of the left knee on the front of the thigh. Rectus femoris also flexes the hip. Femoral nerve. The tendon encloses the patella.",
+    "neighbors": ["femur_left", "patella_left", "pelvis"],
+    "explode": [0.22, 0, 0.18],
+    "quiz": false
+  },
+  {
+    "id": "quadriceps_right",
+    "name": "Right quadriceps femoris",
+    "system": "muscle",
+    "region": "Lower limb",
+    "note": "Extensor group of the right knee. A favored intramuscular injection site is vastus lateralis, lateral to this mass.",
+    "neighbors": ["femur_right", "patella_right", "pelvis"],
+    "explode": [-0.22, 0, 0.18],
+    "quiz": false
+  },
+  {
+    "id": "gastrocnemius_left",
+    "name": "Left gastrocnemius",
+    "system": "muscle",
+    "region": "Lower limb",
+    "note": "Superficial calf muscle of the left leg. Two heads cross the knee, so it plantarflexes the ankle and helps flex the knee. Tibial nerve. Joins soleus in the Achilles tendon.",
+    "neighbors": ["femur_left", "tibia_left", "fibula_left"],
+    "explode": [0.18, -0.08, -0.18],
+    "quiz": false
+  },
+  {
+    "id": "gastrocnemius_right",
+    "name": "Right gastrocnemius",
+    "system": "muscle",
+    "region": "Lower limb",
+    "note": "Superficial calf muscle of the right leg, forming the bulge of the calf and inserting via the calcaneal tendon.",
+    "neighbors": ["femur_right", "tibia_right", "fibula_right"],
+    "explode": [-0.18, -0.08, -0.18],
+    "quiz": false
+  },
+  {
+    "id": "heart",
+    "name": "Heart",
+    "system": "organ",
+    "region": "Thorax",
+    "note": "Muscular pump in the middle mediastinum, lying a little to the left of the midline behind the sternum. Right chambers face anteriorly; the apex points down and to the left.",
+    "neighbors": ["sternum", "lung_left", "lung_right", "ribcage"],
+    "explode": [0.06, 0.04, 0.38],
+    "quiz": true
+  },
+  {
+    "id": "lung_left",
+    "name": "Left lung",
+    "system": "organ",
+    "region": "Thorax",
+    "note": "The left lung has two lobes and a cardiac notch that makes room for the heart. The hilum carries the bronchus, pulmonary vessels, and bronchial vessels.",
+    "neighbors": ["heart", "ribcage", "lung_right"],
+    "explode": [0.28, 0.08, 0.12],
+    "quiz": true
+  },
+  {
+    "id": "lung_right",
+    "name": "Right lung",
+    "system": "organ",
+    "region": "Thorax",
+    "note": "The right lung has three lobes (upper, middle, lower) separated by oblique and horizontal fissures. It is shorter than the left because the liver rises beneath it.",
+    "neighbors": ["heart", "ribcage", "liver", "lung_left"],
+    "explode": [-0.28, 0.08, 0.12],
+    "quiz": false
+  },
+  {
+    "id": "liver",
+    "name": "Liver",
+    "system": "organ",
+    "region": "Abdomen",
+    "note": "Largest solid organ, mostly in the right upper quadrant under the diaphragm. It processes nutrients, makes bile, and synthesizes plasma proteins. The gallbladder sits on its underside.",
+    "neighbors": ["lung_right", "ribcage", "stomach", "kidney_right"],
+    "explode": [-0.2, -0.02, 0.26],
+    "quiz": true
+  },
+  {
+    "id": "stomach",
+    "name": "Stomach",
+    "system": "organ",
+    "region": "Abdomen",
+    "note": "J-shaped organ in the left upper quadrant. It stores and churns food and begins protein digestion. The esophagus enters at the cardia; the pylorus leads to the duodenum.",
+    "neighbors": ["liver", "spleen", "heart", "small_intestine"],
+    "explode": [0.16, 0, 0.26],
+    "quiz": true
+  },
+  {
+    "id": "spleen",
+    "name": "Spleen",
+    "system": "organ",
+    "region": "Abdomen",
+    "note": "Soft lymphoid organ against the left posterolateral abdominal wall, under ribs 9–11. It filters blood and mounts immune responses. It is easily injured by left lower rib fractures.",
+    "neighbors": ["stomach", "kidney_left", "lung_left"],
+    "explode": [0.28, 0.04, -0.08],
+    "quiz": false
+  },
+  {
+    "id": "kidney_left",
+    "name": "Left kidney",
+    "system": "organ",
+    "region": "Abdomen",
+    "note": "Retroperitoneal on the left, about T12–L3. It filters plasma to make urine. The left kidney sits a little higher than the right and is related to the spleen and pancreas.",
+    "neighbors": ["spleen", "stomach", "small_intestine"],
+    "explode": [0.26, -0.02, -0.16],
+    "quiz": false
+  },
+  {
+    "id": "kidney_right",
+    "name": "Right kidney",
+    "system": "organ",
+    "region": "Abdomen",
+    "note": "Retroperitoneal on the right, slightly lower than the left because of the liver. Urine leaves through the ureter to the bladder.",
+    "neighbors": ["liver", "small_intestine"],
+    "explode": [-0.26, -0.04, -0.16],
+    "quiz": true
+  },
+  {
+    "id": "small_intestine",
+    "name": "Small intestine",
+    "system": "organ",
+    "region": "Abdomen",
+    "note": "Duodenum, jejunum, and ileum, coiled in the central abdomen. Most chemical digestion and nutrient absorption happen here. The mesentery tethers the jejunum and ileum.",
+    "neighbors": ["stomach", "liver", "pelvis", "rectus_abdominis"],
+    "explode": [0.02, -0.08, 0.3],
+    "quiz": false
+  }
+]
