@@ -46,7 +46,6 @@ export function Viewport({
 
   return (
     <Canvas
-      key={modelUrl}
       camera={{ position: frame.position, fov: 36, near: 0.05, far: 40 }}
       dpr={[1, 1.75]}
       gl={{ antialias: true, alpha: false }}

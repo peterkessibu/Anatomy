@@ -125,6 +125,28 @@ export function App() {
   }, [layers, peel])
 
   useEffect(() => {
+    const current = pack.byId[selectedId]
+    if (current && structureVisible(current.system, peel)) return
+    const next = pack.structures.find((structure) => structureVisible(structure.system, peel))
+    if (next) setSelectedId(next.id)
+  }, [pack, peel, selectedId])
+
+  const selectStructure = useCallback(
+    (id: string) => {
+      const structure = pack.byId[id]
+      if (!structure) return
+      if (!structureVisible(structure.system, peel)) {
+        if (structure.system === 'skin') setPeel('skin')
+        else if (structure.system === 'fascia') setPeel('fascia')
+        else if (structure.system === 'bone') setPeel('bone')
+        else setPeel('all')
+      }
+      setSelectedId(id)
+    },
+    [pack, peel],
+  )
+
+  useEffect(() => {
     bridge.explode = (value) => setExplode(Math.max(0, Math.min(1, value)))
     bridge.reset = () => resetView()
     bridge.peel = (direction) => {
@@ -214,6 +236,7 @@ export function App() {
     setReviewLive(false)
     setMode('quiz')
     setExplode(0.45)
+    setPeel('all')
     const first = built[0]
     if (first) setSelectedId(first.answerId)
   }, [pack])
@@ -269,6 +292,7 @@ export function App() {
     setCompareLive(built.length > 0)
     setCompareKind('laterality')
     setMode('compare')
+    setPeel('all')
     const first = built[0]
     if (first) setSelectedId(first.structureId)
   }, [pack])
@@ -414,7 +438,7 @@ export function App() {
   const pairCount = lateralityPool(pack.id, pack.structures).length
 
   let left: ReactNode = (
-    <StructureList structures={pack.structures} selectedId={selectedId} peel={peel} onSelect={setSelectedId} />
+        <StructureList structures={pack.structures} selectedId={selectedId} peel={peel} onSelect={selectStructure} />
   )
   if (mode === 'quiz') left = <QuizIntro />
   if (mode === 'review') {
@@ -446,7 +470,7 @@ export function App() {
     )
   }
   if (mode === 'socratic') {
-    left = <StructureList structures={pack.structures} selectedId={selectedId} peel={peel} onSelect={setSelectedId} />
+    left = <StructureList structures={pack.structures} selectedId={selectedId} peel={peel} onSelect={selectStructure} />
   }
 
   let right: ReactNode = null
@@ -462,7 +486,7 @@ export function App() {
           setNotes(next)
           saveNotes(next)
         }}
-        onSelect={setSelectedId}
+        onSelect={selectStructure}
       />
     )
   } else if ((mode === 'quiz' || (mode === 'review' && reviewLive)) && (questions.length || finished)) {
@@ -623,13 +647,14 @@ export function App() {
             type="button"
             role="tab"
             aria-selected={mode === 'review'}
+            aria-label={due.length ? `Review, ${due.length} due today` : 'Review'}
             onClick={() => {
               setReviewLive(false)
               setFinished(false)
               setMode('review')
             }}
           >
-            Review
+            <span>Review</span>
             {due.length ? <span className="due-badge">{due.length}</span> : null}
           </button>
           <button type="button" role="tab" aria-selected={mode === 'cases'} onClick={() => setMode('cases')}>
@@ -673,7 +698,7 @@ export function App() {
             pathology={pathology}
             interactive={interactive}
             labelFor={labelFor}
-            onSelect={setSelectedId}
+            onSelect={selectStructure}
             resetToken={resetToken}
           />
           <div className="stage-hud">

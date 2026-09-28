@@ -1,6 +1,6 @@
 import { Html, useGLTF } from '@react-three/drei'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Color, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three'
 import type { Structure } from '../catalog.ts'
 import { bridge } from '../lib/bridge.ts'
@@ -71,6 +71,7 @@ export function AnatomyModel({
   }, [scene])
   const [hoverId, setHoverId] = useState<string | null>(null)
   const [labels, setLabels] = useState<LabelAnchor[]>([])
+  const labelSignature = useRef('')
 
   useLayoutEffect(() => {
     const nextLabels: LabelAnchor[] = []
@@ -133,7 +134,13 @@ export function AnatomyModel({
         })
       }
     })
-    setLabels(nextLabels)
+    const signature = nextLabels.map((label) => `${label.id}:${label.text}:${label.position.map((value) => value.toFixed(3)).join(',')}`).join('|')
+    if (signature === labelSignature.current) return
+    const frame = requestAnimationFrame(() => {
+      labelSignature.current = signature
+      setLabels(nextLabels)
+    })
+    return () => cancelAnimationFrame(frame)
   }, [byId, cloned, explode, highlightColor, highlightId, hoverId, labelFor, pathology, peel, relatedColor, relatedIds])
 
   return (
