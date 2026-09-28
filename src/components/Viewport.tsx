@@ -72,7 +72,18 @@ export function Viewport({
       <directionalLight position={[3.2, 5.2, 2.4]} intensity={2.1} color="#f7f4ee" />
       <directionalLight position={[-2.4, 3.2, -4.8]} intensity={1.15} color="#d7e6f4" />
       <pointLight position={[0, 1.3, 1.6]} intensity={0.45} color="#ffd2bf" distance={6} />
-      <SkeletonMesh visible={skeletonVisible} onReady={onSkeletonReady} onFailure={onSkeletonFailure} />
+      <SkeletonMesh
+        visible={skeletonVisible}
+        interactive={interactive}
+        highlightId={highlightId}
+        relatedIds={relatedIds}
+        highlightColor={highlightColor}
+        relatedColor={relatedColor}
+        labelFor={labelFor}
+        onSelect={onSelect}
+        onReady={onSkeletonReady}
+        onFailure={onSkeletonFailure}
+      />
       <AnatomyModel
         modelUrl={modelUrl}
         byId={byId}

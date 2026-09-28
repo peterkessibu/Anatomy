@@ -3,6 +3,7 @@ import { useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Color, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three'
 import type { Structure } from '../catalog.ts'
+import { skeletonPicking } from '../anatomy/picking.ts'
 import { bridge } from '../lib/bridge.ts'
 import { structureVisible, type Peel } from '../lib/layers.ts'
 import type { PathologyView } from '../lib/compare.ts'
@@ -93,9 +94,8 @@ export function AnatomyModel({
       }
       const visible = structureVisible(entry.system, peel)
       const diseased = Boolean(pathology && pathology.structureId === id && visible)
-      const emphasized =
-        id === highlightId || related.has(id) || id === hoverId || diseased || explode > 0
-      const yielded = concealSchematicBones && entry.system === 'bone' && visible && !emphasized
+      // The reference skeleton owns bone highlights. Schematic bones stay out of the way unless exploded or diseased.
+      const yielded = concealSchematicBones && entry.system === 'bone' && visible && explode <= 0 && !diseased
       object.visible = visible && !yielded
       object.userData.selectable = visible && !yielded
       object.position.set(
@@ -183,7 +183,13 @@ function PinchSelect({ enabled, onSelect }: { enabled: boolean; onSelect: (id: s
       raycaster.setFromCamera(pointer, camera)
       const hits = raycaster.intersectObjects(scene.children, true)
       const hit = hits.find((item) => item.object.userData.selectable && item.object.visible)
-      const id = hit?.object.userData.catalogId as string | undefined
+      if (!hit) return
+      const partId = hit.object.userData.partId as string | undefined
+      if (partId) {
+        skeletonPicking.pick?.(partId)
+        return
+      }
+      const id = hit.object.userData.catalogId as string | undefined
       if (id) onSelect(id)
     }
     return () => {

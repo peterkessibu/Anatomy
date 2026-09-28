@@ -12,6 +12,7 @@ import {
 } from 'three'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { buildRegistry } from './registry.ts'
 
 /** Served from public/models. Recorded in public/models/manifest.json. */
 export const SKELETON_MODEL_URL = '/models/skeleton.glb'
@@ -113,7 +114,10 @@ function applyBoneMaterial(root: Object3D) {
       retired.add(entry)
       collectTextures(entry, textures)
     }
-    object.material = boneMaterial
+    const material = boneMaterial.clone()
+    material.emissive.set('#000000')
+    material.emissiveIntensity = 0
+    object.material = material
     object.frustumCulled = true
     object.castShadow = false
     object.receiveShadow = false
@@ -146,6 +150,7 @@ async function loadSkeletonOnce(): Promise<Group> {
     mirrorRightSide(root)
     applyBoneMaterial(root)
     placeSkeleton(root)
+    buildRegistry(root)
     root.name = 'skeleton'
     return root
   } catch (error) {
