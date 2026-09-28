@@ -15,10 +15,6 @@ export type GestureMemory = {
   spreading: boolean
   explode: number
   ignoreSpreadUntil: number
-  peeling: boolean
-  peelY: number
-  peelAccum: number
-  peelLockUntil: number
 }
 
 export type GestureStep = {
@@ -28,7 +24,6 @@ export type GestureStep = {
   explode: number | null
   select: boolean
   reset: boolean
-  peel: -1 | 0 | 1
   label: string
 }
 
@@ -40,7 +35,6 @@ function blank(label: string): GestureStep {
     explode: null,
     select: false,
     reset: false,
-    peel: 0,
     label,
   }
 }
@@ -61,10 +55,6 @@ export function createGestureMemory(): GestureMemory {
     spreading: false,
     explode: 0,
     ignoreSpreadUntil: 0,
-    peeling: false,
-    peelY: 0,
-    peelAccum: 0,
-    peelLockUntil: 0,
   }
 }
 
@@ -92,7 +82,6 @@ export function stepGesture(
     memory.fistSince = null
     memory.fistFired = false
     memory.spreading = false
-    memory.peeling = false
     return blank('No hand')
   }
 
@@ -105,7 +94,6 @@ export function stepGesture(
     fingerExtended(landmarks, 16, 13),
     fingerExtended(landmarks, 20, 17),
   ].filter(Boolean).length
-  const middlePinch = distance(landmarks[4]!, landmarks[12]!) / palm < 0.5
   const fist = extendedCount === 0 && distance(landmarks[4]!, landmarks[9]!) < palm * 0.9
   const pinching = pinchRatio < 0.48
 
@@ -134,7 +122,6 @@ export function stepGesture(
     if (memory.fistSince == null) memory.fistSince = now
     memory.pinch = false
     memory.spreading = false
-    memory.peeling = false
     const step = blank('Fist')
     if (now - memory.fistSince > 420 && !memory.fistFired) {
       memory.fistFired = true
@@ -145,28 +132,6 @@ export function stepGesture(
   }
   memory.fistSince = null
   memory.fistFired = false
-
-  if (!pinching && middlePinch && pinchRatio > 0.55) {
-    const tipY = landmarks[12]!.y
-    if (!memory.peeling) {
-      memory.peeling = true
-      memory.peelY = tipY
-      memory.peelAccum = 0
-      memory.spreading = false
-      return blank('Peel')
-    }
-    const dy = tipY - memory.peelY
-    memory.peelY = tipY
-    memory.peelAccum += dy
-    const step = blank('Peel')
-    if (now >= memory.peelLockUntil && Math.abs(memory.peelAccum) > 0.045) {
-      step.peel = memory.peelAccum > 0 ? -1 : 1
-      memory.peelAccum = 0
-      memory.peelLockUntil = now + 450
-    }
-    return step
-  }
-  memory.peeling = false
 
   if (pinching) {
     const tipX = 1 - landmarks[8]!.x

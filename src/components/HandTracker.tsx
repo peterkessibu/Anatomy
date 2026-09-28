@@ -80,7 +80,6 @@ export function HandTracker({ explode, onPhase, onLabel }: HandTrackerProps) {
       if (step.explode != null) bridge.explode?.(step.explode)
       if (step.select) bridge.select?.()
       if (step.reset) bridge.reset?.()
-      if (step.peel) bridge.peel?.(step.peel)
       onLabel(landmarks ? step.label : 'Show your hand')
     }
 

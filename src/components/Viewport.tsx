@@ -2,38 +2,27 @@ import { Grid, OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { useRef } from 'react'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import type { CameraFrame } from '../data/packs.ts'
 import { AnatomyModel } from './AnatomyModel.tsx'
 import { CameraRig } from './CameraRig.tsx'
 
 type ViewportProps = {
-  modelUrl: string
-  allowIds: string[] | null
   explode: number
-  highlightIds: string[]
+  highlightId: string | null
   highlightColor: string
-  layerDepth: number
-  pathology: boolean
   interactive: boolean
   labelFor: (id: string) => string | null
   onSelect: (id: string) => void
   resetToken: number
-  frame: CameraFrame
 }
 
 export function Viewport({
-  modelUrl,
-  allowIds,
   explode,
-  highlightIds,
+  highlightId,
   highlightColor,
-  layerDepth,
-  pathology,
   interactive,
   labelFor,
   onSelect,
   resetToken,
-  frame,
 }: ViewportProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null)
 
@@ -53,13 +42,9 @@ export function Viewport({
       <directionalLight position={[-3.4, 2.2, -2.2]} intensity={0.55} color="#7ea4c4" />
       <pointLight position={[0, 1.3, 1.6]} intensity={0.45} color="#ffd2bf" distance={6} />
       <AnatomyModel
-        modelUrl={modelUrl}
-        allowIds={allowIds}
         explode={explode}
-        highlightIds={highlightIds}
+        highlightId={highlightId}
         highlightColor={highlightColor}
-        layerDepth={layerDepth}
-        pathology={pathology}
         interactive={interactive}
         labelFor={labelFor}
         onSelect={onSelect}
@@ -87,13 +72,13 @@ export function Viewport({
         enablePan={false}
         enableDamping
         dampingFactor={0.08}
-        minDistance={0.45}
+        minDistance={1.25}
         maxDistance={6.2}
         minPolarAngle={0.35}
         maxPolarAngle={Math.PI - 0.35}
         target={[0, 1.15, 0]}
       />
-      <CameraRig controlsRef={controlsRef} resetToken={resetToken} frame={frame} />
+      <CameraRig controlsRef={controlsRef} resetToken={resetToken} />
     </Canvas>
   )
 }

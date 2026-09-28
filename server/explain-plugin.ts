@@ -37,181 +37,11 @@ function readBody(req: IncomingMessage): Promise<string> {
   })
 }
 
-function sendJson(res: ServerResponse, status: number, payload: unknown) {
+function sendJson(res: ServerResponse, status: number, payload: { error: string }) {
   res.statusCode = status
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
   res.setHeader('Cache-Control', 'no-store')
   res.end(JSON.stringify(payload))
-}
-
-type CatalogBrief = { name: string; note: string }
-
-function readStructures(value: unknown): CatalogBrief[] {
-  if (!Array.isArray(value)) return []
-  const briefs: CatalogBrief[] = []
-  for (const entry of value.slice(0, 16)) {
-    if (!entry || typeof entry !== 'object') continue
-    const record = entry as Record<string, unknown>
-    const name = clip(record.name, 160)
-    if (!name) continue
-    briefs.push({ name, note: clip(record.note, 400) })
-  }
-  return briefs
-}
-
-function formatStructures(structures: CatalogBrief[]): string {
-  if (!structures.length) return '(none)'
-  return structures.map((item) => `- ${item.name}: ${item.note || '(no note)'}`).join('\n')
-}
-
-function parseModelJson(text: string): unknown {
-  const trimmed = text.trim()
-  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/)
-  const source = fenced?.[1]?.trim() ?? trimmed
-  const start = source.indexOf('{')
-  const end = source.lastIndexOf('}')
-  if (start < 0 || end <= start) throw new Error('Gemini did not return JSON.')
-  return JSON.parse(source.slice(start, end + 1)) as unknown
-}
-
-function requireKey(res: ServerResponse, config: ExplainConfig): boolean {
-  if (config.apiKey) return true
-  sendJson(res, 503, {
-    error: 'GEMINI_API_KEY is not set. Add it to .env.local and restart the dev server.',
-  })
-  return false
-}
-
-async function generateJson(config: ExplainConfig, system: string, prompt: string): Promise<unknown> {
-  const ai = new GoogleGenAI({ apiKey: config.apiKey })
-  const response = await ai.models.generateContent({
-    model: config.model,
-    contents: prompt,
-    config: {
-      systemInstruction: system,
-      temperature: 0.4,
-      maxOutputTokens: 500,
-      responseMimeType: 'application/json',
-    },
-  })
-  return parseModelJson(response.text ?? '')
-}
-
-const SOCRATIC_ASK = `You are an anatomy tutor for first-year medical students.
-Write exactly one free-text question the student can answer in a sentence or two.
-Use only the supplied catalog structures for the named pack. Do not mention structures that are not listed.
-Do not give the answer in the question.
-Return a JSON object with a single string field named question.`
-
-const SOCRATIC_GRADE = `You grade a medical student's short anatomy answer.
-The verdict must be exactly one of: correct, partial, incorrect.
-correct means the answer covers the main idea grounded in the catalog notes.
-partial means some of the idea is right but a key point is missing or muddled.
-incorrect means the answer is wrong or off-topic.
-The rationale is one or two educational sentences. Do not invent measurements, citations, or a diagnosis.
-Return a JSON object with string fields verdict and rationale.`
-
-async function handleSocraticAsk(req: IncomingMessage, res: ServerResponse, config: ExplainConfig) {
-  if (req.method !== 'POST') {
-    sendJson(res, 405, { error: 'Use POST /api/socratic/ask.' })
-    return
-  }
-  if (!requireKey(res, config)) return
-
-  let pack = ''
-  let structures: CatalogBrief[] = []
-  try {
-    const parsed: unknown = JSON.parse(await readBody(req))
-    if (!parsed || typeof parsed !== 'object') throw new Error('Expected a JSON object.')
-    const body = parsed as Record<string, unknown>
-    pack = clip(body.pack, 80)
-    structures = readStructures(body.structures)
-  } catch (error) {
-    sendJson(res, 400, { error: errorText(error) || 'Invalid JSON body.' })
-    return
-  }
-  if (!structures.length) {
-    sendJson(res, 400, { error: 'At least one catalog structure is required.' })
-    return
-  }
-
-  try {
-    const payload = await generateJson(
-      config,
-      SOCRATIC_ASK,
-      [`Pack: ${pack || 'Full body'}`, 'Structures:', formatStructures(structures), '', 'Return the question JSON now.'].join(
-        '\n',
-      ),
-    )
-    const question =
-      payload && typeof payload === 'object' && 'question' in payload && typeof payload.question === 'string'
-        ? payload.question.trim().slice(0, 600)
-        : ''
-    if (!question) {
-      sendJson(res, 502, { error: 'Gemini did not return a question.' })
-      return
-    }
-    sendJson(res, 200, { question })
-  } catch (error) {
-    sendJson(res, 502, { error: errorText(error) })
-  }
-}
-
-async function handleSocraticGrade(req: IncomingMessage, res: ServerResponse, config: ExplainConfig) {
-  if (req.method !== 'POST') {
-    sendJson(res, 405, { error: 'Use POST /api/socratic/grade.' })
-    return
-  }
-  if (!requireKey(res, config)) return
-
-  let question = ''
-  let answer = ''
-  let structures: CatalogBrief[] = []
-  try {
-    const parsed: unknown = JSON.parse(await readBody(req))
-    if (!parsed || typeof parsed !== 'object') throw new Error('Expected a JSON object.')
-    const body = parsed as Record<string, unknown>
-    question = clip(body.question, 800)
-    answer = clip(body.answer, 2000)
-    structures = readStructures(body.structures)
-  } catch (error) {
-    sendJson(res, 400, { error: errorText(error) || 'Invalid JSON body.' })
-    return
-  }
-  if (!question || !answer) {
-    sendJson(res, 400, { error: 'A question and an answer are required.' })
-    return
-  }
-
-  try {
-    const payload = await generateJson(
-      config,
-      SOCRATIC_GRADE,
-      [
-        `Question: ${question}`,
-        `Student answer: ${answer}`,
-        'Catalog:',
-        formatStructures(structures),
-        '',
-        'Return the grade JSON now.',
-      ].join('\n'),
-    )
-    const verdict =
-      payload && typeof payload === 'object' && 'verdict' in payload && typeof payload.verdict === 'string'
-        ? payload.verdict.trim().toLowerCase()
-        : ''
-    const rationale =
-      payload && typeof payload === 'object' && 'rationale' in payload && typeof payload.rationale === 'string'
-        ? payload.rationale.trim().slice(0, 800)
-        : ''
-    if (verdict !== 'correct' && verdict !== 'partial' && verdict !== 'incorrect') {
-      sendJson(res, 502, { error: 'Gemini returned an unexpected grade.' })
-      return
-    }
-    sendJson(res, 200, { verdict, rationale })
-  } catch (error) {
-    sendJson(res, 502, { error: errorText(error) })
-  }
 }
 
 function errorText(error: unknown): string {
@@ -236,7 +66,12 @@ async function handleExplain(req: IncomingMessage, res: ServerResponse, config: 
     sendJson(res, 405, { error: 'Use POST /api/explain.' })
     return
   }
-  if (!requireKey(res, config)) return
+  if (!config.apiKey) {
+    sendJson(res, 503, {
+      error: 'GEMINI_API_KEY is not set. Add it to .env.local and restart the dev server.',
+    })
+    return
+  }
 
   let name = ''
   let note = ''
@@ -301,12 +136,6 @@ export function explainPlugin(): Plugin {
   const attach = (middlewares: Connect.Server) => {
     middlewares.use('/api/explain', (req, res) => {
       void handleExplain(req, res, config)
-    })
-    middlewares.use('/api/socratic/ask', (req, res) => {
-      void handleSocraticAsk(req, res, config)
-    })
-    middlewares.use('/api/socratic/grade', (req, res) => {
-      void handleSocraticGrade(req, res, config)
     })
   }
 
