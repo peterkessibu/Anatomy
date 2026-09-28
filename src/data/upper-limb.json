@@ -1,0 +1,242 @@
+[
+  {
+    "id": "ul_clavicle_left",
+    "name": "Left clavicle",
+    "system": "bone",
+    "region": "Shoulder",
+    "note": "Strut from the sternum to the left shoulder. It holds the upper limb off the trunk and is subcutaneous along its length.",
+    "neighbors": ["ul_scapula_left", "ul_humerus_left", "ul_deltoid_left"],
+    "explode": [0.06, 0.14, 0.08],
+    "quiz": true
+  },
+  {
+    "id": "ul_clavicle_right",
+    "name": "Right clavicle",
+    "system": "bone",
+    "region": "Shoulder",
+    "note": "Strut from the sternum to the right shoulder. It transmits force from the limb to the axial skeleton.",
+    "neighbors": ["ul_scapula_right", "ul_humerus_right", "ul_deltoid_right"],
+    "explode": [-0.06, 0.14, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "ul_scapula_left",
+    "name": "Left scapula",
+    "system": "bone",
+    "region": "Shoulder",
+    "note": "Flat triangular bone on the posterior left chest wall. The glenoid meets the humeral head; the spine and acromion overhang the shoulder.",
+    "neighbors": ["ul_clavicle_left", "ul_humerus_left", "ul_deltoid_left"],
+    "explode": [0.02, 0.06, -0.16],
+    "quiz": true
+  },
+  {
+    "id": "ul_scapula_right",
+    "name": "Right scapula",
+    "system": "bone",
+    "region": "Shoulder",
+    "note": "Flat triangular bone on the posterior right chest wall, the socket of the shoulder joint.",
+    "neighbors": ["ul_clavicle_right", "ul_humerus_right", "ul_deltoid_right"],
+    "explode": [-0.02, 0.06, -0.16],
+    "quiz": false
+  },
+  {
+    "id": "ul_humerus_left",
+    "name": "Left humerus",
+    "system": "bone",
+    "region": "Arm",
+    "note": "Bone of the left arm. The surgical neck sits under the axillary nerve; the condyles form the elbow with the radius and ulna.",
+    "neighbors": ["ul_scapula_left", "ul_radius_left", "ul_ulna_left", "ul_deltoid_left", "ul_biceps_left"],
+    "explode": [0.12, 0.02, 0],
+    "quiz": true
+  },
+  {
+    "id": "ul_humerus_right",
+    "name": "Right humerus",
+    "system": "bone",
+    "region": "Arm",
+    "note": "Bone of the right arm, from the glenoid to the elbow. The radial nerve runs in the spiral groove on its posterior surface.",
+    "neighbors": ["ul_scapula_right", "ul_radius_right", "ul_ulna_right", "ul_deltoid_right", "ul_biceps_right"],
+    "explode": [-0.12, 0.02, 0],
+    "quiz": false
+  },
+  {
+    "id": "ul_radius_left",
+    "name": "Left radius",
+    "system": "bone",
+    "region": "Forearm",
+    "note": "Lateral bone of the left forearm in anatomical position. It carries the wrist and rotates around the ulna in pronation and supination.",
+    "neighbors": ["ul_humerus_left", "ul_ulna_left", "ul_biceps_left"],
+    "explode": [0.16, -0.06, 0.06],
+    "quiz": true
+  },
+  {
+    "id": "ul_radius_right",
+    "name": "Right radius",
+    "system": "bone",
+    "region": "Forearm",
+    "note": "Lateral bone of the right forearm. The biceps inserts on the radial tuberosity.",
+    "neighbors": ["ul_humerus_right", "ul_ulna_right", "ul_biceps_right"],
+    "explode": [-0.16, -0.06, 0.06],
+    "quiz": false
+  },
+  {
+    "id": "ul_ulna_left",
+    "name": "Left ulna",
+    "system": "bone",
+    "region": "Forearm",
+    "note": "Medial bone of the left forearm. The olecranon is the point of the elbow; the ulna stays relatively still while the radius swings around it.",
+    "neighbors": ["ul_humerus_left", "ul_radius_left"],
+    "explode": [0.14, -0.06, -0.06],
+    "quiz": false
+  },
+  {
+    "id": "ul_ulna_right",
+    "name": "Right ulna",
+    "system": "bone",
+    "region": "Forearm",
+    "note": "Medial bone of the right forearm and the main bony partner of the humerus at the elbow hinge.",
+    "neighbors": ["ul_humerus_right", "ul_radius_right"],
+    "explode": [-0.14, -0.06, -0.06],
+    "quiz": true
+  },
+  {
+    "id": "ul_deltoid_left",
+    "name": "Left deltoid",
+    "system": "muscle",
+    "region": "Shoulder",
+    "note": "Caps the left shoulder. The middle fibers abduct the arm after supraspinatus starts the motion. The axillary nerve supplies it.",
+    "neighbors": ["ul_humerus_left", "ul_clavicle_left", "ul_scapula_left"],
+    "explode": [0.18, 0.1, 0.08],
+    "quiz": true
+  },
+  {
+    "id": "ul_deltoid_right",
+    "name": "Right deltoid",
+    "system": "muscle",
+    "region": "Shoulder",
+    "note": "Caps the right shoulder and abducts the arm. The axillary nerve and posterior humeral circumflex vessels lie deep to it at the surgical neck.",
+    "neighbors": ["ul_humerus_right", "ul_clavicle_right", "ul_scapula_right"],
+    "explode": [-0.18, 0.1, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "ul_biceps_left",
+    "name": "Left biceps brachii",
+    "system": "muscle",
+    "region": "Arm",
+    "note": "Anterior muscle of the left arm. It flexes the elbow and supinates the forearm. The musculocutaneous nerve supplies it.",
+    "neighbors": ["ul_humerus_left", "ul_radius_left", "ul_deltoid_left"],
+    "explode": [0.14, 0.02, 0.14],
+    "quiz": true
+  },
+  {
+    "id": "ul_biceps_right",
+    "name": "Right biceps brachii",
+    "system": "muscle",
+    "region": "Arm",
+    "note": "Anterior muscle of the right arm. The long head tendon runs in the intertubercular groove; the distal tendon inserts on the radial tuberosity.",
+    "neighbors": ["ul_humerus_right", "ul_radius_right", "ul_deltoid_right"],
+    "explode": [-0.14, 0.02, 0.14],
+    "quiz": false
+  },
+  {
+    "id": "ul_triceps_left",
+    "name": "Left triceps brachii",
+    "system": "muscle",
+    "region": "Arm",
+    "note": "Posterior muscle of the left arm and the extensor of the elbow. The radial nerve supplies it and passes in the spiral groove deep to the lateral head.",
+    "neighbors": ["ul_humerus_left", "ul_ulna_left", "ul_deltoid_left"],
+    "explode": [0.12, 0, -0.14],
+    "quiz": true
+  },
+  {
+    "id": "ul_triceps_right",
+    "name": "Right triceps brachii",
+    "system": "muscle",
+    "region": "Arm",
+    "note": "Posterior muscle of the right arm. All three heads insert on the olecranon and extend the elbow.",
+    "neighbors": ["ul_humerus_right", "ul_ulna_right", "ul_deltoid_right"],
+    "explode": [-0.12, 0, -0.14],
+    "quiz": false
+  },
+  {
+    "id": "ul_brachial_artery_left",
+    "name": "Left brachial artery",
+    "system": "vessel",
+    "region": "Arm",
+    "note": "Continuation of the left axillary artery along the medial arm. It divides into the radial and ulnar arteries in the cubital fossa. The median nerve travels with it.",
+    "neighbors": ["ul_humerus_left", "ul_biceps_left", "ul_median_nerve_left"],
+    "explode": [0.1, 0, 0.12],
+    "quiz": true
+  },
+  {
+    "id": "ul_brachial_artery_right",
+    "name": "Right brachial artery",
+    "system": "vessel",
+    "region": "Arm",
+    "note": "Continuation of the right axillary artery. Blood pressure is commonly measured by compressing this artery against the humerus.",
+    "neighbors": ["ul_humerus_right", "ul_biceps_right", "ul_median_nerve_right"],
+    "explode": [-0.1, 0, 0.12],
+    "quiz": false
+  },
+  {
+    "id": "ul_median_nerve_left",
+    "name": "Left median nerve",
+    "system": "nerve",
+    "region": "Arm",
+    "note": "Crosses the left brachial artery and enters the forearm through the cubital fossa. In the hand it supplies the thenar muscles and the skin of the thumb side of the palm.",
+    "neighbors": ["ul_brachial_artery_left", "ul_humerus_left", "ul_biceps_left"],
+    "explode": [0.16, -0.02, 0.12],
+    "quiz": true
+  },
+  {
+    "id": "ul_median_nerve_right",
+    "name": "Right median nerve",
+    "system": "nerve",
+    "region": "Arm",
+    "note": "Travels with the right brachial artery. Compression in the carpal tunnel affects the thumb side of the hand.",
+    "neighbors": ["ul_brachial_artery_right", "ul_humerus_right", "ul_biceps_right"],
+    "explode": [-0.16, -0.02, 0.12],
+    "quiz": false
+  },
+  {
+    "id": "ul_skin_left",
+    "name": "Skin of the left upper limb",
+    "system": "skin",
+    "region": "Upper limb",
+    "note": "Outer covering from the left shoulder to the wrist. Superficial veins lie in the subcutaneous tissue deep to it.",
+    "neighbors": ["ul_fascia_left", "ul_deltoid_left", "ul_biceps_left"],
+    "explode": [0.22, 0.04, 0.1],
+    "quiz": false
+  },
+  {
+    "id": "ul_skin_right",
+    "name": "Skin of the right upper limb",
+    "system": "skin",
+    "region": "Upper limb",
+    "note": "Outer covering of the right upper limb, the first layer of the dissection.",
+    "neighbors": ["ul_fascia_right", "ul_deltoid_right", "ul_biceps_right"],
+    "explode": [-0.22, 0.04, 0.1],
+    "quiz": false
+  },
+  {
+    "id": "ul_fascia_left",
+    "name": "Fascia of the left upper limb",
+    "system": "fascia",
+    "region": "Upper limb",
+    "note": "Deep fascia of the left arm and forearm. Septa from this sheet divide the flexor and extensor compartments.",
+    "neighbors": ["ul_skin_left", "ul_biceps_left", "ul_triceps_left"],
+    "explode": [0.18, 0.02, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "ul_fascia_right",
+    "name": "Fascia of the right upper limb",
+    "system": "fascia",
+    "region": "Upper limb",
+    "note": "Deep fascia of the right arm and forearm, between skin and muscle.",
+    "neighbors": ["ul_skin_right", "ul_biceps_right", "ul_triceps_right"],
+    "explode": [-0.18, 0.02, 0.08],
+    "quiz": false
+  }
+]

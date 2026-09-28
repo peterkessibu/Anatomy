@@ -1,6 +1,6 @@
 # Anatomy
 
-Anatomy Lab is a browser study bench for medical students. A schematic 3D mannequin can be orbited, exploded, quizzed, and explained with Gemini. Hand gestures run on-device with MediaPipe. The mouse works when the camera is unavailable.
+Anatomy Lab is a browser study bench for medical students. Schematic 3D models can be orbited, peeled by dissection layer, exploded, quizzed, and explained with Gemini. Hand gestures run on-device with MediaPipe. The mouse works when the camera is unavailable.
 
 ## Install
 
@@ -26,13 +26,63 @@ npm run build
 npm run preview
 ```
 
-Preview also serves port 4317 and the same `/api/explain` route.
+`npm run build` regenerates the schematic GLB files, typechecks, and bundles the app. Preview also serves port 4317 and the same `/api/explain` and `/api/socratic` routes.
+
+## Lab packs
+
+The pack bar under the title switches the catalog, the model, and the camera frame.
+
+| Pack | What you see |
+| --- | --- |
+| Full body | The whole mannequin |
+| Upper limb | Shoulder girdle through the wrist, both sides, with the brachial artery and median nerve |
+| Heart & vessels | Chambers, aorta, pulmonary trunk, venae cavae, a coronary schematic, and the pericardium |
+| Skull | Vault and facial bones, plus temporalis |
+| Neuro | Cerebrum, cerebellum, brainstem, spinal cord, corpus callosum, optic nerves, and dura |
+
+Pick a pack, then click a row in the list or the model. Search filters the current layer of that pack.
+
+## Dissection layers
+
+The layer HUD on the right of the stage peels the model: **All → Skin → Fascia → Muscle → Bone**. All is the everyday study view (skin and fascia hidden). Each deeper step hides the layers above it. Packs only show the steps they contain.
+
+- Click a layer in the HUD, or
+- Point with the index finger and flick down to peel deeper. Flick up to restore a layer. The mouse HUD works when the camera is off.
+
+Reset view and the `R` key restore the camera and the explode amount. They leave the dissection layer where it is.
 
 ## Study and quiz
 
-- **Study** lists bones, muscles, and organs. Click the model or a list row. The catalog note is fixed; your notes are stored in `localStorage` under `anatomy-lab.notes.v1`.
+- **Study** lists the structures on the current layer. Click the model or a list row. The catalog note is fixed; your notes are stored in `localStorage` under `anatomy-lab.notes.v1` (pack-scoped for the regional models).
 - **Explode** separates layers. The slider, a spread gesture, Reset view, and the `R` key control the bench. Reset also returns the camera. `R` is ignored while typing in a field.
-- **Quiz** asks eight name-the-part questions with multiple choice. Scoring stays in the browser.
+- **Quiz** asks up to eight name-the-part questions from the current pack. Each answer is written into the spaced-repetition deck.
+
+## Spaced repetition
+
+**Review** is an Anki-style SM-2 deck kept in `localStorage` under `anatomy-lab.srs.v1`.
+
+1. Take a Quiz, a laterality drill, a pathology drill, or a Socratic question.
+2. A miss stays **due now** and shows up under Due today. A correct answer is due tomorrow, then in six days, then by the ease factor.
+3. Open **Review**. The badge on the tab is the due count. **Review due** highlights each due structure and asks you to name it. The pack switches with the card.
+
+Clear deck wipes only that local key.
+
+## Clinical cases
+
+Open **Cases** and choose a vignette. The bench jumps to that pack, highlights the focus structure in teal, and marks neighbors in blue. **Explain** sends the vignette plus the catalog note to Gemini. It teaches the anatomy of the vignette and does not add a diagnosis.
+
+## Compare
+
+**Compare** has two drills.
+
+- **Pathology** lists schematic findings (enlarged heart, smaller lung, shifted clavicle, dropped biceps, thick left ventricle, inward parietal bone, swollen cerebrum). Toggle Healthy / Pathology, or **Start drill** and say which one is on the bench. **Explain** asks Gemini to talk through the comparison.
+- **Laterality** asks left or right for a highlighted pair in the current pack. Full body, Upper limb, Skull, and Neuro have pairs. Answers go into the review deck.
+
+## Socratic quiz
+
+Open **Socratic**, select a structure, and click **Ask a question**. The server asks Gemini for one free-text question grounded on the catalog note. The expected answer stays on the server. Submit a few sentences and **Submit answer** grades it through `POST /api/socratic`. The score (0–5) updates the review deck. Pass is 4 or 5.
+
+Both generation and grading use `@google/genai` on the server. This app does not use the Vercel AI SDK. The API key is never sent to the browser.
 
 ## Gestures
 
@@ -45,28 +95,35 @@ MediaPipe HandLandmarker tracks one hand from the webcam. The preview is mirrore
 | Spread fingers | Explode layers. Relaxing the hand keeps the last amount |
 | Pinch and drag | Zoom |
 | Fist, brief hold | Reset camera and explode |
+| Index point, flick down | Peel to the next dissection layer |
+| Index point, flick up | Restore the previous dissection layer |
 
 ## Camera
 
 The page asks for the webcam on load. Localhost is a secure context, so Chrome and Firefox can allow it without HTTPS. Another host needs HTTPS.
 
-If permission is denied, or the hand model fails to load, use the mouse: drag to orbit, scroll to zoom, click to select. **Try camera again** retries `getUserMedia`.
+If permission is denied, or the hand model fails to load, use the mouse: drag to orbit, scroll to zoom, click to select, and use the layer HUD to peel. **Try camera again** retries `getUserMedia`.
 
 ## Gemini
 
-Explanations use `@google/genai` on the server only (not the Vercel AI SDK). The default model is `gemini-2.5-flash`. Set `GEMINI_MODEL` in `.env.local` to override it.
+Explanations and Socratic grading use `@google/genai` on the server only (not the Vercel AI SDK). The default model is `gemini-2.5-flash`. Set `GEMINI_MODEL` in `.env.local` to override it.
 
 ```bash
 GEMINI_API_KEY=your-key
 GEMINI_MODEL=gemini-2.5-flash
 ```
 
-Put the key in `.env.local`. Do not use a `VITE_` prefix. The Vite plugin in `server/explain-plugin.ts` reads the key for `npm run dev` and `npm run preview` and serves `POST /api/explain`. The browser sends the catalog name, catalog note, and your notes, then streams the reply. Select a structure and click **Explain**. Selecting a part does not call the API.
+Put the key in `.env.local`. Do not use a `VITE_` prefix. The Vite plugin in `server/explain-plugin.ts` reads the key for `npm run dev` and `npm run preview`.
+
+- `POST /api/explain` streams a study or case explanation. The browser sends the catalog name, catalog note, your notes, and a vignette when you are in a case or comparison.
+- `POST /api/socratic` with `{ "action": "ask", "name", "note" }` returns a question id. `{ "action": "grade", "id", "answer" }` returns a score and feedback. The rubric never leaves the server.
+
+Select a structure and click **Explain**, or open Socratic and click **Ask a question**. Selecting a part does not call the API.
 
 If the key is missing, the panel shows that `GEMINI_API_KEY` is not set. Restart the dev server after changing `.env.local`. `.env.local` is gitignored.
 
-The prompt asks for location, function, brief clinical relevance, and neighboring structures, in an educational tone grounded on the catalog name and note.
+The explain prompt asks for location, function, brief clinical relevance, and neighboring structures, in an educational tone grounded on the catalog name and note.
 
-## 3D model
+## 3D models
 
-`public/models/schematic-anatomy.glb` is an original schematic mannequin (a teaching diagram, not a clinical scan). It is dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). It is not derived from BodyParts3D, Z-Anatomy, or other anatomy libraries. Mesh names match `src/data/catalog.json`. Regenerate with `npm run model`. See `public/models/SOURCE.txt`.
+The GLB files in `public/models/` are original schematic teaching diagrams, not clinical scans. They are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). They are not derived from BodyParts3D, Z-Anatomy, or other anatomy libraries. Mesh names match the pack catalogs. Regenerate with `npm run model`. See `public/models/SOURCE.txt`.

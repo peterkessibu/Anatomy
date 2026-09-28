@@ -2,13 +2,24 @@ import { Grid, OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { useRef } from 'react'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
+import type { Structure } from '../catalog.ts'
+import type { PathologyView } from '../lib/compare.ts'
+import type { Peel } from '../lib/layers.ts'
+import type { CameraFrame } from '../lib/packs.ts'
 import { AnatomyModel } from './AnatomyModel.tsx'
 import { CameraRig } from './CameraRig.tsx'
 
 type ViewportProps = {
+  modelUrl: string
+  byId: Record<string, Structure>
+  frame: CameraFrame
   explode: number
+  peel: Peel
   highlightId: string | null
+  relatedIds: string[]
   highlightColor: string
+  relatedColor: string
+  pathology: PathologyView | null
   interactive: boolean
   labelFor: (id: string) => string | null
   onSelect: (id: string) => void
@@ -16,9 +27,16 @@ type ViewportProps = {
 }
 
 export function Viewport({
+  modelUrl,
+  byId,
+  frame,
   explode,
+  peel,
   highlightId,
+  relatedIds,
   highlightColor,
+  relatedColor,
+  pathology,
   interactive,
   labelFor,
   onSelect,
@@ -28,7 +46,8 @@ export function Viewport({
 
   return (
     <Canvas
-      camera={{ position: [0.62, 1.42, 2.7], fov: 36, near: 0.05, far: 40 }}
+      key={modelUrl}
+      camera={{ position: frame.position, fov: 36, near: 0.05, far: 40 }}
       dpr={[1, 1.75]}
       gl={{ antialias: true, alpha: false }}
       onCreated={({ gl }) => {
@@ -42,9 +61,15 @@ export function Viewport({
       <directionalLight position={[-3.4, 2.2, -2.2]} intensity={0.55} color="#7ea4c4" />
       <pointLight position={[0, 1.3, 1.6]} intensity={0.45} color="#ffd2bf" distance={6} />
       <AnatomyModel
+        modelUrl={modelUrl}
+        byId={byId}
         explode={explode}
+        peel={peel}
         highlightId={highlightId}
+        relatedIds={relatedIds}
         highlightColor={highlightColor}
+        relatedColor={relatedColor}
+        pathology={pathology}
         interactive={interactive}
         labelFor={labelFor}
         onSelect={onSelect}
@@ -72,13 +97,13 @@ export function Viewport({
         enablePan={false}
         enableDamping
         dampingFactor={0.08}
-        minDistance={1.25}
-        maxDistance={6.2}
+        minDistance={frame.minDistance}
+        maxDistance={frame.maxDistance}
         minPolarAngle={0.35}
         maxPolarAngle={Math.PI - 0.35}
-        target={[0, 1.15, 0]}
+        target={frame.target}
       />
-      <CameraRig controlsRef={controlsRef} resetToken={resetToken} />
+      <CameraRig controlsRef={controlsRef} resetToken={resetToken} frame={frame} />
     </Canvas>
   )
 }

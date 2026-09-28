@@ -1,0 +1,74 @@
+[
+  {
+    "id": "surgical-neck",
+    "pack": "full",
+    "title": "Surgical neck of the humerus",
+    "vignette": "A teaching diagram shows a fracture line at the surgical neck of the left humerus. The student is asked why abduction of the shoulder can be weak afterward, even when the deltoid muscle itself is intact.",
+    "focusId": "humerus_left",
+    "relatedIds": ["deltoid_left", "clavicle_left"],
+    "teaching": "The axillary nerve and the posterior humeral circumflex vessels wind around the surgical neck, deep to the deltoid. The deltoid abducts the arm and is supplied by that nerve."
+  },
+  {
+    "id": "retrosternal",
+    "pack": "full",
+    "title": "Behind the sternum",
+    "vignette": "A student is shown a mannequin and asked which organ sits immediately behind the sternum and a little to the left, and which organs flank it in the chest.",
+    "focusId": "heart",
+    "relatedIds": ["sternum", "lung_left", "lung_right"],
+    "teaching": "The heart lies in the middle mediastinum, slightly left of the midline. The lungs occupy the pleural cavities on either side. This vignette is about position, not a diagnosis."
+  },
+  {
+    "id": "pleural-space",
+    "pack": "full",
+    "title": "Lung inside the rib cage",
+    "vignette": "After a blow to the right chest, a diagram highlights the right lung and the rib cage. The question is how those two structures are related, and why air between them would let the lung fall away from the chest wall.",
+    "focusId": "lung_right",
+    "relatedIds": ["ribcage", "heart"],
+    "teaching": "The lung sits in the pleural cavity inside the rib cage. The visceral and parietal pleura are normally apposed. Air in that space is a pneumothorax; this model only shows the neighboring structures."
+  },
+  {
+    "id": "outstretched-hand",
+    "pack": "full",
+    "title": "Fall on an outstretched hand",
+    "vignette": "A diagram marks pain on the lateral side of the left wrist after a fall onto the outstretched hand. The student should name the forearm bone that carries the wrist joint.",
+    "focusId": "radius_left",
+    "relatedIds": ["ulna_left", "humerus_left"],
+    "teaching": "In anatomical position the radius is lateral and its distal end forms the wrist joint with the carpus. The ulna is the medial forearm bone and is more stable at the elbow."
+  },
+  {
+    "id": "vault-blow",
+    "pack": "skull",
+    "title": "Blow to the vault",
+    "vignette": "A schematic skull is struck over the left parietal region. The student is asked which bone forms that part of the vault, and which muscle fills the fossa just below it.",
+    "focusId": "sk_parietal_left",
+    "relatedIds": ["sk_temporal_left", "sk_temporalis_left", "sk_scalp"],
+    "teaching": "The parietal bone forms much of the cranial vault. Temporalis fills the temporal fossa on the lateral skull. The scalp is the outer layer over the vault."
+  },
+  {
+    "id": "hemisphere",
+    "pack": "neuro",
+    "title": "Sudden weakness and the cerebrum",
+    "vignette": "A teaching card describes sudden weakness of the right limbs and asks which part of this model contains the motor cortex for the body, and what continues downward from the hemispheres.",
+    "focusId": "nv_cerebrum",
+    "relatedIds": ["nv_brainstem", "nv_spinal_cord", "nv_corpus_callosum"],
+    "teaching": "The cerebral cortex contains the motor and sensory maps. Corticospinal fibers descend through the brainstem into the spinal cord. The corpus callosum joins the hemispheres. Do not turn this into a diagnosis."
+  },
+  {
+    "id": "thumb-numbness",
+    "pack": "upper-limb",
+    "title": "Numbness on the thumb side",
+    "vignette": "A student feels tingling on the thumb side of the left palm. On this upper-limb model, identify the nerve that supplies that skin, and the artery it travels with in the arm.",
+    "focusId": "ul_median_nerve_left",
+    "relatedIds": ["ul_brachial_artery_left", "ul_humerus_left"],
+    "teaching": "The median nerve supplies the thenar muscles and the palmar skin of the thumb, index, middle, and half of the ring finger. In the arm it runs with the brachial artery."
+  },
+  {
+    "id": "leaving-the-ventricle",
+    "pack": "heart",
+    "title": "Leaving the left ventricle",
+    "vignette": "On a heart diagram the teacher points at the thick chamber that forms the apex and asks which great vessel receives its blood, and which chamber that vessel is not attached to.",
+    "focusId": "hv_left_ventricle",
+    "relatedIds": ["hv_aorta", "hv_right_ventricle", "hv_pulmonary_trunk"],
+    "teaching": "The left ventricle ejects into the aorta. The right ventricle ejects into the pulmonary trunk. The two circuits are in series, separated by the lungs."
+  }
+]

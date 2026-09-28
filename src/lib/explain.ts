@@ -2,6 +2,7 @@ export type ExplainRequest = {
   name: string
   note: string
   notes: string
+  vignette?: string
 }
 
 export async function streamExplanation(

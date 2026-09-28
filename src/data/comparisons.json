@@ -1,0 +1,72 @@
+[
+  {
+    "id": "cardiomegaly",
+    "pack": "full",
+    "title": "Enlarged heart",
+    "structureId": "heart",
+    "scale": 1.62,
+    "tint": "#9a2430",
+    "offset": [0.02, 0.02, 0.06],
+    "note": "The heart mesh is enlarged so it crowds the lungs and sits closer to the anterior chest wall. In life, cardiomegaly means the cardiac outline is larger than expected. This is a schematic comparison, not a scan."
+  },
+  {
+    "id": "small-lung",
+    "pack": "full",
+    "title": "Smaller right lung",
+    "structureId": "lung_right",
+    "scale": 0.48,
+    "tint": "#7a4a78",
+    "offset": [-0.02, 0.04, 0],
+    "note": "The right lung is shrunk inside the rib cage, a stand-in for a lung that no longer fills the hemithorax. Compare it with the healthy size, which reaches from the apex toward the diaphragm."
+  },
+  {
+    "id": "shifted-clavicle",
+    "pack": "full",
+    "title": "Shifted clavicle",
+    "structureId": "clavicle_left",
+    "scale": 1,
+    "tint": "#d27a4a",
+    "offset": [0.05, -0.07, 0.05],
+    "note": "The left clavicle is displaced off the line from sternum to shoulder, a schematic of a displaced fracture. The healthy bone is a straight subcutaneous strut."
+  },
+  {
+    "id": "biceps-gap",
+    "pack": "upper-limb",
+    "title": "Dropped biceps",
+    "structureId": "ul_biceps_left",
+    "scale": 0.58,
+    "tint": "#a33b48",
+    "offset": [0.02, -0.1, 0.04],
+    "note": "The left biceps belly is smaller and dropped toward the elbow, a schematic of a torn muscle. The healthy biceps runs from the shoulder region to the radial tuberosity and both flexes and supinates."
+  },
+  {
+    "id": "thick-ventricle",
+    "pack": "heart",
+    "title": "Thick left ventricle",
+    "structureId": "hv_left_ventricle",
+    "scale": 1.48,
+    "tint": "#b42330",
+    "offset": [0.03, -0.02, 0.02],
+    "note": "The left ventricular mesh is bulkier than the right. A thicker left ventricle is the teaching picture of hypertrophy. The aorta still leaves this chamber."
+  },
+  {
+    "id": "depressed-parietal",
+    "pack": "skull",
+    "title": "Inward parietal bone",
+    "structureId": "sk_parietal_left",
+    "scale": 0.72,
+    "tint": "#c4896a",
+    "offset": [-0.05, -0.03, 0.01],
+    "note": "The left parietal bone is pushed inward, a schematic depressed fracture of the vault. The healthy parietal forms a smooth part of the dome over the hemisphere."
+  },
+  {
+    "id": "swollen-cerebrum",
+    "pack": "neuro",
+    "title": "Swollen cerebrum",
+    "structureId": "nv_cerebrum",
+    "scale": 1.24,
+    "tint": "#c48998",
+    "offset": [0, 0.03, 0.02],
+    "note": "The cerebrum is enlarged inside the dural shell, a schematic of swelling. Compare how little room is left around the brainstem and cerebellum."
+  }
+]

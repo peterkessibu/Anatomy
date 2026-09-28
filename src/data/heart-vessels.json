@@ -1,0 +1,102 @@
+[
+  {
+    "id": "hv_right_atrium",
+    "name": "Right atrium",
+    "system": "organ",
+    "region": "Heart",
+    "note": "Receives systemic venous blood from the venae cavae and the coronary sinus. It forms the right border of the heart and opens into the right ventricle through the tricuspid valve.",
+    "neighbors": ["hv_right_ventricle", "hv_svc", "hv_ivc"],
+    "explode": [-0.14, 0.08, 0.06],
+    "quiz": true
+  },
+  {
+    "id": "hv_right_ventricle",
+    "name": "Right ventricle",
+    "system": "organ",
+    "region": "Heart",
+    "note": "Forms most of the anterior surface of the heart. It pumps blood into the pulmonary trunk through the pulmonary valve. Its wall is thinner than the left ventricle.",
+    "neighbors": ["hv_right_atrium", "hv_left_ventricle", "hv_pulmonary_trunk"],
+    "explode": [-0.08, -0.1, 0.12],
+    "quiz": true
+  },
+  {
+    "id": "hv_left_atrium",
+    "name": "Left atrium",
+    "system": "organ",
+    "region": "Heart",
+    "note": "Receives oxygenated blood from the pulmonary veins and forms much of the base of the heart. It opens into the left ventricle through the mitral valve.",
+    "neighbors": ["hv_left_ventricle", "hv_right_atrium"],
+    "explode": [0.14, 0.1, -0.06],
+    "quiz": true
+  },
+  {
+    "id": "hv_left_ventricle",
+    "name": "Left ventricle",
+    "system": "organ",
+    "region": "Heart",
+    "note": "Thick-walled chamber that forms the apex and the left border. It pumps blood into the aorta. The aortic vestibule leads to the aortic valve.",
+    "neighbors": ["hv_left_atrium", "hv_right_ventricle", "hv_aorta"],
+    "explode": [0.1, -0.12, 0.04],
+    "quiz": true
+  },
+  {
+    "id": "hv_aorta",
+    "name": "Aorta",
+    "system": "vessel",
+    "region": "Great vessels",
+    "note": "Leaves the left ventricle, ascends, and arches backward over the pulmonary trunk. The arch gives the brachiocephalic trunk, left common carotid, and left subclavian artery.",
+    "neighbors": ["hv_left_ventricle", "hv_pulmonary_trunk", "hv_svc"],
+    "explode": [0.08, 0.2, 0],
+    "quiz": true
+  },
+  {
+    "id": "hv_pulmonary_trunk",
+    "name": "Pulmonary trunk",
+    "system": "vessel",
+    "region": "Great vessels",
+    "note": "Leaves the right ventricle and splits into the right and left pulmonary arteries, which carry blood to the lungs. It sits anterior to the ascending aorta at its origin.",
+    "neighbors": ["hv_right_ventricle", "hv_aorta"],
+    "explode": [-0.04, 0.18, 0.12],
+    "quiz": true
+  },
+  {
+    "id": "hv_svc",
+    "name": "Superior vena cava",
+    "system": "vessel",
+    "region": "Great vessels",
+    "note": "Formed by the union of the brachiocephalic veins and drains the head, neck, and upper limbs into the right atrium. It lies to the right of the ascending aorta.",
+    "neighbors": ["hv_right_atrium", "hv_aorta", "hv_ivc"],
+    "explode": [-0.16, 0.16, 0.04],
+    "quiz": true
+  },
+  {
+    "id": "hv_ivc",
+    "name": "Inferior vena cava",
+    "system": "vessel",
+    "region": "Great vessels",
+    "note": "Returns blood from the lower body and abdomen to the right atrium. It passes through the diaphragm and has a short thoracic course.",
+    "neighbors": ["hv_right_atrium", "hv_svc"],
+    "explode": [-0.1, -0.18, 0.02],
+    "quiz": false
+  },
+  {
+    "id": "hv_coronary",
+    "name": "Coronary vessels",
+    "system": "vessel",
+    "region": "Heart",
+    "note": "Schematic of the vessels in the atrioventricular and interventricular grooves. The coronary arteries are the first branches of the aorta and supply the myocardium.",
+    "neighbors": ["hv_left_ventricle", "hv_right_ventricle", "hv_aorta"],
+    "explode": [0.02, 0, 0.16],
+    "quiz": true
+  },
+  {
+    "id": "hv_pericardium",
+    "name": "Pericardium",
+    "system": "fascia",
+    "region": "Heart",
+    "note": "Fibrous sac around the heart, drawn here as the outer layer of this pack. The serous pericardium lines it and reflects onto the great vessels. The heart moves inside the sac.",
+    "neighbors": ["hv_right_ventricle", "hv_left_ventricle", "hv_aorta"],
+    "explode": [0, 0.04, 0.22],
+    "quiz": false
+  }
+]

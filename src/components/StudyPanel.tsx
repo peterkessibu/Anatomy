@@ -1,47 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
-import { catalogById, type Structure } from '../catalog.ts'
-import { streamExplanation } from '../lib/explain.ts'
+import type { Structure } from '../catalog.ts'
+import { useExplain } from '../lib/useExplain.ts'
 
 type StudyPanelProps = {
   structure: Structure
+  byId: Record<string, Structure>
   notes: string
   onNotes: (value: string) => void
   onSelect: (id: string) => void
 }
 
-type ExplainPhase = 'idle' | 'loading' | 'done' | 'error'
-
-export function StudyPanel({ structure, notes, onNotes, onSelect }: StudyPanelProps) {
-  const [phase, setPhase] = useState<ExplainPhase>('idle')
-  const [explanation, setExplanation] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const abortRef = useRef<AbortController | null>(null)
-
-  useEffect(() => () => abortRef.current?.abort(), [])
-
-  async function explain() {
-    abortRef.current?.abort()
-    const controller = new AbortController()
-    abortRef.current = controller
-    setPhase('loading')
-    setError(null)
-    setExplanation('')
-    try {
-      await streamExplanation(
-        { name: structure.name, note: structure.note, notes },
-        (text) => {
-          setExplanation(text)
-          setPhase('loading')
-        },
-        controller.signal,
-      )
-      setPhase('done')
-    } catch (caught) {
-      if (controller.signal.aborted) return
-      setPhase('error')
-      setError(caught instanceof Error ? caught.message : 'Could not reach Gemini.')
-    }
-  }
+export function StudyPanel({ structure, byId, notes, onNotes, onSelect }: StudyPanelProps) {
+  const explain = useExplain()
 
   return (
     <aside className="panel detail-panel">
@@ -53,7 +22,7 @@ export function StudyPanel({ structure, notes, onNotes, onSelect }: StudyPanelPr
       <div className="neighbors">
         {structure.neighbors.map((id) => (
           <button key={id} type="button" onClick={() => onSelect(id)}>
-            {catalogById[id]?.name ?? id}
+            {byId[id]?.name ?? id}
           </button>
         ))}
       </div>
@@ -66,12 +35,17 @@ export function StudyPanel({ structure, notes, onNotes, onSelect }: StudyPanelPr
           rows={4}
         />
       </label>
-      <button type="button" className="explain" onClick={() => void explain()} disabled={phase === 'loading'}>
-        {phase === 'loading' ? 'Asking Gemini…' : 'Explain'}
+      <button
+        type="button"
+        className="explain"
+        onClick={() => void explain.run({ name: structure.name, note: structure.note, notes })}
+        disabled={explain.phase === 'loading'}
+      >
+        {explain.phase === 'loading' ? 'Asking Gemini…' : 'Explain'}
       </button>
-      {error ? <p className="banner error">{error}</p> : null}
-      {explanation ? <article className="explanation">{explanation}</article> : null}
-      {phase === 'idle' ? (
+      {explain.error ? <p className="banner error">{explain.error}</p> : null}
+      {explain.text ? <article className="explanation">{explain.text}</article> : null}
+      {explain.phase === 'idle' ? (
         <p className="fine-print">Explain runs only when you click. It sends the catalog name, catalog note, and your notes.</p>
       ) : null}
     </aside>

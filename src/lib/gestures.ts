@@ -15,6 +15,9 @@ export type GestureMemory = {
   spreading: boolean
   explode: number
   ignoreSpreadUntil: number
+  pointing: boolean
+  pointStartY: number
+  peelFired: boolean
 }
 
 export type GestureStep = {
@@ -24,6 +27,7 @@ export type GestureStep = {
   explode: number | null
   select: boolean
   reset: boolean
+  peel: -1 | 0 | 1
   label: string
 }
 
@@ -35,6 +39,7 @@ function blank(label: string): GestureStep {
     explode: null,
     select: false,
     reset: false,
+    peel: 0,
     label,
   }
 }
@@ -55,6 +60,9 @@ export function createGestureMemory(): GestureMemory {
     spreading: false,
     explode: 0,
     ignoreSpreadUntil: 0,
+    pointing: false,
+    pointStartY: 0,
+    peelFired: false,
   }
 }
 
@@ -82,6 +90,8 @@ export function stepGesture(
     memory.fistSince = null
     memory.fistFired = false
     memory.spreading = false
+    memory.pointing = false
+    memory.peelFired = false
     return blank('No hand')
   }
 
@@ -122,6 +132,7 @@ export function stepGesture(
     if (memory.fistSince == null) memory.fistSince = now
     memory.pinch = false
     memory.spreading = false
+    memory.pointing = false
     const step = blank('Fist')
     if (now - memory.fistSince > 420 && !memory.fistFired) {
       memory.fistFired = true
@@ -144,6 +155,7 @@ export function stepGesture(
       memory.pinchZooming = false
       memory.pinchStarted = now
       memory.spreading = false
+      memory.pointing = false
       return blank('Pinch')
     }
     const dx = tipX - memory.pinchX
@@ -162,6 +174,35 @@ export function stepGesture(
     select = !memory.pinchZooming && memory.pinchMoved < 0.028 && now - memory.pinchStarted < 700
     memory.pinch = false
   }
+
+  const indexOut = fingerExtended(landmarks, 8, 5)
+  const middleOut = fingerExtended(landmarks, 12, 9)
+  const ringOut = fingerExtended(landmarks, 16, 13)
+  const pinkyOut = fingerExtended(landmarks, 20, 17)
+  const pointing = indexOut && !middleOut && !ringOut && !pinkyOut && pinchRatio > 0.55
+  if (pointing) {
+    const tipY = landmarks[8]!.y
+    if (!memory.pointing) {
+      memory.pointing = true
+      memory.pointStartY = tipY
+      memory.peelFired = false
+      memory.spreading = false
+      return blank('Point')
+    }
+    const travel = tipY - memory.pointStartY
+    const step = blank(travel > 0.04 ? 'Peel deeper' : travel < -0.04 ? 'Restore layer' : 'Point')
+    if (!memory.peelFired && travel > 0.08) {
+      memory.peelFired = true
+      step.peel = 1
+      step.label = 'Peel deeper'
+    } else if (!memory.peelFired && travel < -0.08) {
+      memory.peelFired = true
+      step.peel = -1
+      step.label = 'Restore layer'
+    }
+    return step
+  }
+  memory.pointing = false
 
   const spreadPose = spreadRatio > 1.38 && pinchRatio > 0.7 && extendedCount >= 3
   if (spreadPose && now >= memory.ignoreSpreadUntil) {

@@ -1,6 +1,6 @@
 import raw from './data/catalog.json'
 
-export type SystemName = 'bone' | 'muscle' | 'organ'
+export type SystemName = 'bone' | 'muscle' | 'organ' | 'vessel' | 'nerve' | 'fascia' | 'skin'
 
 export type Structure = {
   id: string
@@ -23,4 +23,10 @@ export const systemLabel: Record<SystemName, string> = {
   bone: 'Bones',
   muscle: 'Muscles',
   organ: 'Organs',
+  vessel: 'Vessels',
+  nerve: 'Nerves',
+  fascia: 'Fascia',
+  skin: 'Skin',
 }
+
+export const systemOrder: SystemName[] = ['bone', 'muscle', 'organ', 'vessel', 'nerve', 'fascia', 'skin']

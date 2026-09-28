@@ -1,18 +1,20 @@
 import { useMemo, useState } from 'react'
-import { catalog, systemLabel, type SystemName } from '../catalog.ts'
-
-const order: SystemName[] = ['bone', 'muscle', 'organ']
+import { systemLabel, systemOrder, type Structure } from '../catalog.ts'
+import { structureVisible, type Peel } from '../lib/layers.ts'
 
 type StructureListProps = {
+  structures: Structure[]
   selectedId: string
+  peel: Peel
   onSelect: (id: string) => void
 }
 
-export function StructureList({ selectedId, onSelect }: StructureListProps) {
+export function StructureList({ structures, selectedId, peel, onSelect }: StructureListProps) {
   const [query, setQuery] = useState('')
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    return catalog.filter((structure) => {
+    return structures.filter((structure) => {
+      if (!structureVisible(structure.system, peel)) return false
       if (!needle) return true
       return (
         structure.name.toLowerCase().includes(needle) ||
@@ -20,7 +22,7 @@ export function StructureList({ selectedId, onSelect }: StructureListProps) {
         structure.system.includes(needle)
       )
     })
-  }, [query])
+  }, [peel, query, structures])
 
   return (
     <aside className="panel list-panel">
@@ -29,12 +31,12 @@ export function StructureList({ selectedId, onSelect }: StructureListProps) {
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search bones, muscles, organs"
+          placeholder="Search this pack"
           type="search"
         />
       </label>
       <div className="list-scroll">
-        {order.map((system) => {
+        {systemOrder.map((system) => {
           const items = filtered.filter((structure) => structure.system === system)
           if (!items.length) return null
           return (
@@ -60,7 +62,7 @@ export function StructureList({ selectedId, onSelect }: StructureListProps) {
             </section>
           )
         })}
-        {!filtered.length ? <p className="empty">No structures match that search.</p> : null}
+        {!filtered.length ? <p className="empty">No structures on this layer.</p> : null}
       </div>
       <p className="fine-print">Schematic teaching model, not a clinical scan.</p>
     </aside>

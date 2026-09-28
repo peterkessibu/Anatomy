@@ -418,5 +418,125 @@
     "neighbors": ["stomach", "liver", "pelvis", "rectus_abdominis"],
     "explode": [0.02, -0.08, 0.3],
     "quiz": false
+  },
+  {
+    "id": "skin_head",
+    "name": "Skin of the head",
+    "system": "skin",
+    "region": "Head",
+    "note": "The scalp and facial skin form the outer covering of the head. The scalp layers sit on the neurocranium; facial skin moves with the muscles of expression.",
+    "neighbors": ["skull", "fascia_neck"],
+    "explode": [0, 0.28, 0.04],
+    "quiz": false
+  },
+  {
+    "id": "skin_torso",
+    "name": "Skin of the torso",
+    "system": "skin",
+    "region": "Trunk",
+    "note": "The cutaneous covering of the chest and abdomen. It is the first layer opened in a dissection of the trunk, before fascia and muscle.",
+    "neighbors": ["fascia_torso", "pectoralis_major", "rectus_abdominis"],
+    "explode": [0, 0.08, 0.36],
+    "quiz": false
+  },
+  {
+    "id": "skin_arm_left",
+    "name": "Skin of the left arm",
+    "system": "skin",
+    "region": "Upper limb",
+    "note": "Skin from the left shoulder to the wrist. Superficial veins and cutaneous nerves travel in the subcutaneous tissue just deep to it.",
+    "neighbors": ["fascia_arm_left", "deltoid_left", "biceps_left"],
+    "explode": [0.36, 0.04, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "skin_arm_right",
+    "name": "Skin of the right arm",
+    "system": "skin",
+    "region": "Upper limb",
+    "note": "Skin from the right shoulder to the wrist. It is the outer layer of the upper-limb dissection.",
+    "neighbors": ["fascia_arm_right", "deltoid_right", "biceps_right"],
+    "explode": [-0.36, 0.04, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "skin_leg_left",
+    "name": "Skin of the left leg",
+    "system": "skin",
+    "region": "Lower limb",
+    "note": "Skin of the left thigh and leg. The great saphenous vein ascends in the subcutaneous tissue of the medial side.",
+    "neighbors": ["fascia_leg_left", "quadriceps_left", "femur_left"],
+    "explode": [0.24, -0.04, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "skin_leg_right",
+    "name": "Skin of the right leg",
+    "system": "skin",
+    "region": "Lower limb",
+    "note": "Skin of the right thigh and leg, the outer layer before the fascia lata and crural fascia.",
+    "neighbors": ["fascia_leg_right", "quadriceps_right", "femur_right"],
+    "explode": [-0.24, -0.04, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "fascia_neck",
+    "name": "Cervical fascia",
+    "system": "fascia",
+    "region": "Neck",
+    "note": "Deep fascia of the neck, drawn here as one investing sheet. It wraps the sternocleidomastoid and trapezius and continues toward the carotid sheath.",
+    "neighbors": ["skin_head", "cervical_spine", "fascia_torso"],
+    "explode": [0, 0.12, 0.16],
+    "quiz": false
+  },
+  {
+    "id": "fascia_torso",
+    "name": "Fascia of the trunk",
+    "system": "fascia",
+    "region": "Trunk",
+    "note": "The investing fascia deep to the skin of the chest and abdomen, including the pectoral fascia and the fascia over rectus abdominis. Muscle lies deep to it.",
+    "neighbors": ["skin_torso", "pectoralis_major", "rectus_abdominis"],
+    "explode": [0, 0.04, 0.32],
+    "quiz": false
+  },
+  {
+    "id": "fascia_arm_left",
+    "name": "Fascia of the left arm",
+    "system": "fascia",
+    "region": "Upper limb",
+    "note": "Brachial fascia of the left arm. It encloses the anterior and posterior compartments and sends septa toward the humerus.",
+    "neighbors": ["skin_arm_left", "biceps_left", "humerus_left"],
+    "explode": [0.32, 0.02, 0.06],
+    "quiz": false
+  },
+  {
+    "id": "fascia_arm_right",
+    "name": "Fascia of the right arm",
+    "system": "fascia",
+    "region": "Upper limb",
+    "note": "Brachial fascia of the right arm, the sheet between skin and the muscles of the arm.",
+    "neighbors": ["skin_arm_right", "biceps_right", "humerus_right"],
+    "explode": [-0.32, 0.02, 0.06],
+    "quiz": false
+  },
+  {
+    "id": "fascia_leg_left",
+    "name": "Fascia of the left leg",
+    "system": "fascia",
+    "region": "Lower limb",
+    "note": "Fascia lata of the left thigh continuing as the crural fascia of the leg. The iliotibial tract is a lateral thickening of this sheet.",
+    "neighbors": ["skin_leg_left", "quadriceps_left", "femur_left"],
+    "explode": [0.2, -0.02, 0.06],
+    "quiz": false
+  },
+  {
+    "id": "fascia_leg_right",
+    "name": "Fascia of the right leg",
+    "system": "fascia",
+    "region": "Lower limb",
+    "note": "Fascia lata and crural fascia of the right lower limb, deep to the skin and superficial to muscle.",
+    "neighbors": ["skin_leg_right", "quadriceps_right", "femur_right"],
+    "explode": [-0.2, -0.02, 0.06],
+    "quiz": false
   }
 ]

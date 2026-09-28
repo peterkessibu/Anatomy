@@ -1,0 +1,162 @@
+[
+  {
+    "id": "sk_frontal",
+    "name": "Frontal bone",
+    "system": "bone",
+    "region": "Neurocranium",
+    "note": "Forms the forehead and the roofs of the orbits. It contains the frontal sinuses and articulates with the parietals at the coronal suture.",
+    "neighbors": ["sk_parietal_left", "sk_parietal_right", "sk_nasal", "sk_sphenoid"],
+    "explode": [0, 0.08, 0.14],
+    "quiz": true
+  },
+  {
+    "id": "sk_parietal_left",
+    "name": "Left parietal bone",
+    "system": "bone",
+    "region": "Neurocranium",
+    "note": "Forms much of the left cranial vault. It meets its fellow at the sagittal suture and the occipital bone at the lambdoid suture.",
+    "neighbors": ["sk_frontal", "sk_temporal_left", "sk_occipital"],
+    "explode": [0.16, 0.1, 0],
+    "quiz": true
+  },
+  {
+    "id": "sk_parietal_right",
+    "name": "Right parietal bone",
+    "system": "bone",
+    "region": "Neurocranium",
+    "note": "Forms much of the right cranial vault. The middle meningeal vessels groove the inner surface of this region.",
+    "neighbors": ["sk_frontal", "sk_temporal_right", "sk_occipital"],
+    "explode": [-0.16, 0.1, 0],
+    "quiz": false
+  },
+  {
+    "id": "sk_temporal_left",
+    "name": "Left temporal bone",
+    "system": "bone",
+    "region": "Neurocranium",
+    "note": "Houses the left ear structures and forms the mandibular fossa. The petrous part contains the inner ear and the carotid canal.",
+    "neighbors": ["sk_parietal_left", "sk_sphenoid", "sk_zygomatic_left", "sk_mandible"],
+    "explode": [0.18, -0.02, 0.02],
+    "quiz": true
+  },
+  {
+    "id": "sk_temporal_right",
+    "name": "Right temporal bone",
+    "system": "bone",
+    "region": "Neurocranium",
+    "note": "Houses the right ear and meets the mandible at the temporomandibular joint.",
+    "neighbors": ["sk_parietal_right", "sk_sphenoid", "sk_zygomatic_right", "sk_mandible"],
+    "explode": [-0.18, -0.02, 0.02],
+    "quiz": false
+  },
+  {
+    "id": "sk_occipital",
+    "name": "Occipital bone",
+    "system": "bone",
+    "region": "Neurocranium",
+    "note": "Forms the back and much of the base of the skull. The foramen magnum transmits the brainstem as it becomes the spinal cord.",
+    "neighbors": ["sk_parietal_left", "sk_parietal_right", "sk_sphenoid"],
+    "explode": [0, 0.02, -0.16],
+    "quiz": true
+  },
+  {
+    "id": "sk_sphenoid",
+    "name": "Sphenoid",
+    "system": "bone",
+    "region": "Neurocranium",
+    "note": "A central bone with a body and greater and lesser wings. It meets almost every other cranial bone and cradles the pituitary in the sella turcica.",
+    "neighbors": ["sk_frontal", "sk_temporal_left", "sk_temporal_right", "sk_occipital"],
+    "explode": [0, -0.04, 0.04],
+    "quiz": true
+  },
+  {
+    "id": "sk_nasal",
+    "name": "Nasal bones",
+    "system": "bone",
+    "region": "Face",
+    "note": "Small paired bones forming the bridge of the nose, drawn here as one teaching piece. They meet the frontal bone above and the maxilla at the sides.",
+    "neighbors": ["sk_frontal", "sk_maxilla"],
+    "explode": [0, 0.02, 0.18],
+    "quiz": false
+  },
+  {
+    "id": "sk_zygomatic_left",
+    "name": "Left zygomatic bone",
+    "system": "bone",
+    "region": "Face",
+    "note": "The left cheek bone. It forms the lateral orbital rim and the anterior part of the zygomatic arch with the temporal bone.",
+    "neighbors": ["sk_maxilla", "sk_temporal_left", "sk_frontal"],
+    "explode": [0.14, -0.04, 0.12],
+    "quiz": false
+  },
+  {
+    "id": "sk_zygomatic_right",
+    "name": "Right zygomatic bone",
+    "system": "bone",
+    "region": "Face",
+    "note": "The right cheek bone, forming the prominence of the cheek and part of the orbital rim.",
+    "neighbors": ["sk_maxilla", "sk_temporal_right", "sk_frontal"],
+    "explode": [-0.14, -0.04, 0.12],
+    "quiz": true
+  },
+  {
+    "id": "sk_maxilla",
+    "name": "Maxilla",
+    "system": "bone",
+    "region": "Face",
+    "note": "The upper jaw, drawn as one piece for both sides. It carries the upper teeth, forms the floor of the orbit, and contains the maxillary sinus.",
+    "neighbors": ["sk_nasal", "sk_zygomatic_left", "sk_zygomatic_right", "sk_mandible"],
+    "explode": [0, -0.08, 0.12],
+    "quiz": true
+  },
+  {
+    "id": "sk_mandible",
+    "name": "Mandible",
+    "system": "bone",
+    "region": "Face",
+    "note": "The lower jaw. It meets the temporal bones at the temporomandibular joints and carries the lower teeth.",
+    "neighbors": ["sk_maxilla", "sk_temporal_left", "sk_temporal_right"],
+    "explode": [0, -0.14, 0.1],
+    "quiz": true
+  },
+  {
+    "id": "sk_temporalis_left",
+    "name": "Left temporalis",
+    "system": "muscle",
+    "region": "Face",
+    "note": "Fan-shaped muscle in the left temporal fossa. It elevates and retracts the mandible and is supplied by the mandibular nerve.",
+    "neighbors": ["sk_parietal_left", "sk_temporal_left", "sk_mandible"],
+    "explode": [0.12, 0.06, 0.08],
+    "quiz": true
+  },
+  {
+    "id": "sk_temporalis_right",
+    "name": "Right temporalis",
+    "system": "muscle",
+    "region": "Face",
+    "note": "Fan-shaped muscle in the right temporal fossa, an elevator of the jaw.",
+    "neighbors": ["sk_parietal_right", "sk_temporal_right", "sk_mandible"],
+    "explode": [-0.12, 0.06, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "sk_scalp",
+    "name": "Scalp",
+    "system": "skin",
+    "region": "Head",
+    "note": "Skin and dense connective tissue over the vault. The scalp can gape when cut because the connective tissue holds vessels open.",
+    "neighbors": ["sk_epicranial_fascia", "sk_frontal", "sk_parietal_left"],
+    "explode": [0, 0.16, 0.04],
+    "quiz": false
+  },
+  {
+    "id": "sk_epicranial_fascia",
+    "name": "Epicranial aponeurosis",
+    "system": "fascia",
+    "region": "Head",
+    "note": "The galea aponeurotica, a tough sheet between the frontalis and occipitalis. It glides on loose areolar tissue over the pericranium.",
+    "neighbors": ["sk_scalp", "sk_frontal", "sk_occipital"],
+    "explode": [0, 0.12, 0.02],
+    "quiz": false
+  }
+]

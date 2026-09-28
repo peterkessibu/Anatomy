@@ -1,0 +1,92 @@
+[
+  {
+    "id": "nv_cerebrum",
+    "name": "Cerebrum",
+    "system": "organ",
+    "region": "Brain",
+    "note": "The largest part of the brain, divided into hemispheres. The cortex handles sensation, movement, language, and planning. The longitudinal fissure separates the hemispheres.",
+    "neighbors": ["nv_corpus_callosum", "nv_cerebellum", "nv_brainstem"],
+    "explode": [0, 0.12, 0.04],
+    "quiz": true
+  },
+  {
+    "id": "nv_cerebellum",
+    "name": "Cerebellum",
+    "system": "organ",
+    "region": "Brain",
+    "note": "Sits in the posterior cranial fossa under the occipital lobes. It coordinates movement, balance, and posture, and is connected to the brainstem by the cerebellar peduncles.",
+    "neighbors": ["nv_cerebrum", "nv_brainstem"],
+    "explode": [0, -0.02, -0.16],
+    "quiz": true
+  },
+  {
+    "id": "nv_brainstem",
+    "name": "Brainstem",
+    "system": "organ",
+    "region": "Brain",
+    "note": "Midbrain, pons, and medulla, drawn as one column. It carries tracts between the cerebrum and spinal cord and houses cranial-nerve nuclei and vital respiratory and cardiac centers.",
+    "neighbors": ["nv_cerebrum", "nv_cerebellum", "nv_spinal_cord"],
+    "explode": [0, -0.04, -0.04],
+    "quiz": true
+  },
+  {
+    "id": "nv_spinal_cord",
+    "name": "Spinal cord",
+    "system": "organ",
+    "region": "Cord",
+    "note": "Continues from the medulla through the foramen magnum and runs in the vertebral canal. Segmental nerves leave it; in the adult it typically ends near L1.",
+    "neighbors": ["nv_brainstem"],
+    "explode": [0, -0.16, 0],
+    "quiz": true
+  },
+  {
+    "id": "nv_corpus_callosum",
+    "name": "Corpus callosum",
+    "system": "nerve",
+    "region": "Brain",
+    "note": "The large commissure joining the cerebral hemispheres, drawn as a pale bar. It lets the two sides share cortical information.",
+    "neighbors": ["nv_cerebrum", "nv_brainstem"],
+    "explode": [0, 0.04, 0.08],
+    "quiz": true
+  },
+  {
+    "id": "nv_optic_nerve_left",
+    "name": "Left optic nerve",
+    "system": "nerve",
+    "region": "Cranial nerves",
+    "note": "Cranial nerve II on the left, carrying visual axons from the retina toward the optic chiasm. It is surrounded by meninges because it is a central-nervous-system tract.",
+    "neighbors": ["nv_cerebrum", "nv_optic_nerve_right"],
+    "explode": [0.14, 0.02, 0.16],
+    "quiz": true
+  },
+  {
+    "id": "nv_optic_nerve_right",
+    "name": "Right optic nerve",
+    "system": "nerve",
+    "region": "Cranial nerves",
+    "note": "Cranial nerve II on the right, from the orbit toward the chiasm. Nasal fibers cross in the chiasm; temporal fibers stay on the same side.",
+    "neighbors": ["nv_cerebrum", "nv_optic_nerve_left"],
+    "explode": [-0.14, 0.02, 0.16],
+    "quiz": false
+  },
+  {
+    "id": "nv_dura",
+    "name": "Dura mater",
+    "system": "fascia",
+    "region": "Meninges",
+    "note": "The tough outer meningeal layer, drawn as a shell around the brain. Dural folds such as the falx and tentorium are partitions of this sheet. Venous sinuses run in its layers.",
+    "neighbors": ["nv_cerebrum", "nv_cerebellum", "nv_scalp"],
+    "explode": [0, 0.08, 0.06],
+    "quiz": true
+  },
+  {
+    "id": "nv_scalp",
+    "name": "Scalp",
+    "system": "skin",
+    "region": "Head",
+    "note": "The outer covering over this neuro dissection. Deep to it, in life, are the epicranial aponeurosis, loose tissue, and pericranium before the skull.",
+    "neighbors": ["nv_dura", "nv_cerebrum"],
+    "explode": [0, 0.16, 0.04],
+    "quiz": false
+  }
+]

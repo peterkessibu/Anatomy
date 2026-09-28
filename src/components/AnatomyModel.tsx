@@ -2,13 +2,22 @@ import { Html, useGLTF } from '@react-three/drei'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Color, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three'
-import { catalogById } from '../catalog.ts'
+import type { Structure } from '../catalog.ts'
 import { bridge } from '../lib/bridge.ts'
+import { structureVisible, type Peel } from '../lib/layers.ts'
+import type { PathologyView } from '../lib/compare.ts'
+import { packs } from '../lib/packs.ts'
 
 type AnatomyModelProps = {
+  modelUrl: string
+  byId: Record<string, Structure>
   explode: number
+  peel: Peel
   highlightId: string | null
+  relatedIds: string[]
   highlightColor: string
+  relatedColor: string
+  pathology: PathologyView | null
   interactive: boolean
   labelFor: (id: string) => string | null
   onSelect: (id: string) => void
@@ -25,14 +34,20 @@ function isMesh(object: Object3D): object is Mesh {
 }
 
 export function AnatomyModel({
+  modelUrl,
+  byId,
   explode,
+  peel,
   highlightId,
+  relatedIds,
   highlightColor,
+  relatedColor,
+  pathology,
   interactive,
   labelFor,
   onSelect,
 }: AnatomyModelProps) {
-  const { scene } = useGLTF('/models/schematic-anatomy.glb')
+  const { scene } = useGLTF(modelUrl)
   const cloned = useMemo(() => {
     const next = scene.clone(true)
     next.traverse((object) => {
@@ -43,9 +58,13 @@ export function AnatomyModel({
       } else {
         object.material = material.clone()
       }
-      if (catalogById[object.name]) {
-        object.userData.catalogId = object.name
-        object.userData.rest = object.position.clone()
+      object.userData.catalogId = object.name
+      object.userData.rest = object.position.clone()
+      object.userData.restScale = object.scale.clone()
+      const first = object.material
+      const standard = Array.isArray(first) ? first[0] : first
+      if (standard instanceof MeshStandardMaterial) {
+        object.userData.baseColor = standard.color.clone()
       }
     })
     return next
@@ -56,37 +75,66 @@ export function AnatomyModel({
   useLayoutEffect(() => {
     const nextLabels: LabelAnchor[] = []
     const activeColor = new Color(highlightColor)
+    const secondary = new Color(relatedColor)
+    const related = new Set(relatedIds)
     cloned.traverse((object) => {
       if (!isMesh(object)) return
-      const id = object.userData.catalogId as string | undefined
-      if (!id) return
-      const entry = catalogById[id]
-      const rest = object.userData.rest as Vector3
-      if (!entry || !rest) return
+      const id = object.name
+      const entry = byId[id]
+      const rest = object.userData.rest as Vector3 | undefined
+      const restScale = object.userData.restScale as Vector3 | undefined
+      if (!entry || !rest || !restScale) {
+        object.visible = true
+        object.userData.selectable = false
+        return
+      }
+      const visible = structureVisible(entry.system, peel)
+      object.visible = visible
+      object.userData.selectable = visible
+      const diseased = Boolean(pathology && pathology.structureId === id && visible)
       object.position.set(
-        rest.x + entry.explode[0] * explode,
-        rest.y + entry.explode[1] * explode,
-        rest.z + entry.explode[2] * explode,
+        rest.x + entry.explode[0] * explode + (diseased ? pathology!.offset[0] : 0),
+        rest.y + entry.explode[1] * explode + (diseased ? pathology!.offset[1] : 0),
+        rest.z + entry.explode[2] * explode + (diseased ? pathology!.offset[2] : 0),
       )
+      object.scale.copy(restScale)
+      if (diseased && pathology) object.scale.multiplyScalar(pathology.scale)
       const material = object.material
       if (material instanceof MeshStandardMaterial) {
+        const base = object.userData.baseColor as Color | undefined
+        if (base) material.color.copy(base)
+        if (diseased && pathology) material.color.set(pathology.tint)
         const active = id === highlightId
-        const hovered = id === hoverId && !active
-        material.emissive.copy(active ? activeColor : new Color('#b7fff0'))
-        material.emissiveIntensity = active ? 0.7 : hovered ? 0.22 : 0
+        const linked = related.has(id) && !active
+        const hovered = id === hoverId && !active && !linked
+        if (!visible) {
+          material.emissiveIntensity = 0
+        } else if (active) {
+          material.emissive.copy(activeColor)
+          material.emissiveIntensity = 0.7
+        } else if (linked) {
+          material.emissive.copy(secondary)
+          material.emissiveIntensity = 0.38
+        } else if (diseased) {
+          material.emissive.set(pathology!.tint)
+          material.emissiveIntensity = 0.28
+        } else {
+          material.emissive.set('#b7fff0')
+          material.emissiveIntensity = hovered ? 0.22 : 0
+        }
       }
+      if (!visible) return
       const text = labelFor(id)
       if (text) {
-        const world = object.position
         nextLabels.push({
           id,
           text,
-          position: [world.x, world.y + 0.05, world.z],
+          position: [object.position.x, object.position.y + 0.05, object.position.z],
         })
       }
     })
     setLabels(nextLabels)
-  }, [cloned, explode, highlightColor, highlightId, hoverId, labelFor])
+  }, [byId, cloned, explode, highlightColor, highlightId, hoverId, labelFor, pathology, peel, relatedColor, relatedIds])
 
   return (
     <>
@@ -96,7 +144,7 @@ export function AnatomyModel({
           event.stopPropagation()
           if (!interactive) return
           const id = event.object.userData.catalogId as string | undefined
-          if (id) onSelect(id)
+          if (id && byId[id]) onSelect(id)
         }}
         onPointerMove={(event: ThreeEvent<PointerEvent>) => {
           event.stopPropagation()
@@ -122,7 +170,7 @@ function PinchSelect({ enabled, onSelect }: { enabled: boolean; onSelect: (id: s
       if (!enabled) return
       raycaster.setFromCamera(pointer, camera)
       const hits = raycaster.intersectObjects(scene.children, true)
-      const hit = hits.find((item) => item.object.userData.catalogId)
+      const hit = hits.find((item) => item.object.userData.selectable && item.object.visible)
       const id = hit?.object.userData.catalogId as string | undefined
       if (id) onSelect(id)
     }
@@ -133,4 +181,4 @@ function PinchSelect({ enabled, onSelect }: { enabled: boolean; onSelect: (id: s
   return null
 }
 
-useGLTF.preload('/models/schematic-anatomy.glb')
+for (const pack of packs) useGLTF.preload(pack.modelUrl)
