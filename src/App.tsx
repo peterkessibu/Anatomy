@@ -683,7 +683,6 @@ export function App() {
       </header>
       <PackBar packId={packId} locked={packLocked} onChange={changePack} />
       <main className="workspace">
-        {left}
         <section className="stage">
           <Viewport
             modelUrl={pack.modelUrl}
@@ -702,7 +701,6 @@ export function App() {
             resetToken={resetToken}
           />
           <div className="stage-hud">
-            <HandTracker explode={explode} onPhase={onPhase} onLabel={onLabel} />
             <LayerHud peel={peel} layers={layers} onChange={setPeel} />
             <div className="stage-controls">
               <label>
@@ -730,6 +728,10 @@ export function App() {
             )}
           </div>
         </section>
+        <div className="immersive-left">
+          <HandTracker explode={explode} onPhase={onPhase} onLabel={onLabel} />
+          {left}
+        </div>
         {right}
       </main>
     </div>
