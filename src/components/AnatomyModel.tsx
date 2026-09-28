@@ -15,7 +15,6 @@ type AnatomyModelProps = {
 }
 
 type LabelAnchor = {
-  id: string
   text: string
   position: [number, number, number]
 }
@@ -51,7 +50,7 @@ export function AnatomyModel({
     return next
   }, [scene])
   const [hoverId, setHoverId] = useState<string | null>(null)
-  const [labels, setLabels] = useState<LabelAnchor[]>([])
+  const [label, setLabel] = useState<LabelAnchor | null>(null)
 
   useLayoutEffect(() => {
     const nextLabels: LabelAnchor[] = []
@@ -79,13 +78,25 @@ export function AnatomyModel({
       if (text) {
         const world = object.position
         nextLabels.push({
-          id,
           text,
           position: [world.x, world.y + 0.05, world.z],
         })
       }
     })
-    setLabels(nextLabels)
+    const next = nextLabels[0] ?? null
+    setLabel((current) => {
+      if (!next) return current ? null : current
+      if (
+        current &&
+        current.text === next.text &&
+        Math.abs(current.position[0] - next.position[0]) < 0.001 &&
+        Math.abs(current.position[1] - next.position[1]) < 0.001 &&
+        Math.abs(current.position[2] - next.position[2]) < 0.001
+      ) {
+        return current
+      }
+      return next
+    })
   }, [cloned, explode, highlightColor, highlightId, hoverId, labelFor])
 
   return (
@@ -105,11 +116,11 @@ export function AnatomyModel({
         }}
         onPointerOut={() => setHoverId(null)}
       />
-      {labels.map((label) => (
-        <Html key={label.id} position={label.position} center distanceFactor={2.4} zIndexRange={[20, 0]}>
+      {label ? (
+        <Html position={label.position} center distanceFactor={2.4} zIndexRange={[20, 0]}>
           <div className="part-label">{label.text}</div>
         </Html>
-      ))}
+      ) : null}
       <PinchSelect enabled={interactive} onSelect={onSelect} />
     </>
   )

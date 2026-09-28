@@ -85,10 +85,9 @@ export function App() {
         if (!question || finished || id !== question.answerId) return null
         return picked ? name : '?'
       }
-      if (id === selectedId || explode > 0.62) return name
-      return null
+      return id === selectedId ? name : null
     },
-    [explode, finished, mode, picked, question, selectedId],
+    [finished, mode, picked, question, selectedId],
   )
 
   const selected = catalogById[selectedId]
