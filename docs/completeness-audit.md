@@ -39,7 +39,7 @@ Model: Open3Dmodel skeleton, Open3Dmodel torso and limb muscles, BodyParts3D 99%
 - [x] Lungs, heart wall, liver, stomach, kidneys — real and catalogued
 - [x] Spleen — real (`FMA7196` from the 95% archive), catalogued, quiz, and the “Under the left ribs” case
 - [x] Gallbladder, pancreas, large intestine — real meshes, now catalogued
-- [ ] Mesh only, no catalog id: trachea, esophagus
+- [x] Trachea and esophagus — real meshes, catalogued, and the “tube in front of the food pipe” case
 - [ ] **Pelvis — missing.** No bladder, prostate, testis, epididymis, or seminal vesicle. 95% has `FMA15900` bladder, `FMA9600` prostate, `FMA7211` / `FMA7212` testes, `FMA18256` / `FMA18257` epididymides, `FMA19387` / `FMA19388` seminal vesicles. Unsited testis `FMA7210` and whole penis `FMA9707` are not in the zip. Glans `FMA18247` and corpus cavernosum `FMA19618` exist but are not a complete external organ
 - [ ] Female reproductive organs — blocked. This BodyParts3D body is male. No uterus or ovary mesh
 - [ ] Eyes and ears — missing. 95% has eyeball `FMA12513` and ear `FMA52780`. Z-Anatomy inner ear is CC BY-NC-SA and is skipped
@@ -134,8 +134,7 @@ These are Full body regions, not packs.
 
 ### Thorax
 
-- [x] Sternum, rib cage, heart, both lungs — real
-- [ ] Trachea and esophagus — real meshes, no catalog id
+- [x] Sternum, rib cage, heart, both lungs, trachea, esophagus — real and catalogued
 - [ ] Intercostal and thoracic wall muscles — mesh only
 - [ ] Pleura, pericardium — no surface mesh
 - [ ] Thoracic vessels and nerves — not loaded on Full body

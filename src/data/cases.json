@@ -27,6 +27,15 @@
     "teaching": "The lung sits in the pleural cavity inside the rib cage. The visceral and parietal pleura are normally apposed. Air in that space is a pneumothorax; this model only shows the neighboring structures."
   },
   {
+    "id": "airway",
+    "pack": "full",
+    "title": "The tube in front of the food pipe",
+    "vignette": "A student is asked which midline airway in the superior mediastinum lies directly in front of the esophagus and splits toward the two lungs.",
+    "focusId": "trachea",
+    "relatedIds": ["esophagus", "lung_left", "lung_right"],
+    "teaching": "The trachea descends in front of the esophagus and ends at the carina, where the main bronchi enter the lungs. This vignette is about position, not a diagnosis."
+  },
+  {
     "id": "left-upper-quadrant",
     "pack": "full",
     "title": "Under the left ribs",

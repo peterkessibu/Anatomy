@@ -330,6 +330,26 @@
     "quiz": false
   },
   {
+    "id": "trachea",
+    "name": "Trachea",
+    "system": "organ",
+    "region": "Thorax",
+    "note": "The windpipe, from the larynx to the carina, where it divides into the main bronchi. It sits in the midline of the superior mediastinum, in front of the esophagus.",
+    "neighbors": ["lung_left", "lung_right", "esophagus", "sternum"],
+    "explode": [0, 0.12, 0.16],
+    "quiz": true
+  },
+  {
+    "id": "esophagus",
+    "name": "Esophagus",
+    "system": "organ",
+    "region": "Thorax",
+    "note": "Muscular tube from the pharynx to the stomach. In the chest it descends behind the trachea and the heart, then crosses the diaphragm to reach the cardia.",
+    "neighbors": ["trachea", "heart", "stomach"],
+    "explode": [0, 0.08, -0.12],
+    "quiz": false
+  },
+  {
     "id": "heart",
     "name": "Heart",
     "system": "organ",
