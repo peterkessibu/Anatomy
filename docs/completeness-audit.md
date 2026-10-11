@@ -52,7 +52,7 @@ Open3Dmodel upper limb, right side mirrored, Crisp/Fast LOD. The file is detaile
 ### Bone
 
 - [x] Clavicle, scapula, humerus, radius, ulna — real and catalogued
-- [ ] Mesh only: scaphoid, lunate, triquetrum, pisiform, trapezium, trapezoid, capitate, hamate, five metacarpals, phalanges, sesamoids (28 bone meshes under Hand and wrist). Not in search, quiz, or the fall-on-outstretched-hand case
+- [x] Carpus, metacarpals, and phalanges — real meshes, now catalogued on this pack, with the “wrist after a fall” case. The full-body fall case still focuses the radius, because the hand bones are not loaded on Full body
 - [ ] Mesh only: pectoral-girdle and thorax bones that duplicate the full skeleton (dropped only on Full body)
 
 ### Muscle

@@ -99,6 +99,15 @@
     "teaching": "The cerebral cortex contains the motor and sensory maps. Corticospinal fibers descend through the brainstem into the spinal cord. The corpus callosum joins the hemispheres. Do not turn this into a diagnosis."
   },
   {
+    "id": "wrist-bones",
+    "pack": "upper-limb",
+    "title": "The wrist after a fall",
+    "vignette": "Pain is marked on the radial side of the left wrist after a fall onto the outstretched hand. On this limb, name the group of bones that meets the radius, and the palm bones just beyond them.",
+    "focusId": "ul_carpus_left",
+    "relatedIds": ["ul_radius_left", "ul_metacarpals_left", "ul_ulna_left"],
+    "teaching": "The carpus is the eight wrist bones. The radius, not the ulna, carries most of the wrist joint. The metacarpals continue the palm. The scaphoid is the carpal bone classically injured in this fall. This is a position lesson, not a diagnosis."
+  },
+  {
     "id": "thumb-numbness",
     "pack": "upper-limb",
     "title": "Numbness on the thumb side",

@@ -106,6 +106,11 @@ export function catalogIdForRegion(
       if (name.startsWith('ulna')) return sided('ul_ulna', side)
       if (name.startsWith('clavicle')) return sided('ul_clavicle', side)
       if (name.startsWith('scapula')) return sided('ul_scapula', side)
+      if (/scaphoid|lunate|triquetrum|pisiform|trapezium|trapezoid|capitate|hamate/.test(name)) {
+        return sided('ul_carpus', side)
+      }
+      if (name.includes('metacarpal')) return sided('ul_metacarpals', side)
+      if (name.includes('phalanx') || name.includes('sesamoid')) return sided('ul_phalanges', side)
     }
     if (system === 'muscle') {
       if (name.includes('deltoid')) return sided('ul_deltoid', side)

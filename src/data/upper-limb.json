@@ -100,6 +100,66 @@
     "quiz": true
   },
   {
+    "id": "ul_carpus_left",
+    "name": "Left carpus",
+    "system": "bone",
+    "region": "Hand",
+    "note": "The eight left wrist bones: scaphoid, lunate, triquetrum, pisiform, trapezium, trapezoid, capitate, and hamate. The scaphoid is the one most often injured by a fall on the outstretched hand.",
+    "neighbors": ["ul_radius_left", "ul_metacarpals_left", "ul_ulna_left"],
+    "explode": [0.2, -0.1, 0.08],
+    "quiz": true
+  },
+  {
+    "id": "ul_carpus_right",
+    "name": "Right carpus",
+    "system": "bone",
+    "region": "Hand",
+    "note": "The eight right wrist bones. They form the wrist joint with the radius and carry the metacarpals.",
+    "neighbors": ["ul_radius_right", "ul_metacarpals_right", "ul_ulna_right"],
+    "explode": [-0.2, -0.1, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "ul_metacarpals_left",
+    "name": "Left metacarpals",
+    "system": "bone",
+    "region": "Hand",
+    "note": "The five bones of the left palm, numbered from the thumb. They meet the carpus proximally and the phalanges distally.",
+    "neighbors": ["ul_carpus_left", "ul_phalanges_left"],
+    "explode": [0.24, -0.12, 0.1],
+    "quiz": false
+  },
+  {
+    "id": "ul_metacarpals_right",
+    "name": "Right metacarpals",
+    "system": "bone",
+    "region": "Hand",
+    "note": "The five bones of the right palm.",
+    "neighbors": ["ul_carpus_right", "ul_phalanges_right"],
+    "explode": [-0.24, -0.12, 0.1],
+    "quiz": false
+  },
+  {
+    "id": "ul_phalanges_left",
+    "name": "Left phalanges",
+    "system": "bone",
+    "region": "Hand",
+    "note": "The bones of the left digits. The thumb has two; each finger has three. Sesamoids sit in the tendons at the thumb.",
+    "neighbors": ["ul_metacarpals_left"],
+    "explode": [0.28, -0.14, 0.12],
+    "quiz": false
+  },
+  {
+    "id": "ul_phalanges_right",
+    "name": "Right phalanges",
+    "system": "bone",
+    "region": "Hand",
+    "note": "The bones of the right digits.",
+    "neighbors": ["ul_metacarpals_right"],
+    "explode": [-0.28, -0.14, 0.12],
+    "quiz": false
+  },
+  {
     "id": "ul_deltoid_left",
     "name": "Left deltoid",
     "system": "muscle",
