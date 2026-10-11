@@ -163,6 +163,7 @@ export function catalogIdForRegion(
   }
 
   if (region === 'neuro') {
+    if (name.includes('spinal cord')) return 'nv_spinal_cord'
     if (name.includes('cerebell')) return 'nv_cerebellum'
     if (name.includes('pons') || name.includes('midbrain') || name.includes('medulla')) return 'nv_brainstem'
     if (name.includes('corpus callosum')) return 'nv_corpus_callosum'
@@ -217,6 +218,7 @@ export function catalogIdForRegion(
     if (/\bear\b/.test(name)) return sided('ear', side)
     if (name.includes('hyoid')) return 'hyoid'
     if (name.includes('thyroid cartilage')) return 'thyroid_cartilage'
+    if (name.includes('spinal cord')) return 'spinal_cord'
     if (name.includes('trachea')) return 'trachea'
     if (name.includes('esophagus') || name.includes('oesophagus')) return 'esophagus'
     if (name.includes('spleen')) return 'spleen'
