@@ -160,6 +160,38 @@ const REGIONS = {
       { name: 'Left epididymis', file: 'FMA18257.obj', fma: 'FMA18257' },
       { name: 'Right seminal vesicle', file: 'FMA19387.obj', fma: 'FMA19387' },
       { name: 'Left seminal vesicle', file: 'FMA19388.obj', fma: 'FMA19388' },
+      { name: 'Right sternocleidomastoid', file: 'FMA13408.obj', fma: 'FMA13408', group: 'Muscles of head and neck' },
+      { name: 'Left sternocleidomastoid', file: 'FMA13409.obj', fma: 'FMA13409', group: 'Muscles of head and neck' },
+      { name: 'Right platysma', file: 'FMA45739.obj', fma: 'FMA45739', group: 'Muscles of head and neck' },
+      { name: 'Left platysma', file: 'FMA45740.obj', fma: 'FMA45740', group: 'Muscles of head and neck' },
+      { name: 'Right temporalis', file: 'FMA49007.obj', fma: 'FMA49007', group: 'Muscles of head and neck' },
+      { name: 'Left temporalis', file: 'FMA49008.obj', fma: 'FMA49008', group: 'Muscles of head and neck' },
+      { name: 'Superficial part of right masseter', file: 'FMA49001.obj', fma: 'FMA49001', group: 'Muscles of head and neck' },
+      { name: 'Superficial part of left masseter', file: 'FMA49002.obj', fma: 'FMA49002', group: 'Muscles of head and neck' },
+      { name: 'Deep part of right masseter', file: 'FMA49004.obj', fma: 'FMA49004', group: 'Muscles of head and neck' },
+      { name: 'Deep part of left masseter', file: 'FMA49005.obj', fma: 'FMA49005', group: 'Muscles of head and neck' },
+      { name: 'Anterior belly of right digastric', file: 'FMA46304.obj', fma: 'FMA46304', group: 'Muscles of head and neck' },
+      { name: 'Anterior belly of left digastric', file: 'FMA46305.obj', fma: 'FMA46305', group: 'Muscles of head and neck' },
+      { name: 'Posterior belly of right digastric', file: 'FMA46306.obj', fma: 'FMA46306', group: 'Muscles of head and neck' },
+      { name: 'Posterior belly of left digastric', file: 'FMA46307.obj', fma: 'FMA46307', group: 'Muscles of head and neck' },
+      { name: 'Right sternohyoid', file: 'FMA13346.obj', fma: 'FMA13346', group: 'Muscles of head and neck' },
+      { name: 'Left sternohyoid', file: 'FMA13347.obj', fma: 'FMA13347', group: 'Muscles of head and neck' },
+      { name: 'Right omohyoid', file: 'FMA13348.obj', fma: 'FMA13348', group: 'Muscles of head and neck' },
+      { name: 'Left omohyoid', file: 'FMA13349.obj', fma: 'FMA13349', group: 'Muscles of head and neck' },
+      { name: 'Right sternothyroid', file: 'FMA13350.obj', fma: 'FMA13350', group: 'Muscles of head and neck' },
+      { name: 'Left sternothyroid', file: 'FMA13351.obj', fma: 'FMA13351', group: 'Muscles of head and neck' },
+      { name: 'Right thyrohyoid', file: 'FMA13352.obj', fma: 'FMA13352', group: 'Muscles of head and neck' },
+      { name: 'Left thyrohyoid', file: 'FMA13353.obj', fma: 'FMA13353', group: 'Muscles of head and neck' },
+      { name: 'Right mylohyoid', file: 'FMA46321.obj', fma: 'FMA46321', group: 'Muscles of head and neck' },
+      { name: 'Left mylohyoid', file: 'FMA46322.obj', fma: 'FMA46322', group: 'Muscles of head and neck' },
+      { name: 'Right geniohyoid', file: 'FMA46326.obj', fma: 'FMA46326', group: 'Muscles of head and neck' },
+      { name: 'Left geniohyoid', file: 'FMA46327.obj', fma: 'FMA46327', group: 'Muscles of head and neck' },
+      { name: 'Right stylohyoid', file: 'FMA45826.obj', fma: 'FMA45826', group: 'Muscles of head and neck' },
+      { name: 'Left stylohyoid', file: 'FMA45827.obj', fma: 'FMA45827', group: 'Muscles of head and neck' },
+      { name: 'Right semispinalis capitis', file: 'FMA22876.obj', fma: 'FMA22876', group: 'Muscles of head and neck' },
+      { name: 'Left semispinalis capitis', file: 'FMA22877.obj', fma: 'FMA22877', group: 'Muscles of head and neck' },
+      { name: 'Hyoid bone', file: 'FMA52749.obj', fma: 'FMA52749', group: 'Neck bones' },
+      { name: 'Thyroid cartilage', file: 'FMA55099.obj', fma: 'FMA55099', group: 'Neck bones' },
     ],
   },
 }
@@ -207,6 +239,19 @@ function colorFor(group) {
   if (label.includes('testis')) return [0.9, 0.78, 0.7, 1]
   if (label.includes('epididymis')) return [0.78, 0.58, 0.48, 1]
   if (label.includes('seminal')) return [0.86, 0.74, 0.42, 1]
+  if (label === 'hyoid bone' || label === 'thyroid cartilage') return [0.86, 0.8, 0.7, 1]
+  if (
+    label.includes('sternocleidomastoid') ||
+    label.includes('platysma') ||
+    label.includes('temporalis') ||
+    label.includes('masseter') ||
+    label.includes('digastric') ||
+    label.includes('hyoid') ||
+    label.includes('thyroid') ||
+    label.includes('semispinalis')
+  ) {
+    return [0.74, 0.34, 0.36, 1]
+  }
   return [0.76, 0.28, 0.3, 1]
 }
 
