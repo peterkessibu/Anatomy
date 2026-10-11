@@ -19,14 +19,14 @@ Model: Open3Dmodel skeleton, Open3Dmodel torso and limb muscles, BodyParts3D 99%
 - [x] Skull, mandible, cervical spine, clavicles, sternum, rib cage, humeri, radii, ulnae — real skeleton, catalogued
 - [x] Pelvis, femurs, patellae, tibiae, fibulae — real skeleton, catalogued
 - [ ] Scapulae, carpals, metacarpals, phalanges — real on the Upper limb pack only. Full body drops limb bone groups so they do not sit on top of the skeleton. The overview skeleton has no separate hand or foot bones
-- [ ] Hyoid, thyroid cartilage, larynx — missing
+- [x] Hyoid and thyroid cartilage — real 95% meshes, catalogued. The rest of the laryngeal cartilages are not separate meshes
 - [ ] Individual ribs and vertebrae are one catalog id each (`ribcage`, `cervical_spine`, `pelvis`)
 
 ### Muscle
 
 - [x] Deltoid, pectoralis major, biceps, rectus abdominis, quadriceps, gastrocnemius — real and catalogued
 - [ ] Mesh only: rotator cuff, teres, intercostals, serratus, abdominal obliques, transversus, iliacus, erector spinae, trapezius, rhomboids, splenius — hover and explode, not search or quiz
-- [ ] Head and neck muscles (sternocleidomastoid, masseter, temporalis, platysma, digastric, infrahyoid) — missing on this pack. BodyParts3D 3.0 95% has them (`FMA13408` / `FMA13409`, `FMA49007` / `FMA49008`, `FMA49001`–`FMA49005`, `FMA45739` / `FMA45740`, `FMA46304`–`FMA46307`, `FMA13346`–`FMA13353`)
+- [x] Head and neck muscles — real 95% meshes, catalogued: sternocleidomastoid, temporalis, masseter, platysma, digastric, suprahyoid, infrahyoid, semispinalis capitis. The “Turning the face” case uses sternocleidomastoid
 - [ ] Schematic skin and fascia still exist and show on the Skin and Fascia peels. No real skin or fascia sheet
 
 ### Vessels and nerves
