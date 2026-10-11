@@ -44,7 +44,7 @@ FMA ids in `public/models/hd/fma.json` come from the BodyParts3D concept table `
 
 ### Thoracic and abdominal organs
 
-`public/models/hd/torso-organs.glb` is built from the BodyParts3D PART-OF 99% OBJ archive (`partof_BP3D_4.0_obj_99.zip`) by `scripts/build-bp3d-region.mjs`. It merges the lung lobes, the heart wall, the liver, stomach, kidneys, pancreas, gallbladder, intestines, trachea, and esophagus, then places them in the Open3Dmodel skeleton frame. The 99% set has no spleen surface, so that capsule is not drawn once the organ mesh has loaded. Same CC BY 4.0 BodyParts3D credit. The OBJ zip is not committed.
+`public/models/hd/torso-organs.glb` is built by `scripts/build-bp3d-region.mjs`. The lung lobes, heart wall, liver, stomach, kidneys, pancreas, gallbladder, intestines, trachea, and esophagus come from the BodyParts3D PART-OF 99% OBJ archive (`partof_BP3D_4.0_obj_99.zip`). The spleen (`FMA7196`) is not in that 99% set. It is merged from the BodyParts3D 3.0 95% archive (`BodyParts3D_3.0_obj_95.zip`, release 2011-09-15) and placed with the same millimetre-to-skeleton transform. Same CC BY 4.0 BodyParts3D credit. The OBJ zips are not committed.
 
 The published GLB stores unpaired midline bones in `Bones`, and paired bones and costal cartilages in `Bones_right` and `Cartilages_right`. The Open3D viewer mirrors those right-side groups across X = 0. This app does the same after load, then centers the result, scales it to 1.8 units tall, and places the feet on y = 0. That runtime mirror is an adaptation of the CC BY-SA model. Keep this attribution with any redistribution, and license adaptations under CC BY-SA 4.0.
 

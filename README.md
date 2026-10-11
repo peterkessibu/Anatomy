@@ -34,7 +34,7 @@ The pack bar under the title switches the catalog, the model, and the camera fra
 
 | Pack | What you see |
 | --- | --- |
-| Full body | Reference skeleton, Open3Dmodel muscles, and BodyParts3D thoracic and abdominal organs |
+| Full body | Reference skeleton, Open3Dmodel muscles, and BodyParts3D organs including the spleen |
 | Upper limb | Shoulder girdle through the wrist, both sides, with the brachial artery and median nerve |
 | Lower limb | Hip to ankle, both sides, with quadriceps, gastrocnemius, the femoral artery, and the sciatic nerve |
 | Heart & vessels | Chambers, valves, great vessels, and coronary trunks |

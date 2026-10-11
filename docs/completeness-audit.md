@@ -37,8 +37,9 @@ Model: Open3Dmodel skeleton, Open3Dmodel torso and limb muscles, BodyParts3D 99%
 ### Organs
 
 - [x] Lungs, heart wall, liver, stomach, kidneys — real and catalogued
-- [ ] Mesh only, no catalog id: gallbladder, pancreas, small intestine is catalogued, large intestine, trachea, esophagus
-- [ ] **Spleen — missing.** Catalog id `spleen` exists and is quiz-off. The 99% archive has no spleen surface, so the schematic capsule is concealed and nothing replaces it. BodyParts3D 3.0 95% `FMA7196` is the same millimetre frame as the other organs
+- [x] Spleen — real (`FMA7196` from the 95% archive), catalogued, quiz, and the “Under the left ribs” case
+- [x] Gallbladder, pancreas, large intestine — real meshes, now catalogued
+- [ ] Mesh only, no catalog id: trachea, esophagus
 - [ ] **Pelvis — missing.** No bladder, prostate, testis, epididymis, or seminal vesicle. 95% has `FMA15900` bladder, `FMA9600` prostate, `FMA7211` / `FMA7212` testes, `FMA18256` / `FMA18257` epididymides, `FMA19387` / `FMA19388` seminal vesicles. Unsited testis `FMA7210` and whole penis `FMA9707` are not in the zip. Glans `FMA18247` and corpus cavernosum `FMA19618` exist but are not a complete external organ
 - [ ] Female reproductive organs — blocked. This BodyParts3D body is male. No uterus or ovary mesh
 - [ ] Eyes and ears — missing. 95% has eyeball `FMA12513` and ear `FMA52780`. Z-Anatomy inner ear is CC BY-NC-SA and is skipped
@@ -141,9 +142,7 @@ These are Full body regions, not packs.
 
 ### Abdomen
 
-- [x] Liver, stomach, kidneys, rectus abdominis — real and catalogued
-- [ ] Small intestine — catalogued. Large intestine, gallbladder, pancreas — mesh only
-- [ ] **Spleen — missing** (see Full body)
+- [x] Liver, stomach, kidneys, spleen, gallbladder, pancreas, small intestine, large intestine, rectus abdominis — real and catalogued
 - [ ] Abdominal wall muscles other than rectus — mesh only
 - [ ] No peritoneum sheet
 

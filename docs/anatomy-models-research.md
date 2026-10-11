@@ -48,7 +48,7 @@ Anatomy Lab needs meshes a doctor can zoom into, with stable names, and a page t
 | Whole-body skeleton | Open3Dmodel overview skeleton | Already integrated, feet on y = 0, height 1.8 |
 | FMA ids | BodyParts3D `isa_parts_list.txt` | Join English names to FMA. The OBJ archive stays on the archive site |
 | Terminology authority | Z-Anatomy / TA | Names in the GLB are the labels. We do not unpack the Blender template |
-| Organs (heart, brain) | BodyParts3D 99% OBJ via `scripts/build-bp3d-region.mjs` | No small Open3D organ file. The schematic GLB stays as the fallback if the Draco file fails |
+| Organs (heart, brain, torso) | BodyParts3D 99% OBJ via `scripts/build-bp3d-region.mjs`. Spleen is the 3.0 95% surface `FMA7196`, because the 99% archive has none | No small Open3D organ file. The schematic GLB stays as the fallback if the Draco file fails |
 | NC-licensed Z-Anatomy parts | Not used | Inner ear and the NC kidney must not be copied |
 
 ## Pipeline
