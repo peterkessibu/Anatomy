@@ -84,9 +84,9 @@
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_BP3D_4.0_obj_99.zip",
-      "sha256": "90961a3985ee062a72d8c174a63d766de7f0b5d03864973a34706cddaa416ad7",
-      "bytes": 1315872,
-      "notes": "BodyParts3D PART-OF 99% elements, placed in the Open3Dmodel skeleton frame. Lungs, heart wall, liver, stomach, kidneys, pancreas, and intestines."
+      "sha256": "56c833a85188f4a07d4f84b1fc3cec53e0ed5a0b0ed675b7afcfceb7a2f07a71",
+      "bytes": 1342912,
+      "notes": "BodyParts3D PART-OF 99% elements plus the 3.0 95% spleen (FMA7196), placed in the Open3Dmodel skeleton frame. Lungs, heart wall, liver, stomach, spleen, kidneys, pancreas, gallbladder, and intestines."
     }
   ]
 }

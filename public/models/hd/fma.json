@@ -1353,5 +1353,10 @@
     "fma": "FMA73703",
     "bp3d": "FJ2419",
     "name": "heart"
+  },
+  "spleen": {
+    "fma": "FMA7196",
+    "bp3d": "FMA7196",
+    "name": "spleen"
   }
 }
