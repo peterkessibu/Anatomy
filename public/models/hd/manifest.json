@@ -84,9 +84,9 @@
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_BP3D_4.0_obj_99.zip",
-      "sha256": "cffa6ff475fd1836a660915d9598e3e0e502ff8818ff6b7fc21264e2440d0776",
-      "bytes": 3733064,
-      "notes": "BodyParts3D 99% organs plus 95% spleen, pelvic organs, head and neck muscles, hyoid, and thyroid cartilage, in the Open3Dmodel skeleton frame."
+      "sha256": "332a405b692beb33454d03aec0aae2dd427d7c57e33022166fcace23a774a5f0",
+      "bytes": 3850884,
+      "notes": "BodyParts3D 99% organs plus 95% spleen, pelvic organs, head and neck muscles, hyoid, thyroid cartilage, eyeballs, and external ears, in the Open3Dmodel skeleton frame."
     }
   ]
 }

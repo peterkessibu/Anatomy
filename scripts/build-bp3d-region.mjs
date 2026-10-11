@@ -192,6 +192,24 @@ const REGIONS = {
       { name: 'Left semispinalis capitis', file: 'FMA22877.obj', fma: 'FMA22877', group: 'Muscles of head and neck' },
       { name: 'Hyoid bone', file: 'FMA52749.obj', fma: 'FMA52749', group: 'Neck bones' },
       { name: 'Thyroid cartilage', file: 'FMA55099.obj', fma: 'FMA55099', group: 'Neck bones' },
+      {
+        file: 'FMA12513.obj',
+        fma: 'FMA12513',
+        group: 'Eyes and ears',
+        split: [
+          { name: 'Left eyeball', side: 1 },
+          { name: 'Right eyeball', side: -1 },
+        ],
+      },
+      {
+        file: 'FMA52780.obj',
+        fma: 'FMA52780',
+        group: 'Eyes and ears',
+        split: [
+          { name: 'Left ear', side: 1 },
+          { name: 'Right ear', side: -1 },
+        ],
+      },
     ],
   },
 }
@@ -240,6 +258,8 @@ function colorFor(group) {
   if (label.includes('epididymis')) return [0.78, 0.58, 0.48, 1]
   if (label.includes('seminal')) return [0.86, 0.74, 0.42, 1]
   if (label === 'hyoid bone' || label === 'thyroid cartilage') return [0.86, 0.8, 0.7, 1]
+  if (label.includes('eyeball')) return [0.93, 0.91, 0.86, 1]
+  if (label.includes('ear')) return [0.86, 0.64, 0.56, 1]
   if (
     label.includes('sternocleidomastoid') ||
     label.includes('platysma') ||
@@ -391,40 +411,56 @@ async function buildMergedOrgans(region, zipPath) {
     fmaIndex[slug(entry.name)] = { fma: placed.fma, bp3d: placed.fileId, name: entry.name.toLowerCase() }
   }
 
-  const extrasDir = process.argv[4] || process.env.BP3D95 || '/tmp/bp95'
-  for (const extra of region.extras ?? []) {
-    const objPath = resolve(extrasDir, extra.file)
-    const text = readFileSync(objPath, 'utf8')
-    const geometry = parseObj(text)
-    if (geometry.positions.length < 9 || geometry.indices.length < 3) {
-      throw new Error(`Extra mesh ${extra.name} has no triangles`)
-    }
+  function placeExtra(name, geometry, extra, side) {
     const placed = {
       positions: [],
       normals: [],
       indices: [],
       fma: extra.fma,
       fileId: extra.fma,
-      group: extra.group || extra.name,
+      group: extra.group || name,
     }
-    for (let index = 0; index < geometry.positions.length; index += 3) {
-      const [x, y, z] = placeOrganVertex(
-        geometry.positions[index],
-        geometry.positions[index + 1],
-        geometry.positions[index + 2],
-      )
+    const used = new Map()
+    const take = (vertex) => {
+      const known = used.get(vertex)
+      if (known !== undefined) return known
+      const next = placed.positions.length / 3
+      used.set(vertex, next)
+      const base = vertex * 3
+      const [x, y, z] = placeOrganVertex(geometry.positions[base], geometry.positions[base + 1], geometry.positions[base + 2])
       placed.positions.push(x, y, z)
-      const [nx, ny, nz] = placeOrganNormal(
-        geometry.normals[index],
-        geometry.normals[index + 1],
-        geometry.normals[index + 2],
-      )
+      const [nx, ny, nz] = placeOrganNormal(geometry.normals[base], geometry.normals[base + 1], geometry.normals[base + 2])
       placed.normals.push(nx, ny, nz)
+      return next
     }
-    for (const index of geometry.indices) placed.indices.push(index)
-    merged.set(extra.name, placed)
-    fmaIndex[slug(extra.name)] = { fma: extra.fma, bp3d: extra.fma, name: extra.name.toLowerCase() }
-    console.log(`extra ${extra.name} verts ${placed.positions.length / 3}`)
+    for (let index = 0; index < geometry.indices.length; index += 3) {
+      const corners = [geometry.indices[index], geometry.indices[index + 1], geometry.indices[index + 2]]
+      if (side) {
+        const centroid =
+          (geometry.positions[corners[0] * 3] + geometry.positions[corners[1] * 3] + geometry.positions[corners[2] * 3]) / 3
+        if (Math.sign(centroid) !== side && centroid !== 0) continue
+      }
+      placed.indices.push(take(corners[0]), take(corners[1]), take(corners[2]))
+    }
+    if (placed.indices.length < 3) throw new Error(`Extra mesh ${name} has no triangles on this side`)
+    merged.set(name, placed)
+    fmaIndex[slug(name)] = { fma: extra.fma, bp3d: extra.fma, name: name.toLowerCase() }
+    console.log(`extra ${name} verts ${placed.positions.length / 3}`)
+  }
+
+  const extrasDir = process.argv[4] || process.env.BP3D95 || '/tmp/bp95'
+  for (const extra of region.extras ?? []) {
+    const objPath = resolve(extrasDir, extra.file)
+    const text = readFileSync(objPath, 'utf8')
+    const geometry = parseObj(text)
+    if (geometry.positions.length < 9 || geometry.indices.length < 3) {
+      throw new Error(`Extra mesh ${extra.file} has no triangles`)
+    }
+    if (extra.split) {
+      for (const piece of extra.split) placeExtra(piece.name, geometry, extra, piece.side)
+    } else {
+      placeExtra(extra.name, geometry, extra, 0)
+    }
   }
 
   const parents = new Map()

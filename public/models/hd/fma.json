@@ -1558,5 +1558,25 @@
     "fma": "FMA55099",
     "bp3d": "FMA55099",
     "name": "thyroid cartilage"
+  },
+  "left_eyeball": {
+    "fma": "FMA12513",
+    "bp3d": "FMA12513",
+    "name": "left eyeball"
+  },
+  "right_eyeball": {
+    "fma": "FMA12513",
+    "bp3d": "FMA12513",
+    "name": "right eyeball"
+  },
+  "left_ear": {
+    "fma": "FMA52780",
+    "bp3d": "FMA52780",
+    "name": "left ear"
+  },
+  "right_ear": {
+    "fma": "FMA52780",
+    "bp3d": "FMA52780",
+    "name": "right ear"
   }
 }
