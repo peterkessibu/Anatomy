@@ -618,5 +618,255 @@
     "fma": "FMA86565",
     "bp3d": "FJ2418",
     "name": "region of papillary muscle of left ventricle"
+  },
+  "optic_nerve": {
+    "fma": "FMA50863",
+    "bp3d": "FJ1819",
+    "name": "optic nerve"
+  },
+  "right_optic_nerve": {
+    "fma": "FMA50875",
+    "bp3d": "FJ1819",
+    "name": "right optic nerve"
+  },
+  "left_optic_nerve": {
+    "fma": "FMA50878",
+    "bp3d": "FJ1772",
+    "name": "left optic nerve"
+  },
+  "lobe_of_cerebral_hemisphere": {
+    "fma": "FMA61823",
+    "bp3d": "FJ1792",
+    "name": "lobe of cerebral hemisphere"
+  },
+  "superior_frontal_gyrus": {
+    "fma": "FMA61857",
+    "bp3d": "FJ1834",
+    "name": "superior frontal gyrus"
+  },
+  "middle_frontal_gyrus": {
+    "fma": "FMA61859",
+    "bp3d": "FJ1788",
+    "name": "middle frontal gyrus"
+  },
+  "inferior_frontal_gyrus": {
+    "fma": "FMA61860",
+    "bp3d": "FJ1745",
+    "name": "inferior frontal gyrus"
+  },
+  "superior_parietal_lobule": {
+    "fma": "FMA61899",
+    "bp3d": "FJ1836",
+    "name": "superior parietal lobule"
+  },
+  "midbrain": {
+    "fma": "FMA61993",
+    "bp3d": "FJ1817",
+    "name": "midbrain"
+  },
+  "medulla_oblongata": {
+    "fma": "FMA62004",
+    "bp3d": "FJ1831",
+    "name": "medulla oblongata"
+  },
+  "thalamus": {
+    "fma": "FMA62007",
+    "bp3d": "FJ1827",
+    "name": "thalamus"
+  },
+  "hypothalamus": {
+    "fma": "FMA62008",
+    "bp3d": "FJ1808",
+    "name": "hypothalamus"
+  },
+  "occipital_lobe": {
+    "fma": "FMA67325",
+    "bp3d": "FJ1792",
+    "name": "occipital lobe"
+  },
+  "insula": {
+    "fma": "FMA67329",
+    "bp3d": "FJ1749",
+    "name": "insula"
+  },
+  "pons": {
+    "fma": "FMA67943",
+    "bp3d": "FJ1822",
+    "name": "pons"
+  },
+  "cerebellum": {
+    "fma": "FMA67944",
+    "bp3d": "FJ1830",
+    "name": "cerebellum"
+  },
+  "right_superior_frontal_gyrus": {
+    "fma": "FMA72653",
+    "bp3d": "FJ1834",
+    "name": "right superior frontal gyrus"
+  },
+  "left_superior_frontal_gyrus": {
+    "fma": "FMA72654",
+    "bp3d": "FJ1833",
+    "name": "left superior frontal gyrus"
+  },
+  "right_middle_frontal_gyrus": {
+    "fma": "FMA72655",
+    "bp3d": "FJ1788",
+    "name": "right middle frontal gyrus"
+  },
+  "left_middle_frontal_gyrus": {
+    "fma": "FMA72656",
+    "bp3d": "FJ1787",
+    "name": "left middle frontal gyrus"
+  },
+  "right_inferior_frontal_gyrus": {
+    "fma": "FMA72657",
+    "bp3d": "FJ1745",
+    "name": "right inferior frontal gyrus"
+  },
+  "left_inferior_frontal_gyrus": {
+    "fma": "FMA72658",
+    "bp3d": "FJ1744",
+    "name": "left inferior frontal gyrus"
+  },
+  "right_superior_parietal_lobule": {
+    "fma": "FMA72671",
+    "bp3d": "FJ1836",
+    "name": "right superior parietal lobule"
+  },
+  "left_superior_parietal_lobule": {
+    "fma": "FMA72672",
+    "bp3d": "FJ1835",
+    "name": "left superior parietal lobule"
+  },
+  "right_occipital_lobe": {
+    "fma": "FMA72975",
+    "bp3d": "FJ1792",
+    "name": "right occipital lobe"
+  },
+  "left_occipital_lobe": {
+    "fma": "FMA72976",
+    "bp3d": "FJ1791",
+    "name": "left occipital lobe"
+  },
+  "lateral_ventricle": {
+    "fma": "FMA78448",
+    "bp3d": "FJ1814",
+    "name": "lateral ventricle"
+  },
+  "right_lateral_ventricle": {
+    "fma": "FMA78449",
+    "bp3d": "FJ1814",
+    "name": "right lateral ventricle"
+  },
+  "left_lateral_ventricle": {
+    "fma": "FMA78450",
+    "bp3d": "FJ1767",
+    "name": "left lateral ventricle"
+  },
+  "third_ventricle": {
+    "fma": "FMA78454",
+    "bp3d": "FJ1730",
+    "name": "third ventricle"
+  },
+  "fourth_ventricle": {
+    "fma": "FMA78469",
+    "bp3d": "FJ1731",
+    "name": "fourth ventricle"
+  },
+  "corpus_callosum": {
+    "fma": "FMA86464",
+    "bp3d": "FJ1742",
+    "name": "corpus callosum"
+  },
+  "white_matter_of_right_cerebral_hemisphere": {
+    "fma": "FMA260791",
+    "bp3d": "FJ1806",
+    "name": "white matter of right cerebral hemisphere"
+  },
+  "white_matter_of_left_cerebral_hemisphere": {
+    "fma": "FMA260794",
+    "bp3d": "FJ1758",
+    "name": "white matter of left cerebral hemisphere"
+  },
+  "right_precentral_gyrus": {
+    "fma": "FMA72661",
+    "bp3d": "FJ1801",
+    "name": "right precentral gyrus"
+  },
+  "left_precentral_gyrus": {
+    "fma": "FMA72662",
+    "bp3d": "FJ1800",
+    "name": "left precentral gyrus"
+  },
+  "right_postcentral_gyrus": {
+    "fma": "FMA72665",
+    "bp3d": "FJ1798",
+    "name": "right postcentral gyrus"
+  },
+  "left_postcentral_gyrus": {
+    "fma": "FMA72666",
+    "bp3d": "FJ1797",
+    "name": "left postcentral gyrus"
+  },
+  "right_angular_gyrus": {
+    "fma": "FMA72669",
+    "bp3d": "FJ1733",
+    "name": "right angular gyrus"
+  },
+  "left_angular_gyrus": {
+    "fma": "FMA72670",
+    "bp3d": "FJ1732",
+    "name": "left angular gyrus"
+  },
+  "right_middle_temporal_gyrus": {
+    "fma": "FMA72685",
+    "bp3d": "FJ1790",
+    "name": "right middle temporal gyrus"
+  },
+  "left_middle_temporal_gyrus": {
+    "fma": "FMA72686",
+    "bp3d": "FJ1789",
+    "name": "left middle temporal gyrus"
+  },
+  "right_inferior_temporal_gyrus": {
+    "fma": "FMA72687",
+    "bp3d": "FJ1747",
+    "name": "right inferior temporal gyrus"
+  },
+  "left_inferior_temporal_gyrus": {
+    "fma": "FMA72688",
+    "bp3d": "FJ1746",
+    "name": "left inferior temporal gyrus"
+  },
+  "right_insula": {
+    "fma": "FMA72977",
+    "bp3d": "FJ1749",
+    "name": "right insula"
+  },
+  "left_insula": {
+    "fma": "FMA72978",
+    "bp3d": "FJ1748",
+    "name": "left insula"
+  },
+  "right_thalamus": {
+    "fma": "FMA258714",
+    "bp3d": "FJ1827",
+    "name": "right thalamus"
+  },
+  "left_thalamus": {
+    "fma": "FMA258716",
+    "bp3d": "FJ1782",
+    "name": "left thalamus"
+  },
+  "anterior_part_of_superior_temporal_gyrus": {
+    "fma": "FMA70701",
+    "bp3d": "FJ1838",
+    "name": "anterior part of superior temporal gyrus"
+  },
+  "posterior_part_of_superior_temporal_gyrus": {
+    "fma": "FMA70703",
+    "bp3d": "FJ1840",
+    "name": "posterior part of superior temporal gyrus"
   }
 }

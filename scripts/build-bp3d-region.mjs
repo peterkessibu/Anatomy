@@ -61,9 +61,82 @@ const REGIONS = {
       'posterior vein of left ventricle',
     ],
   },
+  brain: {
+    out: 'brain.glb',
+    include: [
+      'cerebellum',
+      'pons',
+      'midbrain',
+      'medulla oblongata',
+      'corpus callosum',
+      'occipital lobe',
+      'left occipital lobe',
+      'right occipital lobe',
+      'insula',
+      'left insula',
+      'right insula',
+      'inferior frontal gyrus',
+      'middle frontal gyrus',
+      'superior frontal gyrus',
+      'left inferior frontal gyrus',
+      'right inferior frontal gyrus',
+      'left middle frontal gyrus',
+      'right middle frontal gyrus',
+      'left superior frontal gyrus',
+      'right superior frontal gyrus',
+      'precentral gyrus',
+      'left precentral gyrus',
+      'right precentral gyrus',
+      'postcentral gyrus',
+      'left postcentral gyrus',
+      'right postcentral gyrus',
+      'superior parietal lobule',
+      'left superior parietal lobule',
+      'right superior parietal lobule',
+      'angular gyrus',
+      'left angular gyrus',
+      'right angular gyrus',
+      'middle temporal gyrus',
+      'left middle temporal gyrus',
+      'right middle temporal gyrus',
+      'inferior temporal gyrus',
+      'left inferior temporal gyrus',
+      'right inferior temporal gyrus',
+      'anterior part of superior temporal gyrus',
+      'posterior part of superior temporal gyrus',
+      'anterior part of left superior temporal gyrus',
+      'anterior part of right superior temporal gyrus',
+      'posterior part of left superior temporal gyrus',
+      'posterior part of right superior temporal gyrus',
+      'white matter of left cerebral hemisphere',
+      'white matter of right cerebral hemisphere',
+      'thalamus',
+      'left thalamus',
+      'right thalamus',
+      'hypothalamus',
+      'lateral ventricle',
+      'left lateral ventricle',
+      'right lateral ventricle',
+      'third ventricle',
+      'fourth ventricle',
+      'optic nerve',
+      'left optic nerve',
+      'right optic nerve',
+    ],
+  },
 }
 
-function groupFor(name) {
+function brainGroup(name) {
+  const value = name.toLowerCase()
+  if (value.includes('ventricle')) return 'Ventricles'
+  if (value.includes('optic') || value.includes('corpus callosum')) return 'Nerves'
+  if (value.includes('cerebell')) return 'Cerebellum'
+  if (value.includes('pons') || value.includes('midbrain') || value.includes('medulla')) return 'Brainstem'
+  return 'Cerebrum'
+}
+
+function groupFor(name, regionId) {
+  if (regionId === 'brain') return brainGroup(name)
   const value = name.toLowerCase()
   if (value.includes('valve') || value.includes('leaflet') || value.includes('cusp')) return 'Valves'
   if (value.includes('vein') || value.includes('vena') || value.includes('sinus')) return 'Veins'
@@ -77,6 +150,11 @@ function colorFor(group) {
   if (group === 'Valves') return [0.93, 0.86, 0.72, 1]
   if (group === 'Veins') return [0.25, 0.38, 0.72, 1]
   if (group === 'Arteries') return [0.72, 0.2, 0.22, 1]
+  if (group === 'Cerebellum') return [0.72, 0.45, 0.48, 1]
+  if (group === 'Brainstem') return [0.62, 0.4, 0.42, 1]
+  if (group === 'Ventricles') return [0.55, 0.72, 0.82, 1]
+  if (group === 'Nerves') return [0.86, 0.75, 0.28, 1]
+  if (group === 'Cerebrum') return [0.84, 0.62, 0.62, 1]
   return [0.76, 0.28, 0.3, 1]
 }
 
@@ -139,15 +217,23 @@ async function main() {
   const zipPath = process.argv[3]
   const region = REGIONS[regionId]
   if (!region || !zipPath) {
-    throw new Error('Usage: node scripts/build-bp3d-region.mjs <heart> <zip>')
+    throw new Error('Usage: node scripts/build-bp3d-region.mjs <heart|brain> <zip>')
   }
   const wanted = new Set(region.include)
-  const files = []
+  const matches = []
   for (const line of readFileSync(partsPath, 'utf8').split('\n').slice(1)) {
     if (!line.trim()) continue
     const [fma, name, fileId] = line.split('\t')
     if (!wanted.has(name.toLowerCase())) continue
-    files.push({ fma, name, fileId })
+    matches.push({ fma, name, fileId, sided: /^(left|right) /i.test(name) })
+  }
+  matches.sort((a, b) => Number(b.sided) - Number(a.sided))
+  const seenFiles = new Set()
+  const files = []
+  for (const entry of matches) {
+    if (seenFiles.has(entry.fileId)) continue
+    seenFiles.add(entry.fileId)
+    files.push(entry)
   }
   if (!files.length) throw new Error(`No BodyParts3D files matched ${regionId}`)
 
@@ -167,7 +253,7 @@ async function main() {
     }).toString('utf8')
     const geometry = parseObj(text)
     if (geometry.positions.length < 9 || geometry.indices.length < 3) continue
-    const groupName = groupFor(entry.name)
+    const groupName = groupFor(entry.name, regionId)
     let material = groups.get(groupName)
     if (!material) {
       material = document

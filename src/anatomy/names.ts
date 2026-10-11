@@ -80,8 +80,8 @@ export function catalogIdFor(sourceName: string): string | null {
 }
 
 function sideOf(name: string): 'left' | 'right' | 'mid' {
-  if (/\.l\.?$/i.test(name) || / left$/i.test(name)) return 'left'
-  if (/\.r\.?$/i.test(name) || / right$/i.test(name)) return 'right'
+  if (/\.l\.?$/i.test(name) || /(^| )left( |$)/i.test(name)) return 'left'
+  if (/\.r\.?$/i.test(name) || /(^| )right( |$)/i.test(name)) return 'right'
   return 'mid'
 }
 
@@ -93,7 +93,7 @@ function sided(base: string, side: 'left' | 'right' | 'mid'): string | null {
 /** Map an Open3Dmodel mesh onto the catalog ids for the pack that is open. */
 export function catalogIdForRegion(
   sourceName: string,
-  region: 'upper-limb' | 'skull' | 'heart',
+  region: 'upper-limb' | 'skull' | 'heart' | 'neuro',
   system: 'bone' | 'muscle' | 'vessel' | 'nerve' | 'fascia' | 'organ' | 'skin',
 ): string | null {
   const name = sourceName.toLowerCase().replace(/\.(r|l)\.?$/i, '').replace(/ (left|right)$/i, '').trim()
@@ -129,6 +129,29 @@ export function catalogIdForRegion(
     if (name.includes('coronary') || name.includes('circumflex') || name.includes('interventricular')) return 'hv_coronary'
     if (name.includes('valve') || name.includes('leaflet') || name.includes('cusp')) return null
     if (name.includes('wall of heart')) return 'hv_left_ventricle'
+    return null
+  }
+
+  if (region === 'neuro') {
+    if (name.includes('cerebell')) return 'nv_cerebellum'
+    if (name.includes('pons') || name.includes('midbrain') || name.includes('medulla')) return 'nv_brainstem'
+    if (name.includes('corpus callosum')) return 'nv_corpus_callosum'
+    if (name.includes('optic nerve')) {
+      if (side === 'left') return 'nv_optic_nerve_left'
+      if (side === 'right') return 'nv_optic_nerve_right'
+      return null
+    }
+    if (
+      name.includes('gyrus') ||
+      name.includes('lobule') ||
+      name.includes('lobe') ||
+      name.includes('insula') ||
+      name.includes('white matter') ||
+      name.includes('thalamus') ||
+      name.includes('hypothalamus')
+    ) {
+      return 'nv_cerebrum'
+    }
     return null
   }
 

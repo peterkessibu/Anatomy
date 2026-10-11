@@ -1,6 +1,6 @@
 import type { PackId } from '../lib/packs.ts'
 
-export type HdRegionId = 'upper-limb' | 'skull' | 'heart'
+export type HdRegionId = 'upper-limb' | 'skull' | 'heart' | 'neuro'
 
 export type HdSpec = {
   id: HdRegionId
@@ -27,6 +27,14 @@ export function hdForPack(packId: PackId, crisp: boolean): HdSpec | null {
       url: '/models/hd/heart.glb',
       height: 0.85,
       centerY: 0.72,
+    }
+  }
+  if (packId === 'neuro') {
+    return {
+      id: 'neuro',
+      url: '/models/hd/brain.glb',
+      height: 0.7,
+      centerY: 0.82,
     }
   }
   if (packId === 'skull') {

@@ -33,7 +33,7 @@ Anatomy Lab needs meshes a doctor can zoom into, with stable names, and a page t
 - Files: https://anatomytool.org/open3dmodel-create
 - Viewer: https://caskanatomy.info/open3dviewer/
 - What it is: a male model edited for teaching by anatomists at Leiden, Utrecht (Radboud), Maastricht (Hasselt), and Leuven, published as Draco glTF. It is built on Z-Anatomy and BodyParts3D. Bilateral structures are stored on the right; the viewer mirrors them.
-- Coverage we use: whole-body skeleton (already in the repo), upper limb (bones, muscles, arteries, veins, nerves, fascia), and a coloured skull. A lower-limb GLB exists at the same host and is the right follow-on for a lower-limb pack. Heart, brain, and the remaining organs are not separate small GLBs there, so those packs stay on the schematic meshes.
+- Coverage we use: whole-body skeleton (already in the repo), upper limb (bones, muscles, arteries, veins, nerves, fascia), and a coloured skull. A lower-limb GLB exists at the same host and is the right follow-on for a lower-limb pack. Heart and brain are not separate small GLBs there; those packs use BodyParts3D element meshes built by `scripts/build-bp3d-region.mjs`.
 - Format: Draco-compressed `.glb` with PBR materials (roughness 0.5, metalness 0, double sided). Upper limb is about 6.6 MB zipped / 6.9 MB unpacked, with group nodes such as `Arm - muscles` and `Forearm - arteries`. Coloured skull is about 1.1 MB.
 - Labels: English anatomical names on the mesh nodes, close to Terminologia Anatomica wording. No FMA id in the file. Group names encode the system (bone, muscle, artery, vein, nerve, fascia).
 - License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Attribution and ShareAlike apply to the meshes and to adaptations, including the runtime mirror across X. No endorsement is implied. The viewer code is GPL-3.0; this app does not ship that viewer.
@@ -48,7 +48,7 @@ Anatomy Lab needs meshes a doctor can zoom into, with stable names, and a page t
 | Whole-body skeleton | Open3Dmodel overview skeleton | Already integrated, feet on y = 0, height 1.8 |
 | FMA ids | BodyParts3D `isa_parts_list.txt` | Join English names to FMA. The OBJ archive stays on the archive site |
 | Terminology authority | Z-Anatomy / TA | Names in the GLB are the labels. We do not unpack the Blender template |
-| Organs (heart, brain) | Existing schematic GLB | No small Open3D organ file; the schematic stays the fallback |
+| Organs (heart, brain) | BodyParts3D 99% OBJ via `scripts/build-bp3d-region.mjs` | No small Open3D organ file. The schematic GLB stays as the fallback if the Draco file fails |
 | NC-licensed Z-Anatomy parts | Not used | Inner ear and the NC kidney must not be copied |
 
 ## Pipeline

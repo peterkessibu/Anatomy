@@ -34,6 +34,10 @@ FMA ids in `public/models/hd/fma.json` come from the BodyParts3D concept table `
 
 `public/models/hd/heart.glb` is built from the BodyParts3D 99% OBJ archive (`isa_BP3D_4.0_obj_99.zip`) by `scripts/build-bp3d-region.mjs`. It includes the chamber walls and cavities, valve leaflets and cusps, the ascending aorta and arch, the pulmonary trunk, both venae cavae, and the coronary trunks. The source archive’s current readme states CC BY 4.0. ShareAlike still applies to this app’s other anatomy meshes, so keep the BodyParts3D credit with any copy. The OBJ zip itself is not committed.
 
+### Brain
+
+`public/models/hd/brain.glb` is built the same way for the Neuro pack. It includes the cerebral gyri (frontal, parietal, temporal, occipital, and insular), cerebellar hemispheres, midbrain, pons, medulla, corpus callosum, thalami, hypothalami, the lateral, third, and fourth ventricles, and both optic nerves. The 99% element set has no spinal-cord surface (only the central canal) and no dura. Dura and the scalp stay on the schematic meshes for the Fascia and Skin layers. The cord capsule is not drawn on All, so it does not sit in front of the real brain. Same CC BY 4.0 BodyParts3D credit.
+
 The published GLB stores unpaired midline bones in `Bones`, and paired bones and costal cartilages in `Bones_right` and `Cartilages_right`. The Open3D viewer mirrors those right-side groups across X = 0. This app does the same after load, then centers the result, scales it to 1.8 units tall, and places the feet on y = 0. That runtime mirror is an adaptation of the CC BY-SA model. Keep this attribution with any redistribution, and license adaptations under CC BY-SA 4.0.
 
 ### Upstream anatomy data

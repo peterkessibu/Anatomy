@@ -83,7 +83,7 @@ export const packs: Pack[] = [
   makePack(
     'neuro',
     'Neuro',
-    'Brain, cord, and dura',
+    'Cerebrum, cerebellum, brainstem, and ventricles',
     '/models/schematic-neuro.glb',
     { position: [0.62, 0.95, 1.75], target: [0, 0.82, 0], minDistance: 0.45, maxDistance: 4 },
     asStructures(neuro),

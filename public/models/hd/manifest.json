@@ -39,6 +39,17 @@
       "sha256": "9c334adf48781e158efc55860d85ef46a23b20808d50c9d8c848be7126db23a6",
       "bytes": 709512,
       "notes": "BodyParts3D 99% reduction. Chambers, valves, great vessels, and coronary trunks. Built by scripts/build-bp3d-region.mjs."
+    },
+    {
+      "id": "brain",
+      "file": "/models/hd/brain.glb",
+      "lodFile": "/models/hd/brain.glb",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip",
+      "sha256": "74d1c85e5625956bbb6c54e780e12c3724e9874909ef50f4147ab3467f1777bb",
+      "bytes": 1103944,
+      "notes": "BodyParts3D 99% reduction. Cerebral gyri and lobes, cerebellum, brainstem, ventricles, and optic nerves. Built by scripts/build-bp3d-region.mjs."
     }
   ]
 }
