@@ -99,6 +99,15 @@
     "teaching": "The cerebral cortex contains the motor and sensory maps. Corticospinal fibers descend through the brainstem into the spinal cord. The corpus callosum joins the hemispheres. Do not turn this into a diagnosis."
   },
   {
+    "id": "heel-strike",
+    "pack": "lower-limb",
+    "title": "The bone that meets the ground",
+    "vignette": "A student is shown the left ankle and asked which group of bones includes the heel, and which bones continue the foot toward the toes.",
+    "focusId": "ll_tarsus_left",
+    "relatedIds": ["ll_tibia_left", "ll_fibula_left", "ll_metatarsals_left"],
+    "teaching": "The tarsus includes the talus, which meets the tibia and fibula, and the calcaneus, which forms the heel. The metatarsals run forward to the toes."
+  },
+  {
     "id": "wrist-bones",
     "pack": "upper-limb",
     "title": "The wrist after a fall",

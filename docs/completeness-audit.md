@@ -78,7 +78,7 @@ Open3Dmodel lower limb, mirrored, Crisp/Fast LOD. Hip to ankle in the pack blurb
 ### Bone
 
 - [x] Hip, femur, patella, tibia, fibula — catalogued
-- [ ] Mesh only: calcaneus, talus, navicular, cuboid, cuneiforms, metatarsals, phalanges, sesamoids
+- [x] Tarsus, metatarsals, and toe phalanges — real meshes, catalogued, with the “bone that meets the ground” case
 
 ### Muscle
 

@@ -129,6 +129,9 @@ export function catalogIdForRegion(
       if (name.startsWith('patella')) return sided('ll_patella', side)
       if (name.startsWith('tibia')) return sided('ll_tibia', side)
       if (name.startsWith('fibula')) return sided('ll_fibula', side)
+      if (/calcaneus|talus|navicular|cuneiform|cuboid/.test(name)) return sided('ll_tarsus', side)
+      if (name.includes('metatarsal')) return sided('ll_metatarsals', side)
+      if (name.includes('phalanx') || name.includes('sesamoid')) return sided('ll_phalanges', side)
     }
     if (system === 'muscle') {
       if (name.includes('gluteus maximus')) return sided('ll_gluteus_maximus', side)

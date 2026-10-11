@@ -100,6 +100,66 @@
     "quiz": false
   },
   {
+    "id": "ll_tarsus_left",
+    "name": "Left tarsus",
+    "system": "bone",
+    "region": "Foot",
+    "note": "The seven left ankle and hindfoot bones: talus, calcaneus, navicular, cuboid, and the three cuneiforms. The talus meets the tibia and fibula. The calcaneus takes the heel strike.",
+    "neighbors": ["ll_tibia_left", "ll_fibula_left", "ll_metatarsals_left"],
+    "explode": [0.12, -0.14, 0.06],
+    "quiz": true
+  },
+  {
+    "id": "ll_tarsus_right",
+    "name": "Right tarsus",
+    "system": "bone",
+    "region": "Foot",
+    "note": "The seven right ankle and hindfoot bones. The calcaneal tendon inserts on the back of the calcaneus.",
+    "neighbors": ["ll_tibia_right", "ll_fibula_right", "ll_metatarsals_right"],
+    "explode": [-0.12, -0.14, 0.06],
+    "quiz": false
+  },
+  {
+    "id": "ll_metatarsals_left",
+    "name": "Left metatarsals",
+    "system": "bone",
+    "region": "Foot",
+    "note": "The five bones of the left forefoot, from the tarsus to the toes.",
+    "neighbors": ["ll_tarsus_left", "ll_phalanges_left"],
+    "explode": [0.14, -0.16, 0.1],
+    "quiz": false
+  },
+  {
+    "id": "ll_metatarsals_right",
+    "name": "Right metatarsals",
+    "system": "bone",
+    "region": "Foot",
+    "note": "The five bones of the right forefoot.",
+    "neighbors": ["ll_tarsus_right", "ll_phalanges_right"],
+    "explode": [-0.14, -0.16, 0.1],
+    "quiz": false
+  },
+  {
+    "id": "ll_phalanges_left",
+    "name": "Left toe bones",
+    "system": "bone",
+    "region": "Foot",
+    "note": "The phalanges of the left toes. The great toe has two; the other toes have three.",
+    "neighbors": ["ll_metatarsals_left"],
+    "explode": [0.16, -0.18, 0.12],
+    "quiz": false
+  },
+  {
+    "id": "ll_phalanges_right",
+    "name": "Right toe bones",
+    "system": "bone",
+    "region": "Foot",
+    "note": "The phalanges of the right toes.",
+    "neighbors": ["ll_metatarsals_right"],
+    "explode": [-0.16, -0.18, 0.12],
+    "quiz": false
+  },
+  {
     "id": "ll_gluteus_maximus_left",
     "name": "Left gluteus maximus",
     "system": "muscle",
