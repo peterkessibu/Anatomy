@@ -64,6 +64,9 @@ const ORGAN = {
   kidney_left: [0.64, 0.3, 0.32],
   kidney_right: [0.6, 0.28, 0.3],
   small_intestine: [0.8, 0.48, 0.42],
+  large_intestine: [0.72, 0.4, 0.36],
+  gallbladder: [0.45, 0.55, 0.28],
+  pancreas: [0.84, 0.72, 0.48],
 }
 
 const right = {
@@ -126,6 +129,9 @@ function fullBodyParts() {
     ellipsoid('kidney_right', [-0.078, 1.02, -0.05], [0.03, 0.046, 0.022], ORGAN.kidney_right),
     ellipsoid('kidney_left', [0.082, 1.035, -0.045], [0.03, 0.048, 0.022], ORGAN.kidney_left),
     ellipsoid('small_intestine', [0.01, 0.9, 0.06], [0.095, 0.058, 0.062], ORGAN.small_intestine),
+    ellipsoid('large_intestine', [0.01, 0.86, 0.04], [0.12, 0.07, 0.07], ORGAN.large_intestine),
+    ellipsoid('gallbladder', [-0.04, 1.0, 0.09], [0.018, 0.028, 0.016], ORGAN.gallbladder),
+    ellipsoid('pancreas', [0.02, 1.02, 0.02], [0.07, 0.018, 0.02], ORGAN.pancreas),
     ...sideParts(right, -1),
     ...sideParts(left, 1),
     ellipsoid('skin_head', [0, 1.64, 0.015], [0.138, 0.162, 0.148], SKIN, null, 0.8),
