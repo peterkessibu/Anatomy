@@ -13,12 +13,53 @@ type HandTrackerProps = {
 
 const WASM_BASE = '/mediapipe'
 const MODEL_PATH = '/mediapipe/hand_landmarker.task'
+const BUSY_RETRIES = 3
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+async function openCamera(isStopped: () => boolean): Promise<MediaStream> {
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+    throw new DOMException('Camera needs https or localhost', 'InsecureContextError')
+  }
+  const preferred: MediaStreamConstraints = {
+    audio: false,
+    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+  }
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await navigator.mediaDevices.getUserMedia(attempt === 0 ? preferred : { audio: false, video: true })
+    } catch (error) {
+      const name = error instanceof DOMException ? error.name : ''
+      const retryable = name === 'OverconstrainedError' || name === 'NotReadableError' || name === 'AbortError'
+      if (!retryable || attempt >= BUSY_RETRIES || isStopped()) throw error
+      await wait(400 * (attempt + 1))
+    }
+  }
+}
+
+function cameraMessage(error: unknown): { phase: CameraPhase; hint: string; label: string } {
+  const name = error instanceof DOMException ? error.name : ''
+  if (name === 'NotAllowedError' || name === 'SecurityError') {
+    return { phase: 'denied', hint: 'Camera blocked. Use the mouse: drag to orbit, scroll to zoom, click to select.', label: 'Camera off' }
+  }
+  if (name === 'InsecureContextError') {
+    return { phase: 'error', hint: 'Camera needs a secure page. Open http://localhost:4317 or serve over https.', label: 'Camera off' }
+  }
+  if (name === 'NotReadableError' || name === 'AbortError') {
+    return { phase: 'error', hint: 'Camera is in use by another app or tab. Close it, then try again.', label: 'Camera busy' }
+  }
+  if (name === 'NotFoundError' || name === 'OverconstrainedError') {
+    return { phase: 'error', hint: 'No usable camera found. Mouse controls are active.', label: 'No camera' }
+  }
+  return { phase: 'error', hint: 'Camera failed to start. Mouse controls are active.', label: 'Mouse only' }
+}
 
 export function HandTracker({ explode, onPhase, onLabel }: HandTrackerProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const explodeRef = useRef(explode)
   const [hint, setHint] = useState('Starting camera…')
+  const [failed, setFailed] = useState(false)
   const [retry, setRetry] = useState(0)
 
   useEffect(() => {
@@ -39,6 +80,7 @@ export function HandTracker({ explode, onPhase, onLabel }: HandTrackerProps) {
     const setPhase = (phase: CameraPhase, message: string) => {
       if (stopped) return
       setHint(message)
+      setFailed(phase === 'denied' || phase === 'error')
       onPhase(phase)
     }
 
@@ -70,6 +112,10 @@ export function HandTracker({ explode, onPhase, onLabel }: HandTrackerProps) {
       if (stopped) return
       frame = requestAnimationFrame(loop)
       if (!landmarker || video.readyState < 2) return
+      if (video.videoWidth && canvas.width !== video.videoWidth) {
+        canvas.width = video.videoWidth
+        canvas.height = video.videoHeight
+      }
       const result = landmarker.detectForVideo(video, performance.now())
       const landmarks = (result.landmarks[0] as Landmark[] | undefined) ?? null
       if (landmarks && context) drawHand(landmarks)
@@ -86,19 +132,30 @@ export function HandTracker({ explode, onPhase, onLabel }: HandTrackerProps) {
 
     const start = async () => {
       setPhase('starting', 'Starting camera…')
+      let stream: MediaStream
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: false,
-          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
-        })
-        if (stopped) {
-          for (const track of stream.getTracks()) track.stop()
-          return
-        }
-        video.srcObject = stream
+        stream = await openCamera(() => stopped)
+      } catch (error) {
+        console.error('Camera failed to open', error)
+        const failure = cameraMessage(error)
+        setPhase(failure.phase, failure.hint)
+        if (!stopped) onLabel(failure.label)
+        return
+      }
+      if (stopped) {
+        for (const track of stream.getTracks()) track.stop()
+        return
+      }
+      video.srcObject = stream
+      try {
         await video.play()
-        canvas.width = video.videoWidth || 640
-        canvas.height = video.videoHeight || 480
+      } catch (error) {
+        if (stopped) return
+        console.warn('video.play() was interrupted; relying on autoplay', error)
+      }
+      canvas.width = video.videoWidth || 640
+      canvas.height = video.videoHeight || 480
+      try {
         const vision = await FilesetResolver.forVisionTasks(WASM_BASE)
         try {
           landmarker = await HandLandmarker.createFromOptions(vision, {
@@ -113,19 +170,18 @@ export function HandTracker({ explode, onPhase, onLabel }: HandTrackerProps) {
             numHands: 1,
           })
         }
-        if (stopped) return
+        if (stopped) {
+          landmarker.close()
+          landmarker = null
+          return
+        }
         setPhase('live', 'Hand tracking on')
         onLabel('Show your hand')
         frame = requestAnimationFrame(loop)
       } catch (error) {
-        const denied = error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'SecurityError')
-        setPhase(
-          denied ? 'denied' : 'error',
-          denied
-            ? 'Camera blocked. Use the mouse: drag to orbit, scroll to zoom, click to select.'
-            : 'Hand tracking failed to load. Mouse controls are active.',
-        )
-        onLabel(denied ? 'Camera off' : 'Mouse only')
+        console.error('Hand tracking model failed to load', error)
+        setPhase('error', 'Hand tracking failed to load. Mouse controls are active.')
+        if (!stopped) onLabel('Mouse only')
       }
     }
 
@@ -150,7 +206,7 @@ export function HandTracker({ explode, onPhase, onLabel }: HandTrackerProps) {
         <canvas ref={canvasRef} />
       </div>
       <p>{hint}</p>
-      {hint.startsWith('Camera blocked') || hint.startsWith('Hand tracking failed') ? (
+      {failed ? (
         <button type="button" onClick={() => setRetry((value) => value + 1)}>
           Try camera again
         </button>

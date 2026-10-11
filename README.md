@@ -86,7 +86,7 @@ Both generation and grading use `@google/genai` on the server. This app does not
 
 ## Gestures
 
-MediaPipe HandLandmarker tracks one hand from the webcam. The preview is mirrored and draws the landmarks.
+MediaPipe HandLandmarker tracks one hand from the webcam. A large mirrored preview sits at the top left and draws the landmarks over the video. The 3D bench fills the space under the header, and the structure lists float over it as frosted glass.
 
 | Gesture | Result |
 | --- | --- |

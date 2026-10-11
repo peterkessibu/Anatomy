@@ -69,6 +69,7 @@ export function App() {
   const [phase, setPhase] = useState<CameraPhase>('starting')
   const [gesture, setGesture] = useState('Starting')
   const [peel, setPeel] = useState<Peel>('all')
+  const [detailsOpen, setDetailsOpen] = useState(false)
   const [deck, setDeck] = useState<Record<string, SrsCard>>(loadDeck)
 
   const [questions, setQuestions] = useState<QuizQuestion[]>([])
@@ -405,18 +406,16 @@ export function App() {
         return showing ? `${name} · pathology` : name
       }
       if (caseAligned && activeCase) {
-        if (id === activeCase.focusId || activeCase.relatedIds.includes(id)) return name
+        if (id === activeCase.focusId) return name
         return null
       }
-      if (id === selectedId || explode > 0.62) return name
-      return null
+      return id === selectedId ? name : null
     },
     [
       activeCase,
       browseComparison,
       caseAligned,
       compareKind,
-      explode,
       lateralityActive,
       lateralityPick,
       lateralityQuestion,
@@ -487,6 +486,8 @@ export function App() {
           saveNotes(next)
         }}
         onSelect={selectStructure}
+        open={detailsOpen}
+        onOpenChange={setDetailsOpen}
       />
     )
   } else if ((mode === 'quiz' || (mode === 'review' && reviewLive)) && (questions.length || finished)) {
@@ -683,7 +684,6 @@ export function App() {
       </header>
       <PackBar packId={packId} locked={packLocked} onChange={changePack} />
       <main className="workspace">
-        {left}
         <section className="stage">
           <Viewport
             modelUrl={pack.modelUrl}
@@ -703,7 +703,6 @@ export function App() {
             showSkeleton={packId === 'full'}
           />
           <div className="stage-hud">
-            <HandTracker explode={explode} onPhase={onPhase} onLabel={onLabel} />
             <LayerHud peel={peel} layers={layers} onChange={setPeel} />
             <div className="stage-controls">
               <label>
@@ -731,6 +730,10 @@ export function App() {
             )}
           </div>
         </section>
+        <div className="immersive-left">
+          <HandTracker explode={explode} onPhase={onPhase} onLabel={onLabel} />
+          {left}
+        </div>
         {right}
       </main>
     </div>
