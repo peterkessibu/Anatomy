@@ -84,9 +84,9 @@
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_BP3D_4.0_obj_99.zip",
-      "sha256": "30ec9dbc2fdd4cc8fd41ded6d40da51e848d4c3ed7865030fdccf15884ba2738",
-      "bytes": 1380516,
-      "notes": "BodyParts3D PART-OF 99% organs plus 3.0 95% spleen, bladder, prostate, testes, epididymides, and seminal vesicles, in the Open3Dmodel skeleton frame."
+      "sha256": "cffa6ff475fd1836a660915d9598e3e0e502ff8818ff6b7fc21264e2440d0776",
+      "bytes": 3733064,
+      "notes": "BodyParts3D 99% organs plus 95% spleen, pelvic organs, head and neck muscles, hyoid, and thyroid cartilage, in the Open3Dmodel skeleton frame."
     }
   ]
 }

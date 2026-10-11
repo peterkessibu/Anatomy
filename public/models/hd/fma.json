@@ -1398,5 +1398,165 @@
     "fma": "FMA19388",
     "bp3d": "FMA19388",
     "name": "left seminal vesicle"
+  },
+  "right_sternocleidomastoid": {
+    "fma": "FMA13408",
+    "bp3d": "FMA13408",
+    "name": "right sternocleidomastoid"
+  },
+  "left_sternocleidomastoid": {
+    "fma": "FMA13409",
+    "bp3d": "FMA13409",
+    "name": "left sternocleidomastoid"
+  },
+  "right_platysma": {
+    "fma": "FMA45739",
+    "bp3d": "FMA45739",
+    "name": "right platysma"
+  },
+  "left_platysma": {
+    "fma": "FMA45740",
+    "bp3d": "FMA45740",
+    "name": "left platysma"
+  },
+  "right_temporalis": {
+    "fma": "FMA49007",
+    "bp3d": "FMA49007",
+    "name": "right temporalis"
+  },
+  "left_temporalis": {
+    "fma": "FMA49008",
+    "bp3d": "FMA49008",
+    "name": "left temporalis"
+  },
+  "superficial_part_of_right_masseter": {
+    "fma": "FMA49001",
+    "bp3d": "FMA49001",
+    "name": "superficial part of right masseter"
+  },
+  "superficial_part_of_left_masseter": {
+    "fma": "FMA49002",
+    "bp3d": "FMA49002",
+    "name": "superficial part of left masseter"
+  },
+  "deep_part_of_right_masseter": {
+    "fma": "FMA49004",
+    "bp3d": "FMA49004",
+    "name": "deep part of right masseter"
+  },
+  "deep_part_of_left_masseter": {
+    "fma": "FMA49005",
+    "bp3d": "FMA49005",
+    "name": "deep part of left masseter"
+  },
+  "anterior_belly_of_right_digastric": {
+    "fma": "FMA46304",
+    "bp3d": "FMA46304",
+    "name": "anterior belly of right digastric"
+  },
+  "anterior_belly_of_left_digastric": {
+    "fma": "FMA46305",
+    "bp3d": "FMA46305",
+    "name": "anterior belly of left digastric"
+  },
+  "posterior_belly_of_right_digastric": {
+    "fma": "FMA46306",
+    "bp3d": "FMA46306",
+    "name": "posterior belly of right digastric"
+  },
+  "posterior_belly_of_left_digastric": {
+    "fma": "FMA46307",
+    "bp3d": "FMA46307",
+    "name": "posterior belly of left digastric"
+  },
+  "right_sternohyoid": {
+    "fma": "FMA13346",
+    "bp3d": "FMA13346",
+    "name": "right sternohyoid"
+  },
+  "left_sternohyoid": {
+    "fma": "FMA13347",
+    "bp3d": "FMA13347",
+    "name": "left sternohyoid"
+  },
+  "right_omohyoid": {
+    "fma": "FMA13348",
+    "bp3d": "FMA13348",
+    "name": "right omohyoid"
+  },
+  "left_omohyoid": {
+    "fma": "FMA13349",
+    "bp3d": "FMA13349",
+    "name": "left omohyoid"
+  },
+  "right_sternothyroid": {
+    "fma": "FMA13350",
+    "bp3d": "FMA13350",
+    "name": "right sternothyroid"
+  },
+  "left_sternothyroid": {
+    "fma": "FMA13351",
+    "bp3d": "FMA13351",
+    "name": "left sternothyroid"
+  },
+  "right_thyrohyoid": {
+    "fma": "FMA13352",
+    "bp3d": "FMA13352",
+    "name": "right thyrohyoid"
+  },
+  "left_thyrohyoid": {
+    "fma": "FMA13353",
+    "bp3d": "FMA13353",
+    "name": "left thyrohyoid"
+  },
+  "right_mylohyoid": {
+    "fma": "FMA46321",
+    "bp3d": "FMA46321",
+    "name": "right mylohyoid"
+  },
+  "left_mylohyoid": {
+    "fma": "FMA46322",
+    "bp3d": "FMA46322",
+    "name": "left mylohyoid"
+  },
+  "right_geniohyoid": {
+    "fma": "FMA46326",
+    "bp3d": "FMA46326",
+    "name": "right geniohyoid"
+  },
+  "left_geniohyoid": {
+    "fma": "FMA46327",
+    "bp3d": "FMA46327",
+    "name": "left geniohyoid"
+  },
+  "right_stylohyoid": {
+    "fma": "FMA45826",
+    "bp3d": "FMA45826",
+    "name": "right stylohyoid"
+  },
+  "left_stylohyoid": {
+    "fma": "FMA45827",
+    "bp3d": "FMA45827",
+    "name": "left stylohyoid"
+  },
+  "right_semispinalis_capitis": {
+    "fma": "FMA22876",
+    "bp3d": "FMA22876",
+    "name": "right semispinalis capitis"
+  },
+  "left_semispinalis_capitis": {
+    "fma": "FMA22877",
+    "bp3d": "FMA22877",
+    "name": "left semispinalis capitis"
+  },
+  "hyoid_bone": {
+    "fma": "FMA52749",
+    "bp3d": "FMA52749",
+    "name": "hyoid bone"
+  },
+  "thyroid_cartilage": {
+    "fma": "FMA55099",
+    "bp3d": "FMA55099",
+    "name": "thyroid cartilage"
   }
 }
