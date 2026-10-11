@@ -67,6 +67,8 @@ const ORGAN = {
   large_intestine: [0.72, 0.4, 0.36],
   gallbladder: [0.45, 0.55, 0.28],
   pancreas: [0.84, 0.72, 0.48],
+  trachea: [0.9, 0.78, 0.74],
+  esophagus: [0.78, 0.48, 0.42],
 }
 
 const right = {
@@ -120,6 +122,8 @@ function fullBodyParts() {
     ellipsoid('pelvis', [0, 0.95, 0], [0.165, 0.105, 0.12], BONE, 0.55),
     ellipsoid('pectoralis_major', [0, 1.33, 0.125], [0.155, 0.05, 0.032], MUSCLE),
     ellipsoid('rectus_abdominis', [0, 1.08, 0.12], [0.062, 0.12, 0.026], MUSCLE),
+    ellipsoid('trachea', [0, 1.42, 0.04], [0.016, 0.07, 0.016], ORGAN.trachea),
+    ellipsoid('esophagus', [0, 1.28, -0.02], [0.014, 0.16, 0.014], ORGAN.esophagus),
     ellipsoid('heart', [0.03, 1.24, 0.075], [0.052, 0.064, 0.048], ORGAN.heart),
     ellipsoid('lung_right', [-0.09, 1.27, 0.03], [0.072, 0.11, 0.058], ORGAN.lung_right),
     ellipsoid('lung_left', [0.098, 1.285, 0.035], [0.06, 0.098, 0.05], ORGAN.lung_left),
