@@ -241,6 +241,25 @@ export function catalogIdForRegion(
     return null
   }
 
+  if (region === 'skull') {
+    if (name.includes('temporalis')) return sided('sk_temporalis', side)
+    if (name.includes('sternocleidomastoid')) return sided('sk_scm', side)
+    if (name.includes('platysma')) return sided('sk_platysma', side)
+    if (name.includes('masseter')) return sided('sk_masseter', side)
+    if (name.includes('digastric')) return sided('sk_digastric', side)
+    if (name.includes('sternohyoid') || name.includes('omohyoid') || name.includes('sternothyroid') || name.includes('thyrohyoid')) {
+      return sided('sk_infrahyoid', side)
+    }
+    if (name.includes('mylohyoid') || name.includes('geniohyoid') || name.includes('stylohyoid')) {
+      return sided('sk_suprahyoid', side)
+    }
+    if (name.includes('semispinalis capitis')) return sided('sk_semispinalis_capitis', side)
+    if (name.includes('eyeball')) return sided('sk_eye', side)
+    if (/\bear\b/.test(name)) return sided('sk_ear', side)
+    if (name.includes('hyoid bone')) return 'sk_hyoid'
+    if (name.includes('thyroid cartilage')) return 'sk_thyroid_cartilage'
+  }
+
   if (system !== 'bone') return null
   if (name.startsWith('frontal')) return 'sk_frontal'
   if (name.startsWith('parietal')) return sided('sk_parietal', side)

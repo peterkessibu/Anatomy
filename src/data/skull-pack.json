@@ -140,6 +140,206 @@
     "quiz": false
   },
   {
+    "id": "sk_eye_left",
+    "name": "Left eyeball",
+    "system": "organ",
+    "region": "Face",
+    "note": "The left globe in the orbit. The optic nerve leaves its posterior pole. Eyelids are not part of this mesh.",
+    "neighbors": ["sk_eye_right", "sk_frontal", "sk_zygomatic_left"],
+    "explode": [0.08, 0.02, 0.12],
+    "quiz": true
+  },
+  {
+    "id": "sk_eye_right",
+    "name": "Right eyeball",
+    "system": "organ",
+    "region": "Face",
+    "note": "The right globe in the orbit.",
+    "neighbors": ["sk_eye_left", "sk_frontal", "sk_zygomatic_right"],
+    "explode": [-0.08, 0.02, 0.12],
+    "quiz": false
+  },
+  {
+    "id": "sk_ear_left",
+    "name": "Left external ear",
+    "system": "organ",
+    "region": "Head",
+    "note": "The left auricle. The inner ear is not part of this mesh.",
+    "neighbors": ["sk_ear_right", "sk_temporal_left"],
+    "explode": [0.14, 0.02, -0.04],
+    "quiz": false
+  },
+  {
+    "id": "sk_ear_right",
+    "name": "Right external ear",
+    "system": "organ",
+    "region": "Head",
+    "note": "The right auricle. The inner ear is not part of this mesh.",
+    "neighbors": ["sk_ear_left", "sk_temporal_right"],
+    "explode": [-0.14, 0.02, -0.04],
+    "quiz": true
+  },
+  {
+    "id": "sk_scm_left",
+    "name": "Left sternocleidomastoid",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "From the sternum and clavicle to the left mastoid. It turns the face to the opposite side.",
+    "neighbors": ["sk_temporal_left", "sk_hyoid"],
+    "explode": [0.12, -0.04, 0.08],
+    "quiz": true
+  },
+  {
+    "id": "sk_scm_right",
+    "name": "Right sternocleidomastoid",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "From the sternum and clavicle to the right mastoid.",
+    "neighbors": ["sk_temporal_right", "sk_hyoid"],
+    "explode": [-0.12, -0.04, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "sk_masseter_left",
+    "name": "Left masseter",
+    "system": "muscle",
+    "region": "Face",
+    "note": "Superficial and deep parts on the left, from the zygomatic arch to the ramus of the mandible. A closer of the jaw.",
+    "neighbors": ["sk_zygomatic_left", "sk_mandible", "sk_temporalis_left"],
+    "explode": [0.1, -0.02, 0.1],
+    "quiz": false
+  },
+  {
+    "id": "sk_masseter_right",
+    "name": "Right masseter",
+    "system": "muscle",
+    "region": "Face",
+    "note": "Superficial and deep parts on the right, a closer of the jaw.",
+    "neighbors": ["sk_zygomatic_right", "sk_mandible", "sk_temporalis_right"],
+    "explode": [-0.1, -0.02, 0.1],
+    "quiz": true
+  },
+  {
+    "id": "sk_platysma_left",
+    "name": "Left platysma",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Thin sheet in the left side of the neck, from the chest fascia toward the mandible.",
+    "neighbors": ["sk_scm_left", "sk_mandible"],
+    "explode": [0.14, -0.06, 0.1],
+    "quiz": false
+  },
+  {
+    "id": "sk_platysma_right",
+    "name": "Right platysma",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Thin sheet in the right side of the neck.",
+    "neighbors": ["sk_scm_right", "sk_mandible"],
+    "explode": [-0.14, -0.06, 0.1],
+    "quiz": false
+  },
+  {
+    "id": "sk_digastric_left",
+    "name": "Left digastric",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Anterior and posterior bellies on the left, from the mastoid to the mandible, with a tendon on the hyoid.",
+    "neighbors": ["sk_hyoid", "sk_mandible"],
+    "explode": [0.08, -0.02, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "sk_digastric_right",
+    "name": "Right digastric",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Anterior and posterior bellies on the right.",
+    "neighbors": ["sk_hyoid", "sk_mandible"],
+    "explode": [-0.08, -0.02, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "sk_suprahyoid_left",
+    "name": "Left suprahyoid muscles",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Mylohyoid, geniohyoid, and stylohyoid on the left. They lift the hyoid.",
+    "neighbors": ["sk_hyoid", "sk_digastric_left", "sk_mandible"],
+    "explode": [0.06, 0.02, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "sk_suprahyoid_right",
+    "name": "Right suprahyoid muscles",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Mylohyoid, geniohyoid, and stylohyoid on the right.",
+    "neighbors": ["sk_hyoid", "sk_digastric_right", "sk_mandible"],
+    "explode": [-0.06, 0.02, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "sk_infrahyoid_left",
+    "name": "Left infrahyoid muscles",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Sternohyoid, omohyoid, sternothyroid, and thyrohyoid on the left.",
+    "neighbors": ["sk_hyoid", "sk_thyroid_cartilage", "sk_scm_left"],
+    "explode": [0.05, -0.06, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "sk_infrahyoid_right",
+    "name": "Right infrahyoid muscles",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "The strap muscles on the right.",
+    "neighbors": ["sk_hyoid", "sk_thyroid_cartilage", "sk_scm_right"],
+    "explode": [-0.05, -0.06, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "sk_semispinalis_capitis_left",
+    "name": "Left semispinalis capitis",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Deep muscle on the back of the left neck, from the upper thoracic and cervical vertebrae to the occiput.",
+    "neighbors": ["sk_occipital", "sk_scm_left"],
+    "explode": [0.08, -0.02, -0.1],
+    "quiz": false
+  },
+  {
+    "id": "sk_semispinalis_capitis_right",
+    "name": "Right semispinalis capitis",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Deep muscle on the back of the right neck.",
+    "neighbors": ["sk_occipital", "sk_scm_right"],
+    "explode": [-0.08, -0.02, -0.1],
+    "quiz": false
+  },
+  {
+    "id": "sk_hyoid",
+    "name": "Hyoid",
+    "system": "bone",
+    "region": "Neck",
+    "note": "U-shaped bone in the front of the neck. The suprahyoid and infrahyoid muscles attach here. It does not meet another bone.",
+    "neighbors": ["sk_mandible", "sk_thyroid_cartilage", "sk_suprahyoid_left"],
+    "explode": [0, -0.08, 0.12],
+    "quiz": true
+  },
+  {
+    "id": "sk_thyroid_cartilage",
+    "name": "Thyroid cartilage",
+    "system": "bone",
+    "region": "Neck",
+    "note": "The largest laryngeal cartilage, below the hyoid. The other laryngeal cartilages are not separate meshes.",
+    "neighbors": ["sk_hyoid", "sk_infrahyoid_left"],
+    "explode": [0, -0.12, 0.1],
+    "quiz": false
+  },
+  {
     "id": "sk_scalp",
     "name": "Scalp",
     "system": "skin",
