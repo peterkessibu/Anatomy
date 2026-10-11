@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'reac
 import { Box3, Color, MeshStandardMaterial, type Group, type Object3D, Vector3 } from 'three'
 import type { SystemName } from '../catalog.ts'
 import { structureVisible, type Peel } from '../lib/layers.ts'
+import { applyExplode } from './explode.ts'
 import type { HdPart } from './hdLoader.ts'
 import { loadHdModel } from './hdLoader.ts'
 import type { HdSpec } from './hdManifest.ts'
@@ -83,16 +84,17 @@ export function HdRegion({
   )
 
   useEffect(() => {
-    if (!interactive || explode > 0) return
+    if (!interactive) return
     skeletonPicking.pick = selectPart
     return () => {
       if (skeletonPicking.pick === selectPart) skeletonPicking.pick = null
     }
-  }, [explode, interactive, selectPart])
+  }, [interactive, selectPart])
 
   useLayoutEffect(() => {
     if (!model) return
-    model.visible = explode <= 0
+    model.visible = true
+    applyExplode(model, explode)
     const anisotropy = crisp ? Math.min(8, gl.capabilities.getMaxAnisotropy()) : 1
     const active = new Color(highlightColor)
     const secondary = new Color(relatedColor)
@@ -153,7 +155,7 @@ export function HdRegion({
     [interactive, selectPart],
   )
 
-  if (!model || explode > 0) return null
+  if (!model) return null
 
   return (
     <>

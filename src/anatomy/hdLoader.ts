@@ -11,6 +11,7 @@ import {
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { SystemName } from '../catalog.ts'
+import { assignExplodeVectors, explodeGroupKey } from './explode.ts'
 import { systemFromGroup } from './groupSystem.ts'
 import type { HdRegionId, HdSpec } from './hdManifest.ts'
 import { DRACO_DECODER_PATH } from './loader.ts'
@@ -179,6 +180,7 @@ function indexParts(root: Object3D, region: HdRegionId, fma: Record<string, FmaE
     object.userData.partId = id
     object.userData.system = system
     object.userData.selectable = true
+    if (part.fma) object.userData.fma = part.fma
     if (catalogId) object.userData.catalogId = catalogId
     object.frustumCulled = true
     systems.add(system)
@@ -186,6 +188,7 @@ function indexParts(root: Object3D, region: HdRegionId, fma: Record<string, FmaE
   })
   root.userData.parts = parts
   root.userData.systems = [...systems]
+  assignExplodeVectors(root, explodeGroupKey)
   return parts
 }
 

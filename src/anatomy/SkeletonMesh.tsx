@@ -2,6 +2,7 @@ import { Html } from '@react-three/drei'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Box3, Color, MeshStandardMaterial, type Group, type Object3D, Vector3 } from 'three'
+import { applyExplode } from './explode.ts'
 import { SKELETON_MODEL_URL, loadSkeleton } from './loader.ts'
 import { skeletonPicking } from './picking.ts'
 import { readRegistry, type AnatomyPart, type AnatomyRegistry } from './registry.ts'
@@ -17,6 +18,7 @@ type SkeletonMeshProps = {
   onSelect: (id: string) => void
   onReady: () => void
   onFailure: (message: string) => void
+  explode: number
 }
 
 const bounds = new Box3()
@@ -40,6 +42,7 @@ export function SkeletonMesh({
   onSelect,
   onReady,
   onFailure,
+  explode,
 }: SkeletonMeshProps) {
   const [skeleton, setSkeleton] = useState<Group | null>(null)
   const [hoverId, setHoverId] = useState<string | null>(null)
@@ -102,6 +105,11 @@ export function SkeletonMesh({
       gl.domElement.style.cursor = ''
     }
   }, [gl, hoverId, visible])
+
+  useLayoutEffect(() => {
+    if (!skeleton) return
+    applyExplode(skeleton, explode)
+  }, [explode, skeleton])
 
   useLayoutEffect(() => {
     if (!registry) return

@@ -102,6 +102,7 @@ export function Viewport({
         onSelect={onSelect}
         onReady={onSkeletonReady}
         onFailure={onSkeletonFailure}
+        explode={explode}
       />
       <AnatomyModel
         modelUrl={modelUrl}

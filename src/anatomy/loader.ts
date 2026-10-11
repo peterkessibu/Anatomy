@@ -12,6 +12,7 @@ import {
 } from 'three'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { assignExplodeVectors, explodeGroupKey } from './explode.ts'
 import { buildRegistry } from './registry.ts'
 
 /** Served from public/models. Recorded in public/models/manifest.json. */
@@ -151,6 +152,7 @@ async function loadSkeletonOnce(): Promise<Group> {
     applyBoneMaterial(root)
     placeSkeleton(root)
     buildRegistry(root)
+    assignExplodeVectors(root, explodeGroupKey)
     root.name = 'skeleton'
     return root
   } catch (error) {

@@ -93,7 +93,7 @@ export function AnatomyModel({
       const visible = structureVisible(entry.system, peel)
       const diseased = Boolean(pathology && pathology.structureId === id && visible)
       // A loaded reference mesh owns this system. The schematic copy stays out of the way unless exploded or diseased.
-      const yielded = concealSystems.includes(entry.system) && visible && explode <= 0 && !diseased
+      const yielded = concealSystems.includes(entry.system) && visible && !diseased
       object.visible = visible && !yielded
       object.userData.selectable = visible && !yielded
       object.position.set(
