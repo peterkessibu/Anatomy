@@ -113,7 +113,7 @@ BodyParts3D 99% heart. Same file for Crisp and Fast.
 - [x] Chambers, aorta, pulmonary trunk, venae cavae, coronary trunks — catalogued
 - [ ] Mesh only: valve leaflets and cusps (mapping returns no catalog id on purpose so they are not a second “chamber”)
 - [ ] Mesh only: coronary sinus and posterior vein of the left ventricle
-- [ ] Pericardium — schematic fascia. No pericardium mesh in the 99% include list
+- [x] Pericardium — derived hull of the heart wall, on the Fascia layer, labelled derived
 - [ ] Not the whole cardiac venous tree or every small coronary branch
 - [ ] Compare “thick left ventricle” retints the real chamber. Compare “enlarged heart” on Full body retints the schematic heart because a diseased schematic is not concealed
 
@@ -123,7 +123,7 @@ BodyParts3D 99% brain. Same file for Crisp and Fast.
 
 - [x] Cerebrum (gyri, lobes, insula, white matter, thalamus, hypothalamus), cerebellum, brainstem, corpus callosum, optic nerves — catalogued. Ventricles are real meshes grouped under the brain and have hover names
 - [x] Spinal cord — a short derived continuation below the medulla, labelled as an approximation, catalogued, quiz-on, and related on “Sudden weakness and the cerebrum”. The full canal cord is on Full body
-- [ ] Dura — schematic fascia. 99% has no dura surface
+- [x] Dura — derived hull of the cerebrum, cerebellum, and brainstem, on the Fascia layer. Falx and tentorium are not separate meshes
 - [ ] Scalp — schematic skin
 - [ ] Ventricles are not their own catalog ids
 - [ ] No cranial nerves other than the optic nerves
@@ -136,7 +136,7 @@ These are Full body regions, not packs.
 
 - [x] Sternum, rib cage, heart, both lungs, trachea, esophagus — real and catalogued
 - [ ] Intercostal and thoracic wall muscles — mesh only
-- [ ] Pleura, pericardium — no surface mesh
+- [x] Pleura and pericardium — derived shells on the Fascia layer. Visceral pleura is offset from each lung. Parietal pleura and the pericardium are hulls of those organs. They are labelled derived
 - [ ] Thoracic vessels and nerves — not loaded on Full body
 
 ### Abdomen
@@ -183,7 +183,8 @@ Checked against Open3Dmodel (anatomytool.org / caskanatomy.info), BodyParts3D 4.
 | Spinal cord | Open3Dmodel `spinal-cord.glb` guides the thorax; the rest is derived | T6–T8 match the overview skeleton at scale 0.125. The segment is only ~12 cm, so the canal tube is labelled an approximation |
 | Lymphatics | none found | |
 | Uterus, ovary, whole penis, scrotum | none in this archive | |
-| Real skin, dura, pericardium, pleura | none in the loaded archives | Schematic stays on Skin / Fascia |
+| Real skin | none aligned to this body | Schematic stays on Skin |
+| Dura, pericardium, pleura | derived from the heart, lung, and brain meshes | Hulls and a lung offset. Labelled derived. Not scanned membranes |
 
 ## Fill order
 

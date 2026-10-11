@@ -109,6 +109,39 @@
       "sha256": "c90f367738a1382f4e9e37c7ee8f61e629d5c713817bc57b96550f6bd653c799",
       "bytes": 2470264,
       "notes": "BodyParts3D 3.0 95% eyeballs, external ears, head and neck muscles, hyoid, and thyroid cartilage, copied from torso-organs.glb. Loaded with the coloured skull's fit so they stay in the orbits and neck."
+    },
+    {
+      "id": "heart-membranes",
+      "file": "/models/hd/heart-membranes.glb",
+      "lodFile": "/models/hd/heart-membranes.glb",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip",
+      "sha256": "1d4493af40df1b77905a70811b42298a461d01d8fd3ad0f8e879d192888ec04e",
+      "bytes": 9620,
+      "notes": "Derived pericardium: a hull of the heart wall. Built by scripts/build-membranes.mjs. Not a scanned membrane."
+    },
+    {
+      "id": "dura",
+      "file": "/models/hd/dura.glb",
+      "lodFile": "/models/hd/dura.glb",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip",
+      "sha256": "c54b697080364ce3749b0b4aca3b09f59e308b3b7d48d4789b6763a5567385f2",
+      "bytes": 8964,
+      "notes": "Derived dura: a hull of the outer brain. Built by scripts/build-membranes.mjs. Not a scanned membrane."
+    },
+    {
+      "id": "torso-membranes",
+      "file": "/models/hd/torso-membranes.glb",
+      "lodFile": "/models/hd/torso-membranes.glb",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_BP3D_4.0_obj_99.zip",
+      "sha256": "eaadfd3b495445022829a422acbeba39f74328dd14cfd288a461c0339937c45a",
+      "bytes": 397520,
+      "notes": "Derived pericardium and visceral/parietal pleura from the full-body heart and lungs. Built by scripts/build-membranes.mjs."
     }
   ]
 }
