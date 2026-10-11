@@ -205,6 +205,8 @@ export function catalogIdForRegion(
       return sided('suprahyoid', side)
     }
     if (name.includes('semispinalis capitis')) return sided('semispinalis_capitis', side)
+    if (name.includes('eyeball')) return sided('eye', side)
+    if (/\bear\b/.test(name)) return sided('ear', side)
     if (name.includes('hyoid')) return 'hyoid'
     if (name.includes('thyroid cartilage')) return 'thyroid_cartilage'
     if (name.includes('trachea')) return 'trachea'

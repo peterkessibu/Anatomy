@@ -710,6 +710,46 @@
     "quiz": false
   },
   {
+    "id": "eye_left",
+    "name": "Left eyeball",
+    "system": "organ",
+    "region": "Head",
+    "note": "The left globe, sitting in the orbit. The optic nerve leaves its posterior pole. Eyelids and the inner ear are not part of this mesh.",
+    "neighbors": ["eye_right", "skull", "temporalis_left"],
+    "explode": [0.1, 0.12, 0.16],
+    "quiz": true
+  },
+  {
+    "id": "eye_right",
+    "name": "Right eyeball",
+    "system": "organ",
+    "region": "Head",
+    "note": "The right globe. BodyParts3D provides the eyeball surface, not the eyelids or the lens as separate pieces.",
+    "neighbors": ["eye_left", "skull", "temporalis_right"],
+    "explode": [-0.1, 0.12, 0.16],
+    "quiz": false
+  },
+  {
+    "id": "ear_left",
+    "name": "Left ear",
+    "system": "organ",
+    "region": "Head",
+    "note": "The left external ear. The inner-ear labyrinth from Z-Anatomy is non-commercial and is not included.",
+    "neighbors": ["skull", "temporalis_left"],
+    "explode": [0.16, 0.08, 0.02],
+    "quiz": false
+  },
+  {
+    "id": "ear_right",
+    "name": "Right ear",
+    "system": "organ",
+    "region": "Head",
+    "note": "The right external ear, paired with the left.",
+    "neighbors": ["skull", "temporalis_right"],
+    "explode": [-0.16, 0.08, 0.02],
+    "quiz": true
+  },
+  {
     "id": "hyoid",
     "name": "Hyoid bone",
     "system": "bone",

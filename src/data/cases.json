@@ -27,6 +27,15 @@
     "teaching": "The lung sits in the pleural cavity inside the rib cage. The visceral and parietal pleura are normally apposed. Air in that space is a pneumothorax; this model only shows the neighboring structures."
   },
   {
+    "id": "orbit",
+    "pack": "full",
+    "title": "The globe in the orbit",
+    "vignette": "A student is asked which organ fills the left orbit, and which muscle of mastication sits in the fossa just behind and above it.",
+    "focusId": "eye_left",
+    "relatedIds": ["temporalis_left", "skull", "ear_left"],
+    "teaching": "The eyeball sits in the orbit. Temporalis fills the temporal fossa on the side of the skull. The mesh beside it is the external ear. The inner ear is not in this model."
+  },
+  {
     "id": "turn-the-head",
     "pack": "full",
     "title": "Turning the face",

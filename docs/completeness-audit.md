@@ -42,7 +42,7 @@ Model: Open3Dmodel skeleton, Open3Dmodel torso and limb muscles, BodyParts3D 99%
 - [x] Trachea and esophagus — real meshes, catalogued, and the “tube in front of the food pipe” case
 - [x] Pelvic organs — real meshes from the 95% archive: bladder, prostate, testes, epididymides, seminal vesicles. Catalogued, with the “Below the bladder” case
 - [ ] Female reproductive organs — blocked. This BodyParts3D body is male. No uterus or ovary mesh
-- [ ] Eyes and ears — missing. 95% has eyeball `FMA12513` and ear `FMA52780`. Z-Anatomy inner ear is CC BY-NC-SA and is skipped
+- [x] Eyeballs and external ears — real 95% meshes, split into left and right, catalogued. Inner ear stays out (Z-Anatomy file is CC BY-NC-SA). Eyelids are not in the 95% zip
 - [ ] **Spinal cord — missing** on this pack and on Neuro. 99% has only the central canal (`FJ1737`). 95% has `FMA78497` central canal and no cord surface (`FMA7647` absent). Open3Dmodel `spinal-cord.glb` (CC BY-SA 4.0) is a separate file and a separate frame
 
 ## Upper limb
@@ -103,7 +103,7 @@ Open3Dmodel coloured skull, Crisp/Fast LOD. Bone only.
 - [ ] Mesh only: ethmoid, vomer, inferior nasal concha, lacrimal, palatine, teeth
 - [ ] Temporalis — schematic muscle. The HD skull does not include muscle, so the capsule stays on the Muscle peel
 - [ ] Scalp skin and epicranial fascia — schematic
-- [ ] Eyes, eyelids, ears — missing. Inner ear from Z-Anatomy is non-commercial and is skipped
+- [ ] Eyes and ears are on Full body, not on this bone-only pack. Eyelids are missing. Inner ear from Z-Anatomy is non-commercial and is skipped
 - [ ] No neck muscles on this pack
 
 ## Heart
