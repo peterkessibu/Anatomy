@@ -32,7 +32,7 @@ Model: Open3Dmodel skeleton, Open3Dmodel torso and limb muscles, BodyParts3D 99%
 ### Vessels and nerves
 
 - [ ] None on Full body. Limb vessel and nerve groups are not loaded here
-- [ ] Lymphatics — blocked. BodyParts3D lists `FMA74594` lymphoid system and the 95% zip has no mesh. Open3Dmodel has no lymphatic GLB
+- [x] Lymph nodes, thymus, and palatine tonsils — Z-Anatomy `LymphoidOrgans100.fbx` (CC BY-SA 4.0), on the Lymph layer. The file has no lymphatic vessels, so vessels are not shown. The spleen in that file is skipped because the full-body spleen is already loaded
 
 ### Organs
 
@@ -64,7 +64,7 @@ Open3Dmodel upper limb, right side mirrored, Crisp/Fast LOD. The file is detaile
 
 - [x] Brachial artery, median nerve — catalogued
 - [ ] Mesh only: other arm, forearm, and hand arteries and veins, radial and ulnar nerves, and the brachial plexus branches in this file
-- [ ] Lymphatics — blocked (same as full body)
+- [ ] Lymph nodes are on Full body, not loaded again on this pack
 
 ### Other
 
@@ -89,7 +89,7 @@ Open3Dmodel lower limb, mirrored, Crisp/Fast LOD. Hip to ankle in the pack blurb
 
 - [x] Femoral artery (not the deep or circumflex trunks), sciatic nerve — catalogued
 - [ ] Mesh only: the rest of the arterial, venous, and nerve trees (46 / 42 / 67 meshes)
-- [ ] Lymphatics — blocked
+- [ ] Lymph nodes are on Full body, not loaded again on this pack
 
 ### Other
 
@@ -158,7 +158,7 @@ These are Full body regions, not packs.
 - [x] Labels — hover uses the mesh name, plus an FMA id when `public/models/hd/fma.json` matches. Unmapped meshes still show a readable name
 - [x] Search — filters the current pack catalog, not every mesh name. Mesh-only parts above are invisible to search
 - [x] Explode — real meshes move by FMA and side, or by part id, from the body centre on skeleton-fit models
-- [x] Dissection layers — All, Skin, Fascia, Muscle, Bone. Muscle and Bone also show organs, vessels, and nerves. All hides skin and fascia
+- [x] Dissection layers — All, Skin, Fascia, Muscle, Bone, and Lymph on Full body. Muscle and Bone also show organs, vessels, and nerves. All hides skin and fascia and shows lymph. The Lymph layer shows only lymph
 - [x] Quiz / SRS — built from structures with `quiz: true`. A question can only target a catalog id. Counts today: full 15, upper limb 10, lower limb 9, skull 9, heart 8, neuro 7
 - [ ] Cases that point at a thin or absent mesh:
   - [x] `hemisphere` (Neuro) highlights the cerebrum and also the brainstem, corpus callosum, and the cord approximation
@@ -181,7 +181,7 @@ Checked against Open3Dmodel (anatomytool.org / caskanatomy.info), BodyParts3D 4.
 | Head and neck muscles, hyoid, thyroid cartilage | 95% ids listed above | Also loaded on the Skull pack, using the coloured skull's fit |
 | Hand and foot | Already inside the limb GLBs | Needs catalog ids, not new files |
 | Spinal cord | Open3Dmodel `spinal-cord.glb` guides the thorax; the rest is derived | T6–T8 match the overview skeleton at scale 0.125. The segment is only ~12 cm, so the canal tube is labelled an approximation |
-| Lymphatics | none found | |
+| Lymph nodes, thymus, tonsils | Z-Anatomy `LymphoidOrgans100.fbx`, CC BY-SA 4.0 | Centimetre BodyParts3D frame, divided by 100. No vessel meshes in the file |
 | Uterus, ovaries, uterine tubes, vagina | Human Reference Atlas united female v1.5, CC BY 4.0 | Registered to the overview pelvis. Whole penis and scrotum are still absent |
 | Real skin | none aligned to this body | Schematic stays on Skin |
 | Dura, pericardium, pleura | derived from the heart, lung, and brain meshes | Hulls and a lung offset. Labelled derived. Not scanned membranes |
@@ -199,3 +199,4 @@ One pull request per section, after this audit:
 7. Foot — done. Tarsus, metatarsals, and phalanges on the Lower limb pack
 8. Spinal cord — done. Canal approximation, thoracic centerline from the registered Open3Dmodel segment. Case and quiz target it again
 9. Female pelvis — done. Uterus, ovaries, uterine tubes, and vagina, with a Male/Female control
+10. Lymph — done. Nodes, thymus, and tonsils on a Lymph layer. Vessels were not in the licensable file

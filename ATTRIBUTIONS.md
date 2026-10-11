@@ -50,6 +50,10 @@ FMA ids in `public/models/hd/fma.json` come from the BodyParts3D concept table `
 
 `public/models/hd/female-pelvis.glb` is built by `scripts/build-female-pelvis.mjs` from the Human Reference Atlas united female reference set, version 1.5 (Kristen Browne and Heidi Schlehlein, HuBMAP / NIH). The file is [3d-vh-f-united.glb](https://cdn.humanatlas.io/digital-objects/ref-organ/united-female/v1.5/assets/3d-vh-f-united.glb), also published as NIH 3D entry 3DPX-020992, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The meshes used are the uterus (anterior and posterior walls and cervix), both ovaries, both uterine tubes (ampulla, isthmus, infundibulum, and fimbria of each tube), the vagina, and the urinary bladder. They are placed with one similarity computed from the iliac spines, iliac crests, ischial tuberosities, pubic tubercles, sacral promontory, and coccygeal apex of that model and of the overview skeleton. The source GLB is not committed.
 
+### Lymph
+
+`public/models/hd/lymph.glb` is built by `scripts/build-lymph.mjs` from Z-Anatomy `LymphoidOrgans100.fbx` ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). It contains lymph nodes, the thymus, and the palatine tonsils. The spleen in that file is left out because the full-body spleen is already loaded. The FBX is in centimetres in the BodyParts3D frame; dividing by 100 matches the overview skeleton (the spleen, occiput, and elbow agree). The file has no lymphatic-vessel meshes, so none are shown. ShareAlike applies. The FBX is not committed.
+
 ### Lower limb and full-body muscles
 
 `public/models/hd/lower-limb.glb` is the Open3Dmodel lower limb (CC BY-SA 4.0), from [lower-limb-glb.zip](https://caskanatomy.info/open3dmodelfiles/lower-limb/lower-limb-glb.zip). `public/models/hd/torso-muscles.glb` is the Open3Dmodel thorax and abdomen muscle model, from the [Open3D viewer file](https://caskanatomy.info/open3dviewer/3dmodels/muscles-thorax-abdomen/muscles-thorax-abdomen.glb). Both sit in the same frame as the overview skeleton. The app mirrors right-side meshes. Each file has a meshoptimizer LOD. Same CC BY-SA 4.0 terms as the skeleton.
