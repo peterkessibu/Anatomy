@@ -189,11 +189,11 @@ Checked against Open3Dmodel (anatomytool.org / caskanatomy.info), BodyParts3D 4.
 
 One pull request per section, after this audit:
 
-1. Abdomen — spleen, and catalog ids for gallbladder, pancreas, and large intestine
-2. Thorax — catalog ids for trachea and esophagus
-3. Pelvis — bladder, prostate, testes, epididymides, seminal vesicles
-4. Head and neck — muscles, hyoid, thyroid cartilage
-5. Eyes and ears
-6. Hand — carpus, metacarpals, phalanges on the Upper limb pack
-7. Foot — tarsus, metatarsals, phalanges on the Lower limb pack
-8. Spinal cord — checked. Not placed, because that would be a guessed fit. The case and quiz no longer target the empty id
+1. Abdomen — done. Spleen, plus catalog ids for gallbladder, pancreas, and large intestine
+2. Thorax — done. Catalog ids for trachea and esophagus
+3. Pelvis — done. Bladder, prostate, testes, epididymides, seminal vesicles
+4. Head and neck — done. Muscles, hyoid, thyroid cartilage
+5. Eyes and ears — done. Eyeballs and external ears. Inner ear skipped
+6. Hand — done. Carpus, metacarpals, and phalanges on the Upper limb pack
+7. Foot — done. Tarsus, metatarsals, and phalanges on the Lower limb pack
+8. Spinal cord — checked and not placed. A guessed fit would be wrong. The case and quiz no longer target the empty id
