@@ -405,18 +405,16 @@ export function App() {
         return showing ? `${name} · pathology` : name
       }
       if (caseAligned && activeCase) {
-        if (id === activeCase.focusId || activeCase.relatedIds.includes(id)) return name
+        if (id === activeCase.focusId) return name
         return null
       }
-      if (id === selectedId || explode > 0.62) return name
-      return null
+      return id === selectedId ? name : null
     },
     [
       activeCase,
       browseComparison,
       caseAligned,
       compareKind,
-      explode,
       lateralityActive,
       lateralityPick,
       lateralityQuestion,
