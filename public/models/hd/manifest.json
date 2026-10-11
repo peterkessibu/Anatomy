@@ -1,0 +1,33 @@
+{
+  "generatedBy": "scripts/prepare-hd-models.mjs",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Open3Dmodel (CC BY-SA 4.0), based on Z-Anatomy (CC BY-SA 4.0) and BodyParts3D (Database Center for Life Science). FMA ids joined from isa_parts_list.txt.",
+  "models": [
+    {
+      "id": "upper-limb",
+      "file": "/models/hd/upper-limb.glb",
+      "lodFile": "/models/hd/upper-limb.lod.glb",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://caskanatomy.info/open3dmodelfiles/upper-limb/upper-limb-glb.zip",
+      "sha256": "ccbddd11a34a1d2eaa0c4249649bc3e8ff2b0f404f6677f61aec06b4d07a1f82",
+      "lodSha256": "d6a08205c1987065d20807c9d6d4172fec08a23a8be7e039836fccf0843b4a42",
+      "bytes": 6112760,
+      "lodBytes": 4371272,
+      "notes": "July 2025 upper limb selection model. Right side only; the app mirrors it."
+    },
+    {
+      "id": "skull",
+      "file": "/models/hd/skull.glb",
+      "lodFile": "/models/hd/skull.lod.glb",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://caskanatomy.info/open3dmodelfiles/overview-colored-skull/overview-colored-skull-glb.zip",
+      "sha256": "6f232711fdb5954340ac113c94ade2430305d7a7755b8a3e003140dd94cb8e7b",
+      "lodSha256": "f4fb61133041c64b70bc19f684ddd8b0daf275c861d4bed6d5548c30d85b5bef",
+      "bytes": 1136032,
+      "lodBytes": 1016208,
+      "notes": "7 July 2025 coloured skull. Bones_right is mirrored at runtime."
+    }
+  ]
+}

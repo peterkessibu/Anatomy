@@ -1,0 +1,427 @@
+{
+  "sacrum": {
+    "fma": "FMA16202",
+    "bp3d": "BP9174",
+    "name": "sacrum"
+  },
+  "humerus_r": {
+    "fma": "FMA13303",
+    "bp3d": "BP9192",
+    "name": "humerus"
+  },
+  "lateral_head_of_triceps_brachii_r": {
+    "fma": "FMA37694",
+    "bp3d": "BP8526",
+    "name": "lateral head of triceps brachii"
+  },
+  "long_head_of_biceps_brachii_r": {
+    "fma": "FMA37683",
+    "bp3d": "BP8817",
+    "name": "long head of biceps brachii"
+  },
+  "long_head_of_triceps_brachii_r": {
+    "fma": "FMA37692",
+    "bp3d": "BP8345",
+    "name": "long head of triceps brachii"
+  },
+  "medial_head_of_triceps_brachii_r": {
+    "fma": "FMA37693",
+    "bp3d": "BP8258",
+    "name": "medial head of triceps brachii"
+  },
+  "short_head_of_biceps_brachii_r": {
+    "fma": "FMA37682",
+    "bp3d": "BP9154",
+    "name": "short head of biceps brachii"
+  },
+  "axillary_vein_r": {
+    "fma": "FMA13329",
+    "bp3d": "BP5955",
+    "name": "axillary vein"
+  },
+  "anterior_circumflex_humeral_artery_r": {
+    "fma": "FMA22680",
+    "bp3d": "BP6341",
+    "name": "anterior circumflex humeral artery"
+  },
+  "axillary_artery_r": {
+    "fma": "FMA22654",
+    "bp3d": "BP6022",
+    "name": "axillary artery"
+  },
+  "brachial_artery_r": {
+    "fma": "FMA22689",
+    "bp3d": "BP6019",
+    "name": "brachial artery"
+  },
+  "brachiocephalic_artery_r": {
+    "fma": "FMA3932",
+    "bp3d": "BP10355",
+    "name": "brachiocephalic artery"
+  },
+  "inferior_ulnar_collateral_artery_r": {
+    "fma": "FMA22710",
+    "bp3d": "BP6280",
+    "name": "inferior ulnar collateral artery"
+  },
+  "medial_collateral_artery_r": {
+    "fma": "FMA23119",
+    "bp3d": "BP6274",
+    "name": "medial collateral artery"
+  },
+  "posterior_circumflex_humeral_artery_r": {
+    "fma": "FMA22684",
+    "bp3d": "BP6236",
+    "name": "posterior circumflex humeral artery"
+  },
+  "posterior_ulnar_recurrent_artery_r": {
+    "fma": "FMA22803",
+    "bp3d": "BP6301",
+    "name": "posterior ulnar recurrent artery"
+  },
+  "radial_collateral_artery_r": {
+    "fma": "FMA23120",
+    "bp3d": "BP6271",
+    "name": "radial collateral artery"
+  },
+  "superior_ulnar_collateral_artery_r": {
+    "fma": "FMA22706",
+    "bp3d": "BP6277",
+    "name": "superior ulnar collateral artery"
+  },
+  "anterior_interosseous_artery_r": {
+    "fma": "FMA22810",
+    "bp3d": "BP6297",
+    "name": "anterior interosseous artery"
+  },
+  "anterior_ulnar_recurrent_artery_r": {
+    "fma": "FMA22800",
+    "bp3d": "BP6304",
+    "name": "anterior ulnar recurrent artery"
+  },
+  "common_interosseous_artery_r": {
+    "fma": "FMA22806",
+    "bp3d": "BP6310",
+    "name": "common interosseous artery"
+  },
+  "radial_artery_r": {
+    "fma": "FMA22730",
+    "bp3d": "BP6334",
+    "name": "radial artery"
+  },
+  "ulnar_artery_r": {
+    "fma": "FMA22796",
+    "bp3d": "BP6314",
+    "name": "ulnar artery"
+  },
+  "radius_r": {
+    "fma": "FMA23463",
+    "bp3d": "BP8465",
+    "name": "radius"
+  },
+  "ulna_r": {
+    "fma": "FMA23466",
+    "bp3d": "BP8234",
+    "name": "ulna"
+  },
+  "interosseous_membrane_of_forearm_r": {
+    "fma": "FMA23706",
+    "bp3d": "BP8264",
+    "name": "interosseous membrane of forearm"
+  },
+  "abductor_pollicis_longus_r": {
+    "fma": "FMA38515",
+    "bp3d": "BP9145",
+    "name": "abductor pollicis longus"
+  },
+  "extensor_carpi_radialis_brevis_r": {
+    "fma": "FMA38497",
+    "bp3d": "BP9288",
+    "name": "extensor carpi radialis brevis"
+  },
+  "extensor_carpi_radialis_longus_r": {
+    "fma": "FMA38494",
+    "bp3d": "BP9281",
+    "name": "extensor carpi radialis longus"
+  },
+  "extensor_digiti_minimi_r": {
+    "fma": "FMA38503",
+    "bp3d": "BP8490",
+    "name": "extensor digiti minimi"
+  },
+  "extensor_digitorum_r": {
+    "fma": "FMA38500",
+    "bp3d": "BP8561",
+    "name": "extensor digitorum"
+  },
+  "extensor_indicis_r": {
+    "fma": "FMA38524",
+    "bp3d": "BP8780",
+    "name": "extensor indicis"
+  },
+  "extensor_pollicis_brevis_r": {
+    "fma": "FMA38518",
+    "bp3d": "BP9254",
+    "name": "extensor pollicis brevis"
+  },
+  "extensor_pollicis_longus_r": {
+    "fma": "FMA38521",
+    "bp3d": "BP8192",
+    "name": "extensor pollicis longus"
+  },
+  "flexor_carpi_radialis_r": {
+    "fma": "FMA38459",
+    "bp3d": "BP8941",
+    "name": "flexor carpi radialis"
+  },
+  "flexor_digitorum_profundus_r": {
+    "fma": "FMA38478",
+    "bp3d": "BP7827",
+    "name": "flexor digitorum profundus"
+  },
+  "flexor_pollicis_longus_r": {
+    "fma": "FMA38481",
+    "bp3d": "BP9107",
+    "name": "flexor pollicis longus"
+  },
+  "humeral_head_of_flexor_carpi_ulnaris_r": {
+    "fma": "FMA38615",
+    "bp3d": "BP8145",
+    "name": "humeral head of flexor carpi ulnaris"
+  },
+  "humeral_head_of_pronator_teres_r": {
+    "fma": "FMA38558",
+    "bp3d": "BP8016",
+    "name": "humeral head of pronator teres"
+  },
+  "pronator_quadratus_r": {
+    "fma": "FMA38453",
+    "bp3d": "BP7958",
+    "name": "pronator quadratus"
+  },
+  "supinator_r": {
+    "fma": "FMA38512",
+    "bp3d": "BP8500",
+    "name": "supinator"
+  },
+  "ulnar_head_of_flexor_carpi_ulnaris_r": {
+    "fma": "FMA38616",
+    "bp3d": "BP8541",
+    "name": "ulnar head of flexor carpi ulnaris"
+  },
+  "ulnar_head_of_pronator_teres_r": {
+    "fma": "FMA38559",
+    "bp3d": "BP9044",
+    "name": "ulnar head of pronator teres"
+  },
+  "capitate_r": {
+    "fma": "FMA23727",
+    "bp3d": "BP7960",
+    "name": "capitate"
+  },
+  "hamate_r": {
+    "fma": "FMA23730",
+    "bp3d": "BP8884",
+    "name": "hamate"
+  },
+  "pisiform_r": {
+    "fma": "FMA23718",
+    "bp3d": "BP8771",
+    "name": "pisiform"
+  },
+  "scaphoid_r": {
+    "fma": "FMA23709",
+    "bp3d": "BP8123",
+    "name": "scaphoid"
+  },
+  "trapezium_r": {
+    "fma": "FMA23721",
+    "bp3d": "BP8567",
+    "name": "trapezium"
+  },
+  "trapezoid_r": {
+    "fma": "FMA23724",
+    "bp3d": "BP7881",
+    "name": "trapezoid"
+  },
+  "abductor_pollicis_brevis_r": {
+    "fma": "FMA37373",
+    "bp3d": "BP8707",
+    "name": "abductor pollicis brevis"
+  },
+  "flexor_digiti_minimi_brevis_of_hand_r": {
+    "fma": "FMA37383",
+    "bp3d": "BP8517",
+    "name": "flexor digiti minimi brevis of hand"
+  },
+  "oblique_head_of_adductor_pollicis_r": {
+    "fma": "FMA46119",
+    "bp3d": "BP8249",
+    "name": "oblique head of adductor pollicis"
+  },
+  "superficial_head_of_flexor_pollicis_brevis_r": {
+    "fma": "FMA46104",
+    "bp3d": "BP8723",
+    "name": "superficial head of flexor pollicis brevis"
+  },
+  "transverse_head_of_adductor_pollicis_r": {
+    "fma": "FMA46120",
+    "bp3d": "BP8886",
+    "name": "transverse head of adductor pollicis"
+  },
+  "superficial_palmar_venous_arch": {
+    "fma": "FMA22914",
+    "bp3d": "BP6609",
+    "name": "superficial palmar venous arch"
+  },
+  "common_carotid_artery_r": {
+    "fma": "FMA3939",
+    "bp3d": "BP10289",
+    "name": "common carotid artery"
+  },
+  "circumflex_scapular_artery_r": {
+    "fma": "FMA23179",
+    "bp3d": "BP6243",
+    "name": "circumflex scapular artery"
+  },
+  "subclavian_artery_r": {
+    "fma": "FMA3951",
+    "bp3d": "BP10282",
+    "name": "subclavian artery"
+  },
+  "subscapular_artery_r": {
+    "fma": "FMA22677",
+    "bp3d": "BP6289",
+    "name": "subscapular artery"
+  },
+  "suprascapular_artery_r": {
+    "fma": "FMA10663",
+    "bp3d": "BP6200",
+    "name": "suprascapular artery"
+  },
+  "thyrocervical_trunk_r": {
+    "fma": "FMA3990",
+    "bp3d": "BP6416",
+    "name": "thyrocervical trunk"
+  },
+  "transverse_cervical_artery_r": {
+    "fma": "FMA10664",
+    "bp3d": "BP6203",
+    "name": "transverse cervical artery"
+  },
+  "vertebral_artery_r": {
+    "fma": "FMA3956",
+    "bp3d": "BP8813",
+    "name": "vertebral artery"
+  },
+  "clavicle_r": {
+    "fma": "FMA13321",
+    "bp3d": "BP8842",
+    "name": "clavicle"
+  },
+  "scapula_r": {
+    "fma": "FMA13394",
+    "bp3d": "BP9102",
+    "name": "scapula"
+  },
+  "levator_scapulae_r": {
+    "fma": "FMA32519",
+    "bp3d": "BP8747",
+    "name": "levator scapulae"
+  },
+  "costocervical_trunk_r": {
+    "fma": "FMA10636",
+    "bp3d": "BP6419",
+    "name": "costocervical trunk"
+  },
+  "internal_thoracic_artery_r": {
+    "fma": "FMA3960",
+    "bp3d": "BP6337",
+    "name": "internal thoracic artery"
+  },
+  "lateral_thoracic_artery_r": {
+    "fma": "FMA22674",
+    "bp3d": "BP6286",
+    "name": "lateral thoracic artery"
+  },
+  "thoracodorsal_artery_r": {
+    "fma": "FMA66320",
+    "bp3d": "BP6240",
+    "name": "thoracodorsal artery"
+  },
+  "body_of_sternum": {
+    "fma": "FMA7487",
+    "bp3d": "BP8989",
+    "name": "body of sternum"
+  },
+  "xiphoid_process": {
+    "fma": "FMA7488",
+    "bp3d": "BP7865",
+    "name": "xiphoid process"
+  },
+  "lateral_thoracic_vein_r": {
+    "fma": "FMA71210",
+    "bp3d": "BP5915",
+    "name": "lateral thoracic vein"
+  },
+  "subclavian_vein_r": {
+    "fma": "FMA4725",
+    "bp3d": "BP10346",
+    "name": "subclavian vein"
+  },
+  "frontal_bone": {
+    "fma": "FMA52734",
+    "bp3d": "BP8209",
+    "name": "frontal bone"
+  },
+  "occipital_bone": {
+    "fma": "FMA52735",
+    "bp3d": "BP9177",
+    "name": "occipital bone"
+  },
+  "parietal_bone_l": {
+    "fma": "FMA9613",
+    "bp3d": "BP9058",
+    "name": "parietal bone"
+  },
+  "parietal_bone_r": {
+    "fma": "FMA9613",
+    "bp3d": "BP9058",
+    "name": "parietal bone"
+  },
+  "sphenoid_bone": {
+    "fma": "FMA52736",
+    "bp3d": "BP8498",
+    "name": "sphenoid bone"
+  },
+  "vomer": {
+    "fma": "FMA9710",
+    "bp3d": "BP8776",
+    "name": "vomer"
+  },
+  "lacrimal_bone_r": {
+    "fma": "FMA52741",
+    "bp3d": "BP8104",
+    "name": "lacrimal bone"
+  },
+  "nasal_bone_r": {
+    "fma": "FMA52745",
+    "bp3d": "BP8559",
+    "name": "nasal bone"
+  },
+  "palatine_bone_r": {
+    "fma": "FMA52746",
+    "bp3d": "BP7931",
+    "name": "palatine bone"
+  },
+  "temporal_bone_r": {
+    "fma": "FMA52737",
+    "bp3d": "BP7992",
+    "name": "temporal bone"
+  },
+  "zygomatic_bone_r": {
+    "fma": "FMA52747",
+    "bp3d": "BP8496",
+    "name": "zygomatic bone"
+  }
+}
