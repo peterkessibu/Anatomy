@@ -193,6 +193,10 @@ export function catalogIdForRegion(
     if (name.includes('left kidney')) return 'kidney_left'
     if (name.includes('right kidney')) return 'kidney_right'
     if (name.includes('heart')) return 'heart'
+    if (name.includes('spleen')) return 'spleen'
+    if (name.includes('gallbladder')) return 'gallbladder'
+    if (name.includes('pancreas')) return 'pancreas'
+    if (name.includes('large intestine')) return 'large_intestine'
     if (name.includes('intestine')) return 'small_intestine'
     return null
   }

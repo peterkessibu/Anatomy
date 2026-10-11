@@ -387,7 +387,7 @@
     "note": "Soft lymphoid organ against the left posterolateral abdominal wall, under ribs 9–11. It filters blood and mounts immune responses. It is easily injured by left lower rib fractures.",
     "neighbors": ["stomach", "kidney_left", "lung_left"],
     "explode": [0.28, 0.04, -0.08],
-    "quiz": false
+    "quiz": true
   },
   {
     "id": "kidney_left",
@@ -415,8 +415,38 @@
     "system": "organ",
     "region": "Abdomen",
     "note": "Duodenum, jejunum, and ileum, coiled in the central abdomen. Most chemical digestion and nutrient absorption happen here. The mesentery tethers the jejunum and ileum.",
-    "neighbors": ["stomach", "liver", "pelvis", "rectus_abdominis"],
+    "neighbors": ["stomach", "liver", "large_intestine", "rectus_abdominis"],
     "explode": [0.02, -0.08, 0.3],
+    "quiz": false
+  },
+  {
+    "id": "large_intestine",
+    "name": "Large intestine",
+    "system": "organ",
+    "region": "Abdomen",
+    "note": "Colon and rectum, framing the small intestine. It reclaims water and moves residue toward the anal canal. The appendix hangs from the cecum.",
+    "neighbors": ["small_intestine", "stomach", "pelvis"],
+    "explode": [0.04, -0.1, 0.22],
+    "quiz": false
+  },
+  {
+    "id": "gallbladder",
+    "name": "Gallbladder",
+    "system": "organ",
+    "region": "Abdomen",
+    "note": "Pear-shaped sac on the underside of the liver. It stores and concentrates bile and empties into the duodenum through the bile duct.",
+    "neighbors": ["liver", "stomach", "small_intestine"],
+    "explode": [-0.12, -0.02, 0.22],
+    "quiz": true
+  },
+  {
+    "id": "pancreas",
+    "name": "Pancreas",
+    "system": "organ",
+    "region": "Abdomen",
+    "note": "Retroperitoneal gland crossing the upper abdomen. The head sits in the curve of the duodenum; the tail reaches the spleen. It makes digestive enzymes and hormones.",
+    "neighbors": ["stomach", "small_intestine", "spleen", "kidney_left"],
+    "explode": [0.06, 0.02, 0.18],
     "quiz": false
   },
   {

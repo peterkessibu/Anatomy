@@ -27,6 +27,15 @@
     "teaching": "The lung sits in the pleural cavity inside the rib cage. The visceral and parietal pleura are normally apposed. Air in that space is a pneumothorax; this model only shows the neighboring structures."
   },
   {
+    "id": "left-upper-quadrant",
+    "pack": "full",
+    "title": "Under the left ribs",
+    "vignette": "A diagram marks the left upper abdomen, deep to ribs 9–11, after a blow to that side. The student should name the soft organ tucked against the stomach and the left kidney.",
+    "focusId": "spleen",
+    "relatedIds": ["stomach", "kidney_left", "lung_left"],
+    "teaching": "The spleen lies against the left posterolateral abdominal wall, under the diaphragm and ribs 9–11. The stomach is medial to it and the left kidney is inferior and medial. This vignette is about position, not a diagnosis."
+  },
+  {
     "id": "outstretched-hand",
     "pack": "full",
     "title": "Fall on an outstretched hand",
