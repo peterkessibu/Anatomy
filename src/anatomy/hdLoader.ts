@@ -17,12 +17,25 @@ import { BRAIN_FIT, HEART_FIT, SKULL_FIT, SKELETON_FIT, type HdSpec } from './hd
 import { DRACO_DECODER_PATH } from './loader.ts'
 import { catalogIdForRegion, humanizeBoneName, leftFacingName, slug } from './names.ts'
 
+const MALE_PELVIS = new Set([
+  'bladder',
+  'prostate',
+  'testis_left',
+  'testis_right',
+  'epididymis_left',
+  'epididymis_right',
+  'seminal_vesicle_left',
+  'seminal_vesicle_right',
+])
+
 export type HdPart = {
   id: string
   name: string
   fma: string | null
   system: SystemName
   catalogId: string | null
+  /** Male or female pelvis. Null means the mesh shows for both. */
+  sex: 'male' | 'female' | null
   mesh: Mesh
 }
 
@@ -180,14 +193,19 @@ function indexParts(root: Object3D, spec: HdSpec, fma: Record<string, FmaEntry>)
     const system = systemFromGroup(groupNameOf(object))
     const id = slug(object.name)
     const catalogId = catalogIdForRegion(object.name, spec.catalog ?? (spec.id === 'torso' ? 'full' : spec.id), system)
+    const marked = object.userData.sex
+    const sex =
+      marked === 'female' || marked === 'male' ? marked : catalogId && MALE_PELVIS.has(catalogId) ? 'male' : null
     const part: HdPart = {
       id,
       name: humanizeBoneName(object.name),
       fma: fmaFor(fma, object.name),
       system,
       catalogId,
+      sex,
       mesh: object,
     }
+    if (sex) object.userData.sex = sex
     object.userData.partId = id
     object.userData.system = system
     object.userData.selectable = true

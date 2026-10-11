@@ -142,6 +142,17 @@
       "sha256": "eaadfd3b495445022829a422acbeba39f74328dd14cfd288a461c0339937c45a",
       "bytes": 397520,
       "notes": "Derived pericardium and visceral/parietal pleura from the full-body heart and lungs. Built by scripts/build-membranes.mjs."
+    },
+    {
+      "id": "female-pelvis",
+      "file": "/models/hd/female-pelvis.glb",
+      "lodFile": "/models/hd/female-pelvis.glb",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/united-female/v1.5/assets/3d-vh-f-united.glb",
+      "sha256": "866fc7d00caeb5d155f8a56cca13cc7a429be2b9dbba9150a925b87a539aaadc",
+      "bytes": 247048,
+      "notes": "Human Reference Atlas united female v1.5 (NIH 3D 3DPX-020992, CC BY 4.0). Uterus, ovaries, uterine tubes, vagina, and bladder registered to the overview pelvis. Built by scripts/build-female-pelvis.mjs."
     }
   ]
 }
