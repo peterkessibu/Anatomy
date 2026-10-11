@@ -1,6 +1,6 @@
 import { Html, useGLTF } from '@react-three/drei'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Color, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three'
 import type { Structure } from '../catalog.ts'
 import { bridge } from '../lib/bridge.ts'
@@ -24,7 +24,6 @@ type AnatomyModelProps = {
 }
 
 type LabelAnchor = {
-  id: string
   text: string
   position: [number, number, number]
 }
@@ -70,8 +69,7 @@ export function AnatomyModel({
     return next
   }, [scene])
   const [hoverId, setHoverId] = useState<string | null>(null)
-  const [labels, setLabels] = useState<LabelAnchor[]>([])
-  const labelSignature = useRef('')
+  const [label, setLabel] = useState<LabelAnchor | null>(null)
 
   useLayoutEffect(() => {
     const nextLabels: LabelAnchor[] = []
@@ -127,20 +125,28 @@ export function AnatomyModel({
       if (!visible) return
       const text = labelFor(id)
       if (text) {
-        nextLabels.push({
-          id,
+        const anchor: LabelAnchor = {
           text,
           position: [object.position.x, object.position.y + 0.05, object.position.z],
-        })
+        }
+        if (id === highlightId) nextLabels.unshift(anchor)
+        else nextLabels.push(anchor)
       }
     })
-    const signature = nextLabels.map((label) => `${label.id}:${label.text}:${label.position.map((value) => value.toFixed(3)).join(',')}`).join('|')
-    if (signature === labelSignature.current) return
-    const frame = requestAnimationFrame(() => {
-      labelSignature.current = signature
-      setLabels(nextLabels)
+    const next = nextLabels[0] ?? null
+    setLabel((current) => {
+      if (!next) return current ? null : current
+      if (
+        current &&
+        current.text === next.text &&
+        Math.abs(current.position[0] - next.position[0]) < 0.001 &&
+        Math.abs(current.position[1] - next.position[1]) < 0.001 &&
+        Math.abs(current.position[2] - next.position[2]) < 0.001
+      ) {
+        return current
+      }
+      return next
     })
-    return () => cancelAnimationFrame(frame)
   }, [byId, cloned, explode, highlightColor, highlightId, hoverId, labelFor, pathology, peel, relatedColor, relatedIds])
 
   return (
@@ -160,11 +166,11 @@ export function AnatomyModel({
         }}
         onPointerOut={() => setHoverId(null)}
       />
-      {labels.map((label) => (
-        <Html key={label.id} position={label.position} center distanceFactor={2.4} zIndexRange={[20, 0]}>
+      {label ? (
+        <Html position={label.position} center distanceFactor={2.4} zIndexRange={[20, 0]}>
           <div className="part-label">{label.text}</div>
         </Html>
-      ))}
+      ) : null}
       <PinchSelect enabled={interactive} onSelect={onSelect} />
     </>
   )
