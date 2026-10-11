@@ -1,6 +1,6 @@
 import raw from './data/catalog.json'
 
-export type SystemName = 'bone' | 'muscle' | 'organ' | 'vessel' | 'nerve' | 'fascia' | 'skin'
+export type SystemName = 'bone' | 'muscle' | 'organ' | 'vessel' | 'nerve' | 'fascia' | 'skin' | 'lymph'
 
 export type BodySex = 'male' | 'female'
 
@@ -35,6 +35,7 @@ export const systemLabel: Record<SystemName, string> = {
   nerve: 'Nerves',
   fascia: 'Fascia',
   skin: 'Skin',
+  lymph: 'Lymph',
 }
 
-export const systemOrder: SystemName[] = ['bone', 'muscle', 'organ', 'vessel', 'nerve', 'fascia', 'skin']
+export const systemOrder: SystemName[] = ['bone', 'muscle', 'organ', 'vessel', 'nerve', 'lymph', 'fascia', 'skin']

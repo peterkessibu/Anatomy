@@ -191,6 +191,7 @@ button { cursor: pointer; }
 .swatch-nerve { background: #e2c15a; }
 .swatch-fascia { background: #d2c4a4; }
 .swatch-skin { background: #e6b8a2; }
+.swatch-lymph { background: #d6c85a; }
 .list-panel { padding-bottom: 8px; }
 .list-panel > h2, .quiz-help, .list-panel .catalog-note { padding-left: 16px; padding-right: 16px; }
 .list-panel .search span,

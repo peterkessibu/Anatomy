@@ -95,7 +95,7 @@ function sided(base: string, side: 'left' | 'right' | 'mid'): string | null {
 export function catalogIdForRegion(
   sourceName: string,
   region: 'upper-limb' | 'lower-limb' | 'skull' | 'heart' | 'neuro' | 'full',
-  system: 'bone' | 'muscle' | 'vessel' | 'nerve' | 'fascia' | 'organ' | 'skin',
+  system: 'bone' | 'muscle' | 'vessel' | 'nerve' | 'fascia' | 'organ' | 'skin' | 'lymph',
 ): string | null {
   // GLTFLoader stores spaces as underscores. Match the readable name.
   const name = sourceName
@@ -196,6 +196,21 @@ export function catalogIdForRegion(
   }
 
   if (region === 'full') {
+    if (name.includes('thymus')) return 'lymph_thymus'
+    if (name.includes('tonsil')) return 'lymph_tonsils'
+    if (/occipital node|mastoid node|parotid|auricular|nasolabial|bucinator|mandibular node|submental|submandibular/.test(name)) {
+      return 'lymph_head'
+    }
+    if (/cervical|jugular|supraclavicular|retropharyngeal|pretracheal|thyroid node/.test(name)) return 'lymph_neck'
+    if (/axillary|brachial node|infraclavicular|interpectoral|cubital|supratrochlear/.test(name)) return 'lymph_upper_limb'
+    if (/inguinal|popliteal|tibial node|fibular node/.test(name)) return 'lymph_lower_limb'
+    if (/iliac|sacral node|obturator|gluteal node|vesical|pararectal|lacunar/.test(name)) return 'lymph_pelvis'
+    if (/aortic|caval|lumbar node|coeliac|gastric node|omental|pancrea|pyloric|cystic node|mesenteric|colic node|caecal|appendicular|ileocolic|sigmoid node|epigastric|splenic node/.test(name)) {
+      return 'lymph_abdomen'
+    }
+    if (/tracheobronchial|parasternal|intercostal node|diaphragmatic node|pericardial node|intrapulmonary|oesophageal|esophageal|prevertebral|brachiocephalic|azygos|ligamentum arteriosum|paratracheal/.test(name)) {
+      return 'lymph_thorax'
+    }
     if (name.includes('deltoid')) return sided('deltoid', side)
     if (name.includes('pectoralis major')) return 'pectoralis_major'
     if (name.includes('biceps')) return sided('biceps', side)

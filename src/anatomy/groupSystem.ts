@@ -10,5 +10,6 @@ export function systemFromGroup(groupName: string): SystemName {
   if (name.includes('fascia') || name.includes('bursa') || name.includes('synov')) return 'fascia'
   if (name.includes('cartilage') || name.includes('bone')) return 'bone'
   if (name.includes('skin')) return 'skin'
+  if (name.includes('lymph')) return 'lymph'
   return 'organ'
 }

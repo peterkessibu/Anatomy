@@ -1,6 +1,6 @@
 import type { SystemName } from '../catalog.ts'
 
-export const peelOrder = ['all', 'skin', 'fascia', 'muscle', 'bone'] as const
+export const peelOrder = ['all', 'skin', 'fascia', 'muscle', 'bone', 'lymph'] as const
 
 export type Peel = (typeof peelOrder)[number]
 
@@ -10,10 +10,12 @@ export const peelLabel: Record<Peel, string> = {
   fascia: 'Fascia',
   muscle: 'Muscle',
   bone: 'Bone',
+  lymph: 'Lymph',
 }
 
 export function structureVisible(system: SystemName, peel: Peel): boolean {
   if (peel === 'all') return system !== 'skin' && system !== 'fascia'
+  if (peel === 'lymph') return system === 'lymph'
   if (peel === 'skin') return system === 'skin'
   if (peel === 'fascia') return system === 'fascia'
   if (peel === 'muscle') return system === 'muscle' || system === 'organ' || system === 'vessel' || system === 'nerve'
@@ -27,6 +29,7 @@ export function layersIn(systems: Iterable<SystemName>): Peel[] {
   if (present.has('fascia')) layers.push('fascia')
   if (present.has('muscle') || present.has('organ') || present.has('vessel') || present.has('nerve')) layers.push('muscle')
   if (present.has('bone')) layers.push('bone')
+  if (present.has('lymph')) layers.push('lymph')
   return layers
 }
 

@@ -683,6 +683,96 @@
     "sex": "female"
   },
   {
+    "id": "lymph_thymus",
+    "name": "Thymus",
+    "system": "lymph",
+    "region": "Thorax",
+    "note": "Thymus from the Z-Anatomy lymphoid model, in the same frame as this skeleton. Open the Lymph layer. Lymphatic vessels are not in that file.",
+    "neighbors": ["heart", "lymph_thorax", "lung_left"],
+    "explode": [0, 0.06, 0.12],
+    "quiz": false
+  },
+  {
+    "id": "lymph_tonsils",
+    "name": "Palatine tonsils",
+    "system": "lymph",
+    "region": "Head",
+    "note": "Palatine tonsils from the Z-Anatomy lymphoid model. Open the Lymph layer.",
+    "neighbors": ["lymph_head", "lymph_neck", "hyoid"],
+    "explode": [0, 0.04, 0.1],
+    "quiz": false
+  },
+  {
+    "id": "lymph_head",
+    "name": "Lymph nodes of the head",
+    "system": "lymph",
+    "region": "Head",
+    "note": "Parotid, occipital, mastoid, facial, submental, and submandibular nodes from Z-Anatomy. Open the Lymph layer. There is no vessel mesh in that file.",
+    "neighbors": ["lymph_neck", "lymph_tonsils", "skull"],
+    "explode": [0.08, 0.06, 0.04],
+    "quiz": false
+  },
+  {
+    "id": "lymph_neck",
+    "name": "Cervical lymph nodes",
+    "system": "lymph",
+    "region": "Neck",
+    "note": "Cervical, jugular, and supraclavicular nodes from Z-Anatomy, placed with the skeleton. Open the Lymph layer.",
+    "neighbors": ["lymph_head", "lymph_upper_limb", "hyoid"],
+    "explode": [0.1, 0.02, 0.08],
+    "quiz": true
+  },
+  {
+    "id": "lymph_upper_limb",
+    "name": "Axillary and arm lymph nodes",
+    "system": "lymph",
+    "region": "Upper limb",
+    "note": "Axillary, infraclavicular, brachial, cubital, and supratrochlear nodes from Z-Anatomy. Open the Lymph layer.",
+    "neighbors": ["lymph_neck", "lymph_thorax", "humerus_left"],
+    "explode": [0.16, 0.04, 0.06],
+    "quiz": false
+  },
+  {
+    "id": "lymph_thorax",
+    "name": "Thoracic lymph nodes",
+    "system": "lymph",
+    "region": "Thorax",
+    "note": "Tracheobronchial, parasternal, intercostal, diaphragmatic, and mediastinal nodes from Z-Anatomy. The thoracic duct is not in that file. Open the Lymph layer.",
+    "neighbors": ["lymph_thymus", "heart", "lymph_abdomen"],
+    "explode": [0.04, 0.04, 0.1],
+    "quiz": false
+  },
+  {
+    "id": "lymph_abdomen",
+    "name": "Abdominal lymph nodes",
+    "system": "lymph",
+    "region": "Abdomen",
+    "note": "Aortic, mesenteric, coeliac, gastric, and colic nodes from Z-Anatomy. Open the Lymph layer.",
+    "neighbors": ["lymph_thorax", "lymph_pelvis", "spleen"],
+    "explode": [0.06, 0, 0.12],
+    "quiz": false
+  },
+  {
+    "id": "lymph_pelvis",
+    "name": "Pelvic lymph nodes",
+    "system": "lymph",
+    "region": "Pelvis",
+    "note": "Iliac, sacral, obturator, and gluteal nodes from Z-Anatomy. Open the Lymph layer.",
+    "neighbors": ["lymph_abdomen", "lymph_lower_limb", "bladder"],
+    "explode": [0.08, -0.02, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "lymph_lower_limb",
+    "name": "Inguinal and leg lymph nodes",
+    "system": "lymph",
+    "region": "Lower limb",
+    "note": "Inguinal and popliteal nodes from Z-Anatomy. Open the Lymph layer.",
+    "neighbors": ["lymph_pelvis", "femur_left"],
+    "explode": [0.12, -0.04, 0.06],
+    "quiz": false
+  },
+  {
     "id": "scm_left",
     "name": "Left sternocleidomastoid",
     "system": "muscle",

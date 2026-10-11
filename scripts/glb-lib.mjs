@@ -8,6 +8,7 @@ export const FASCIA = [0.74, 0.66, 0.58]
 export const ARTERY = [0.74, 0.18, 0.2]
 export const VEIN = [0.28, 0.36, 0.62]
 export const NERVE = [0.86, 0.78, 0.32]
+export const LYMPH = [0.78, 0.74, 0.38]
 
 export function add(a, b) {
   return a.map((v, i) => v + b[i])

@@ -5,6 +5,7 @@ import {
   ARTERY,
   BONE,
   FASCIA,
+  LYMPH,
   MUSCLE,
   NERVE,
   SKIN,
@@ -23,7 +24,7 @@ import {
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const readJson = (path) => JSON.parse(readFileSync(resolve(root, path), 'utf8'))
 
-const SYSTEMS = new Set(['bone', 'muscle', 'organ', 'skin', 'fascia', 'vessel', 'nerve'])
+const SYSTEMS = new Set(['bone', 'muscle', 'organ', 'skin', 'fascia', 'vessel', 'nerve', 'lymph'])
 const PACKS = new Set(['full', 'upper-limb', 'lower-limb', 'heart', 'skull', 'neuro'])
 
 const catalogs = {
@@ -197,6 +198,15 @@ function fullBodyParts() {
     ellipsoid('uterine_tube_left', [0.038, 0.909, 0.017], [0.018, 0.02, 0.009], ORGAN.uterine_tube_left),
     ellipsoid('uterine_tube_right', [-0.044, 0.906, 0.015], [0.018, 0.02, 0.01], ORGAN.uterine_tube_right),
     ellipsoid('vagina', [0, 0.827, -0.005], [0.02, 0.027, 0.012], ORGAN.vagina),
+    ellipsoid('lymph_thymus', [0.01, 1.34, 0.05], [0.03, 0.04, 0.02], LYMPH),
+    ellipsoid('lymph_tonsils', [0, 1.55, 0.04], [0.03, 0.012, 0.012], LYMPH),
+    ellipsoid('lymph_head', [0, 1.58, 0.02], [0.08, 0.04, 0.08], LYMPH),
+    ellipsoid('lymph_neck', [0, 1.45, 0.02], [0.06, 0.08, 0.05], LYMPH),
+    ellipsoid('lymph_upper_limb', [0.2, 1.2, 0], [0.04, 0.12, 0.04], LYMPH),
+    ellipsoid('lymph_thorax', [0, 1.25, 0], [0.12, 0.16, 0.08], LYMPH),
+    ellipsoid('lymph_abdomen', [0, 1.05, 0.02], [0.1, 0.12, 0.08], LYMPH),
+    ellipsoid('lymph_pelvis', [0, 0.9, 0], [0.08, 0.06, 0.06], LYMPH),
+    ellipsoid('lymph_lower_limb', [0.1, 0.7, 0], [0.04, 0.16, 0.04], LYMPH),
     ...sideParts(right, -1),
     ...sideParts(left, 1),
     ellipsoid('skin_head', [0, 1.64, 0.015], [0.138, 0.162, 0.148], SKIN, null, 0.8),
