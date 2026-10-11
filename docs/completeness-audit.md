@@ -40,8 +40,8 @@ Model: Open3Dmodel skeleton, Open3Dmodel torso and limb muscles, BodyParts3D 99%
 - [x] Spleen — real (`FMA7196` from the 95% archive), catalogued, quiz, and the “Under the left ribs” case
 - [x] Gallbladder, pancreas, large intestine — real meshes, now catalogued
 - [x] Trachea and esophagus — real meshes, catalogued, and the “tube in front of the food pipe” case
-- [x] Pelvic organs — real meshes from the 95% archive: bladder, prostate, testes, epididymides, seminal vesicles. Catalogued, with the “Below the bladder” case
-- [ ] Female reproductive organs — blocked. This BodyParts3D body is male. No uterus or ovary mesh
+- [x] Pelvic organs — real meshes from the 95% archive: bladder, prostate, testes, epididymides, seminal vesicles. Catalogued, with the “Below the bladder” case. A Male/Female control on Full body hides the male organs
+- [x] Female reproductive organs — uterus, ovaries, uterine tubes, and vagina from the Human Reference Atlas united female v1.5 set (CC BY 4.0). Registered to this pelvis from the shared hip bones, sacrum, and coccyx. The Female control also swaps in that model's bladder so it sits in front of the uterus
 - [x] Eyeballs and external ears — real 95% meshes, split into left and right, catalogued. Inner ear stays out (Z-Anatomy file is CC BY-NC-SA). Eyelids are not in the 95% zip
 - [x] Spinal cord — derived approximation (`FMA7647`) along the canal, with cervical and lumbar enlargements and a conus. The Open3Dmodel thoracic segment registers to T6–T8 (scale 0.125) and guides that part of the tube. Catalogued and quiz-on. It is labelled as an approximation because neither archive has a cord surface
 
@@ -149,7 +149,7 @@ These are Full body regions, not packs.
 
 - [x] Bony pelvis — real, one catalog id covering hip bones, sacrum, coccyx, and lumbar vertebrae
 - [x] Bladder, prostate, testes, epididymides, seminal vesicles — real 95% meshes, catalogued
-- [ ] Uterus, ovary, vagina — blocked (male source model)
+- [x] Uterus, ovaries, uterine tubes, and vagina — real Human Reference Atlas meshes, shown by the Female control. The male bladder is replaced by the female bladder in that mode
 - [ ] Whole penis and scrotum — blocked (`FMA9707`, `FMA18252` have no 95% mesh)
 - [ ] Rectum is only the large-intestine mesh, not a separate structure
 
@@ -182,7 +182,7 @@ Checked against Open3Dmodel (anatomytool.org / caskanatomy.info), BodyParts3D 4.
 | Hand and foot | Already inside the limb GLBs | Needs catalog ids, not new files |
 | Spinal cord | Open3Dmodel `spinal-cord.glb` guides the thorax; the rest is derived | T6–T8 match the overview skeleton at scale 0.125. The segment is only ~12 cm, so the canal tube is labelled an approximation |
 | Lymphatics | none found | |
-| Uterus, ovary, whole penis, scrotum | none in this archive | |
+| Uterus, ovaries, uterine tubes, vagina | Human Reference Atlas united female v1.5, CC BY 4.0 | Registered to the overview pelvis. Whole penis and scrotum are still absent |
 | Real skin | none aligned to this body | Schematic stays on Skin |
 | Dura, pericardium, pleura | derived from the heart, lung, and brain meshes | Hulls and a lung offset. Labelled derived. Not scanned membranes |
 
@@ -198,3 +198,4 @@ One pull request per section, after this audit:
 6. Hand — done. Carpus, metacarpals, and phalanges on the Upper limb pack
 7. Foot — done. Tarsus, metatarsals, and phalanges on the Lower limb pack
 8. Spinal cord — done. Canal approximation, thoracic centerline from the registered Open3Dmodel segment. Case and quiz target it again
+9. Female pelvis — done. Uterus, ovaries, uterine tubes, and vagina, with a Male/Female control
