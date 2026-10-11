@@ -27,7 +27,7 @@
       "lodSha256": "f4fb61133041c64b70bc19f684ddd8b0daf275c861d4bed6d5548c30d85b5bef",
       "bytes": 1136032,
       "lodBytes": 1016208,
-      "notes": "7 July 2025 coloured skull. Bones_right is mirrored at runtime."
+      "notes": "7 July 2025 coloured skull. Bones_right is mirrored at runtime. Eyes, ears, neck muscles, hyoid, and thyroid cartilage are in skull-soft.glb and use this skull's fit."
     },
     {
       "id": "heart",
@@ -98,6 +98,17 @@
       "sha256": "4743e1505734b362adf9ecb71b0813c13607f9d25655897743d182ee89ec9fa8",
       "bytes": 4908,
       "notes": "Derived approximation along the overview-skeleton canal. Thoracic centerline is the registered Open3Dmodel cord. Cervical and lumbar enlargements and the conus are generated. Labelled as an approximation."
+    },
+    {
+      "id": "skull-soft",
+      "file": "/models/hd/skull-soft.glb",
+      "lodFile": "/models/hd/skull-soft.glb",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/BodyParts3D_3.0_obj_95.zip",
+      "sha256": "c90f367738a1382f4e9e37c7ee8f61e629d5c713817bc57b96550f6bd653c799",
+      "bytes": 2470264,
+      "notes": "BodyParts3D 3.0 95% eyeballs, external ears, head and neck muscles, hyoid, and thyroid cartilage, copied from torso-organs.glb. Loaded with the coloured skull's fit so they stay in the orbits and neck."
     }
   ]
 }

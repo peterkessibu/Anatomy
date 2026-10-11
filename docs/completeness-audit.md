@@ -101,10 +101,10 @@ Open3Dmodel coloured skull, Crisp/Fast LOD. Bone only.
 
 - [x] Frontal, parietals, temporals, occipital, sphenoid, nasal, zygomatics, maxilla, mandible — catalogued
 - [ ] Mesh only: ethmoid, vomer, inferior nasal concha, lacrimal, palatine, teeth
-- [ ] Temporalis — schematic muscle. The HD skull does not include muscle, so the capsule stays on the Muscle peel
+- [x] Temporalis, masseter, sternocleidomastoid, platysma, digastric, suprahyoid, infrahyoid, and semispinalis capitis — real 95% meshes on this pack, aligned to the coloured skull
 - [ ] Scalp skin and epicranial fascia — schematic
-- [ ] Eyes and ears are on Full body, not on this bone-only pack. Eyelids are missing. Inner ear from Z-Anatomy is non-commercial and is skipped
-- [ ] No neck muscles on this pack
+- [x] Eyeballs and external ears — real 95% meshes on this pack, in the orbits and beside the temporal bones. Eyelids are missing. Inner ear from Z-Anatomy is non-commercial and is skipped
+- [x] Hyoid and thyroid cartilage — real 95% meshes below the mandible
 
 ## Heart
 
@@ -178,7 +178,7 @@ Checked against Open3Dmodel (anatomytool.org / caskanatomy.info), BodyParts3D 4.
 | Spleen | BodyParts3D 95% `FMA7196` | Same frame as the torso organs. 99% has none |
 | Bladder, prostate, testes, epididymides, seminal vesicles | 95% ids listed above | Male model |
 | Eyeball, ear | 95% `FMA12513`, `FMA52780` | Inner ear stays out |
-| Head and neck muscles, hyoid, thyroid cartilage | 95% ids listed above | Skull pack itself stays bone-only |
+| Head and neck muscles, hyoid, thyroid cartilage | 95% ids listed above | Also loaded on the Skull pack, using the coloured skull's fit |
 | Hand and foot | Already inside the limb GLBs | Needs catalog ids, not new files |
 | Spinal cord | Open3Dmodel `spinal-cord.glb` guides the thorax; the rest is derived | T6–T8 match the overview skeleton at scale 0.125. The segment is only ~12 cm, so the canal tube is labelled an approximation |
 | Lymphatics | none found | |
