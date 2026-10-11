@@ -27,7 +27,8 @@ Model: Open3Dmodel skeleton, Open3Dmodel torso and limb muscles, BodyParts3D 99%
 - [x] Deltoid, pectoralis major, biceps, rectus abdominis, quadriceps, gastrocnemius — real and catalogued
 - [ ] Mesh only: rotator cuff, teres, intercostals, serratus, abdominal obliques, transversus, iliacus, erector spinae, trapezius, rhomboids, splenius — hover and explode, not search or quiz
 - [x] Head and neck muscles — real 95% meshes, catalogued: sternocleidomastoid, temporalis, masseter, platysma, digastric, suprahyoid, infrahyoid, semispinalis capitis. The “Turning the face” case uses sternocleidomastoid
-- [ ] Schematic skin and fascia still exist and show on the Skin and Fascia peels. No real skin or fascia sheet
+- [x] Skin — BodyParts3D `FMA7163` on the Skin layer, one surface cut into head, torso, arms, and legs. Inward sheets in that file are dropped. Schematic skin is hidden while this mesh is loaded
+- [ ] Fascia — still schematic on the Fascia peel. No real fascia sheet aligned to this body
 
 ### Vessels and nerves
 
@@ -183,7 +184,7 @@ Checked against Open3Dmodel (anatomytool.org / caskanatomy.info), BodyParts3D 4.
 | Spinal cord | Open3Dmodel `spinal-cord.glb` guides the thorax; the rest is derived | T6–T8 match the overview skeleton at scale 0.125. The segment is only ~12 cm, so the canal tube is labelled an approximation |
 | Lymph nodes, thymus, tonsils | Z-Anatomy `LymphoidOrgans100.fbx`, CC BY-SA 4.0 | Centimetre BodyParts3D frame, divided by 100. No vessel meshes in the file |
 | Uterus, ovaries, uterine tubes, vagina | Human Reference Atlas united female v1.5, CC BY 4.0 | Registered to the overview pelvis. Whole penis and scrotum are still absent |
-| Real skin | none aligned to this body | Schematic stays on Skin |
+| Real skin | BodyParts3D 95% `FMA7163` | Placed with the organ transform. Outer shell only, cut into the six Skin-layer parts. Limb and skull packs stay schematic |
 | Dura, pericardium, pleura | derived from the heart, lung, and brain meshes | Hulls and a lung offset. Labelled derived. Not scanned membranes |
 
 ## Fill order
@@ -200,3 +201,4 @@ One pull request per section, after this audit:
 8. Spinal cord — done. Canal approximation, thoracic centerline from the registered Open3Dmodel segment. Case and quiz target it again
 9. Female pelvis — done. Uterus, ovaries, uterine tubes, and vagina, with a Male/Female control
 10. Lymph — done. Nodes, thymus, and tonsils on a Lymph layer. Vessels were not in the licensable file
+11. Skin — done. BodyParts3D `FMA7163` on the Full body Skin layer. Limb, skull, and neuro packs keep the schematic skin

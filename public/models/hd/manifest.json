@@ -164,6 +164,17 @@
       "sha256": "e02a1dd1b452173acee74a304b0f3473af0b488dd542751aca11014f2918c5d0",
       "bytes": 527380,
       "notes": "Z-Anatomy lymphoid organs (CC BY-SA 4.0). Nodes, thymus, and palatine tonsils in the skeleton frame. No lymphatic vessels in the file. Spleen omitted because the full-body spleen is already loaded. Built by scripts/build-lymph.mjs."
+    },
+    {
+      "id": "skin",
+      "file": "/models/hd/skin.glb",
+      "lodFile": "/models/hd/skin.glb",
+      "license": "CC BY-SA 2.1 Japan",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
+      "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/BodyParts3D_3.0_obj_95.zip",
+      "sha256": "1dfbb45291d0d66e8e0bb854057400092b9e6290a5c65f9acb1494f498f71369",
+      "bytes": 388576,
+      "notes": "BodyParts3D FMA7163 whole-body skin, placed with the torso-organ transform and cut into head, torso, arms, and legs. Inward sheets dropped. Built by scripts/build-skin.mjs."
     }
   ]
 }

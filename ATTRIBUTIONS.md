@@ -54,6 +54,10 @@ FMA ids in `public/models/hd/fma.json` come from the BodyParts3D concept table `
 
 `public/models/hd/lymph.glb` is built by `scripts/build-lymph.mjs` from Z-Anatomy `LymphoidOrgans100.fbx` ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). It contains lymph nodes, the thymus, and the palatine tonsils. The spleen in that file is left out because the full-body spleen is already loaded. The FBX is in centimetres in the BodyParts3D frame; dividing by 100 matches the overview skeleton (the spleen, occiput, and elbow agree). The file has no lymphatic-vessel meshes, so none are shown. ShareAlike applies. The FBX is not committed.
 
+### Skin
+
+`public/models/hd/skin.glb` is built by `scripts/build-skin.mjs` from BodyParts3D `FMA7163` in the 3.0 95% archive (`BodyParts3D_3.0_obj_95.zip`, release 2011-09-15, [CC BY-SA 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/)). It is the whole-body skin in the same millimetre frame as the torso organs, placed with that transform. The source mixes the outer surface with inward sheets, so the build keeps triangles that face away from the body axis and decimates the rest. The one surface is then cut into head, torso, left and right arm, and left and right leg so the existing Skin-layer list still selects each part. Those cuts are not separate scans. The OBJ is not committed. Upper limb, lower limb, skull, and neuro still use the schematic skin.
+
 ### Lower limb and full-body muscles
 
 `public/models/hd/lower-limb.glb` is the Open3Dmodel lower limb (CC BY-SA 4.0), from [lower-limb-glb.zip](https://caskanatomy.info/open3dmodelfiles/lower-limb/lower-limb-glb.zip). `public/models/hd/torso-muscles.glb` is the Open3Dmodel thorax and abdomen muscle model, from the [Open3D viewer file](https://caskanatomy.info/open3dviewer/3dmodels/muscles-thorax-abdomen/muscles-thorax-abdomen.glb). Both sit in the same frame as the overview skeleton. The app mirrors right-side meshes. Each file has a meshoptimizer LOD. Same CC BY-SA 4.0 terms as the skeleton.
