@@ -193,6 +193,20 @@ export function catalogIdForRegion(
     if (name.includes('left kidney')) return 'kidney_left'
     if (name.includes('right kidney')) return 'kidney_right'
     if (name.includes('heart')) return 'heart'
+    if (name.includes('sternocleidomastoid')) return sided('scm', side)
+    if (name.includes('platysma')) return sided('platysma', side)
+    if (name.includes('temporalis')) return sided('temporalis', side)
+    if (name.includes('masseter')) return sided('masseter', side)
+    if (name.includes('digastric')) return sided('digastric', side)
+    if (name.includes('sternohyoid') || name.includes('omohyoid') || name.includes('sternothyroid') || name.includes('thyrohyoid')) {
+      return sided('infrahyoid', side)
+    }
+    if (name.includes('mylohyoid') || name.includes('geniohyoid') || name.includes('stylohyoid')) {
+      return sided('suprahyoid', side)
+    }
+    if (name.includes('semispinalis capitis')) return sided('semispinalis_capitis', side)
+    if (name.includes('hyoid')) return 'hyoid'
+    if (name.includes('thyroid cartilage')) return 'thyroid_cartilage'
     if (name.includes('trachea')) return 'trachea'
     if (name.includes('esophagus') || name.includes('oesophagus')) return 'esophagus'
     if (name.includes('spleen')) return 'spleen'

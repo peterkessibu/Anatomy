@@ -27,6 +27,15 @@
     "teaching": "The lung sits in the pleural cavity inside the rib cage. The visceral and parietal pleura are normally apposed. Air in that space is a pneumothorax; this model only shows the neighboring structures."
   },
   {
+    "id": "turn-the-head",
+    "pack": "full",
+    "title": "Turning the face",
+    "vignette": "A student is asked which neck muscle runs from the mastoid process to the sternum and clavicle, and which bone in the front of the neck that muscle helps to frame.",
+    "focusId": "scm_left",
+    "relatedIds": ["hyoid", "thyroid_cartilage", "clavicle_left"],
+    "teaching": "Sternocleidomastoid turns the face to the opposite side and flexes the neck. The hyoid and the thyroid cartilage sit in the anterior midline, medial to the muscle."
+  },
+  {
     "id": "pelvic-organs",
     "pack": "full",
     "title": "Below the bladder",

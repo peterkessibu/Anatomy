@@ -550,6 +550,186 @@
     "quiz": false
   },
   {
+    "id": "scm_left",
+    "name": "Left sternocleidomastoid",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Strap from the left mastoid to the sternum and clavicle. It turns the face to the opposite side and flexes the neck. Spinal accessory nerve.",
+    "neighbors": ["scm_right", "clavicle_left", "hyoid"],
+    "explode": [0.16, 0.08, 0.1],
+    "quiz": true
+  },
+  {
+    "id": "scm_right",
+    "name": "Right sternocleidomastoid",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Strap from the right mastoid to the sternum and clavicle. It turns the face to the left.",
+    "neighbors": ["scm_left", "clavicle_right", "hyoid"],
+    "explode": [-0.16, 0.08, 0.1],
+    "quiz": false
+  },
+  {
+    "id": "temporalis_left",
+    "name": "Left temporalis",
+    "system": "muscle",
+    "region": "Head",
+    "note": "Fan-shaped muscle in the left temporal fossa. It elevates and retracts the mandible. Mandibular nerve.",
+    "neighbors": ["masseter_left", "skull"],
+    "explode": [0.18, 0.14, 0.02],
+    "quiz": true
+  },
+  {
+    "id": "temporalis_right",
+    "name": "Right temporalis",
+    "system": "muscle",
+    "region": "Head",
+    "note": "Fan-shaped muscle in the right temporal fossa, an elevator of the jaw.",
+    "neighbors": ["masseter_right", "skull"],
+    "explode": [-0.18, 0.14, 0.02],
+    "quiz": false
+  },
+  {
+    "id": "masseter_left",
+    "name": "Left masseter",
+    "system": "muscle",
+    "region": "Head",
+    "note": "Thick muscle from the left zygomatic arch to the angle of the mandible. It closes the jaw.",
+    "neighbors": ["temporalis_left", "mandible"],
+    "explode": [0.14, 0.06, 0.12],
+    "quiz": false
+  },
+  {
+    "id": "masseter_right",
+    "name": "Right masseter",
+    "system": "muscle",
+    "region": "Head",
+    "note": "Thick muscle from the right zygomatic arch to the angle of the mandible.",
+    "neighbors": ["temporalis_right", "mandible"],
+    "explode": [-0.14, 0.06, 0.12],
+    "quiz": true
+  },
+  {
+    "id": "platysma_left",
+    "name": "Left platysma",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Thin sheet in the superficial fascia of the left neck. It tenses the skin and helps depress the jaw.",
+    "neighbors": ["scm_left", "platysma_right"],
+    "explode": [0.12, 0.04, 0.16],
+    "quiz": false
+  },
+  {
+    "id": "platysma_right",
+    "name": "Right platysma",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Thin sheet in the superficial fascia of the right neck.",
+    "neighbors": ["scm_right", "platysma_left"],
+    "explode": [-0.12, 0.04, 0.16],
+    "quiz": false
+  },
+  {
+    "id": "digastric_left",
+    "name": "Left digastric",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Two bellies on the left, joined by an intermediate tendon that attaches to the hyoid. It depresses the mandible and lifts the hyoid.",
+    "neighbors": ["hyoid", "suprahyoid_left"],
+    "explode": [0.08, 0.04, 0.14],
+    "quiz": false
+  },
+  {
+    "id": "digastric_right",
+    "name": "Right digastric",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Two bellies on the right, from the mastoid to the mandible, with a tendon on the hyoid.",
+    "neighbors": ["hyoid", "suprahyoid_right"],
+    "explode": [-0.08, 0.04, 0.14],
+    "quiz": false
+  },
+  {
+    "id": "infrahyoid_left",
+    "name": "Left infrahyoid muscles",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Sternohyoid, omohyoid, sternothyroid, and thyrohyoid on the left. They steady and depress the hyoid and larynx.",
+    "neighbors": ["hyoid", "thyroid_cartilage", "scm_left"],
+    "explode": [0.06, 0.02, 0.12],
+    "quiz": false
+  },
+  {
+    "id": "infrahyoid_right",
+    "name": "Right infrahyoid muscles",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "The strap muscles on the right, from the sternum and scapula toward the hyoid and thyroid cartilage.",
+    "neighbors": ["hyoid", "thyroid_cartilage", "scm_right"],
+    "explode": [-0.06, 0.02, 0.12],
+    "quiz": false
+  },
+  {
+    "id": "suprahyoid_left",
+    "name": "Left suprahyoid muscles",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Mylohyoid, geniohyoid, and stylohyoid on the left. They form part of the floor of the mouth and lift the hyoid.",
+    "neighbors": ["hyoid", "digastric_left", "mandible"],
+    "explode": [0.08, 0.06, 0.1],
+    "quiz": false
+  },
+  {
+    "id": "suprahyoid_right",
+    "name": "Right suprahyoid muscles",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Mylohyoid, geniohyoid, and stylohyoid on the right.",
+    "neighbors": ["hyoid", "digastric_right", "mandible"],
+    "explode": [-0.08, 0.06, 0.1],
+    "quiz": false
+  },
+  {
+    "id": "semispinalis_capitis_left",
+    "name": "Left semispinalis capitis",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Deep muscle on the back of the left neck, from the upper thoracic and cervical vertebrae to the occipital bone. It extends the head.",
+    "neighbors": ["cervical_spine", "skull"],
+    "explode": [0.08, 0.06, -0.14],
+    "quiz": false
+  },
+  {
+    "id": "semispinalis_capitis_right",
+    "name": "Right semispinalis capitis",
+    "system": "muscle",
+    "region": "Neck",
+    "note": "Deep muscle on the back of the right neck, an extensor of the head.",
+    "neighbors": ["cervical_spine", "skull"],
+    "explode": [-0.08, 0.06, -0.14],
+    "quiz": false
+  },
+  {
+    "id": "hyoid",
+    "name": "Hyoid bone",
+    "system": "bone",
+    "region": "Neck",
+    "note": "U-shaped bone in the anterior neck. It does not meet another bone. The suprahyoid and infrahyoid muscles move it, and it suspends the larynx.",
+    "neighbors": ["thyroid_cartilage", "mandible", "scm_left"],
+    "explode": [0, 0.04, 0.16],
+    "quiz": true
+  },
+  {
+    "id": "thyroid_cartilage",
+    "name": "Thyroid cartilage",
+    "system": "bone",
+    "region": "Neck",
+    "note": "The largest laryngeal cartilage, with the laryngeal prominence in front. It sits below the hyoid and above the cricoid.",
+    "neighbors": ["hyoid", "trachea"],
+    "explode": [0, 0, 0.14],
+    "quiz": false
+  },
+  {
     "id": "skin_head",
     "name": "Skin of the head",
     "system": "skin",
