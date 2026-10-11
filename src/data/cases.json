@@ -95,8 +95,8 @@
     "title": "Sudden weakness and the cerebrum",
     "vignette": "A teaching card describes sudden weakness of the right limbs and asks which part of this model contains the motor cortex for the body, and what continues downward from the hemispheres.",
     "focusId": "nv_cerebrum",
-    "relatedIds": ["nv_brainstem", "nv_spinal_cord", "nv_corpus_callosum"],
-    "teaching": "The cerebral cortex contains the motor and sensory maps. Corticospinal fibers descend through the brainstem into the spinal cord. The corpus callosum joins the hemispheres. Do not turn this into a diagnosis."
+    "relatedIds": ["nv_brainstem", "nv_corpus_callosum"],
+    "teaching": "The cerebral cortex contains the motor and sensory maps. Corticospinal fibers descend through the brainstem. The corpus callosum joins the hemispheres. This model has no spinal-cord surface, so the cord is not highlighted. Do not turn this into a diagnosis."
   },
   {
     "id": "heel-strike",

@@ -34,10 +34,10 @@
     "name": "Spinal cord",
     "system": "organ",
     "region": "Cord",
-    "note": "Continues from the medulla through the foramen magnum and runs in the vertebral canal. Segmental nerves leave it; in the adult it typically ends near L1.",
+    "note": "Continues from the medulla through the foramen magnum and runs in the vertebral canal. This pack has no cord surface: the 99% and 95% BodyParts3D archives only include the central canal, and the Open3Dmodel cord is a thoracic segment in a different frame, so it is not placed here.",
     "neighbors": ["nv_brainstem"],
     "explode": [0, -0.16, 0],
-    "quiz": true
+    "quiz": false
   },
   {
     "id": "nv_corpus_callosum",

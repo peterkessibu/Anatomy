@@ -43,7 +43,7 @@ Model: Open3Dmodel skeleton, Open3Dmodel torso and limb muscles, BodyParts3D 99%
 - [x] Pelvic organs — real meshes from the 95% archive: bladder, prostate, testes, epididymides, seminal vesicles. Catalogued, with the “Below the bladder” case
 - [ ] Female reproductive organs — blocked. This BodyParts3D body is male. No uterus or ovary mesh
 - [x] Eyeballs and external ears — real 95% meshes, split into left and right, catalogued. Inner ear stays out (Z-Anatomy file is CC BY-NC-SA). Eyelids are not in the 95% zip
-- [ ] **Spinal cord — missing** on this pack and on Neuro. 99% has only the central canal (`FJ1737`). 95% has `FMA78497` central canal and no cord surface (`FMA7647` absent). Open3Dmodel `spinal-cord.glb` (CC BY-SA 4.0) is a separate file and a separate frame
+- [ ] **Spinal cord — blocked.** 99% has only the central canal. 95% has `FMA78497` and no cord surface (`FMA7647` absent). Open3Dmodel `spinal-cord.glb` is CC BY-SA 4.0 but it is a thoracic segment whose vertebra meshes do not match the overview skeleton (about 3 cm of error after the best uniform scale), so it is not forced into the scene. The neuro case no longer highlights `nv_spinal_cord`, and that entry is not quiz-on
 
 ## Upper limb
 
@@ -122,7 +122,7 @@ BodyParts3D 99% heart. Same file for Crisp and Fast.
 BodyParts3D 99% brain. Same file for Crisp and Fast.
 
 - [x] Cerebrum (gyri, lobes, insula, white matter, thalamus, hypothalamus), cerebellum, brainstem, corpus callosum, optic nerves — catalogued. Ventricles are real meshes grouped under the brain and have hover names
-- [ ] **Spinal cord — missing.** Catalog id `nv_spinal_cord` is quiz-on. The case “Sudden weakness and the cerebrum” lists it as related. The capsule is concealed once the brain loads, so the case points at an empty id
+- [x] Spinal cord is not drawn. `nv_spinal_cord` stays in the list with a note, is not quiz-on, and is no longer a related id on “Sudden weakness and the cerebrum”
 - [ ] Dura — schematic fascia. 99% has no dura surface
 - [ ] Scalp — schematic skin
 - [ ] Ventricles are not their own catalog ids
@@ -161,7 +161,7 @@ These are Full body regions, not packs.
 - [x] Dissection layers — All, Skin, Fascia, Muscle, Bone. Muscle and Bone also show organs, vessels, and nerves. All hides skin and fascia
 - [x] Quiz / SRS — built from structures with `quiz: true`. A question can only target a catalog id. Counts today: full 15, upper limb 10, lower limb 9, skull 9, heart 8, neuro 7
 - [ ] Cases that point at a thin or absent mesh:
-  - [ ] `hemisphere` (Neuro) related `nv_spinal_cord` — no mesh
+  - [x] `hemisphere` (Neuro) no longer lists `nv_spinal_cord`, which has no mesh
   - [ ] `outstretched-hand` (Full) focuses the radius and never the carpus, which is not on this pack
   - [ ] `vault-blow` (Skull) related `sk_temporalis_left` — schematic muscle
 - [x] Other cases (`surgical-neck`, `retrosternal`, `pleural-space`, `thumb-numbness`, `leaving-the-ventricle`) target meshes that exist
@@ -180,7 +180,7 @@ Checked against Open3Dmodel (anatomytool.org / caskanatomy.info), BodyParts3D 4.
 | Eyeball, ear | 95% `FMA12513`, `FMA52780` | Inner ear stays out |
 | Head and neck muscles, hyoid, thyroid cartilage | 95% ids listed above | Skull pack itself stays bone-only |
 | Hand and foot | Already inside the limb GLBs | Needs catalog ids, not new files |
-| Spinal cord | Open3Dmodel `spinal-cord.glb` | Different frame from the brain and the skeleton. 95% and 99% have no cord surface |
+| Spinal cord | Open3Dmodel `spinal-cord.glb` was checked and not used | Thoracic segment. Shared vertebrae miss the overview skeleton by about 3 cm after a uniform scale, so it is not placed |
 | Lymphatics | none found | |
 | Uterus, ovary, whole penis, scrotum | none in this archive | |
 | Real skin, dura, pericardium, pleura | none in the loaded archives | Schematic stays on Skin / Fascia |
@@ -196,4 +196,4 @@ One pull request per section, after this audit:
 5. Eyes and ears
 6. Hand — carpus, metacarpals, phalanges on the Upper limb pack
 7. Foot — tarsus, metatarsals, phalanges on the Lower limb pack
-8. Spinal cord — only if the Open3Dmodel cord can sit on the Neuro model without a guessed scale
+8. Spinal cord — checked. Not placed, because that would be a guessed fit. The case and quiz no longer target the empty id

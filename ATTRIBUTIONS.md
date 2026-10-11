@@ -36,7 +36,7 @@ FMA ids in `public/models/hd/fma.json` come from the BodyParts3D concept table `
 
 ### Brain
 
-`public/models/hd/brain.glb` is built the same way for the Neuro pack. It includes the cerebral gyri (frontal, parietal, temporal, occipital, and insular), cerebellar hemispheres, midbrain, pons, medulla, corpus callosum, thalami, hypothalami, the lateral, third, and fourth ventricles, and both optic nerves. The 99% element set has no spinal-cord surface (only the central canal) and no dura. Dura and the scalp stay on the schematic meshes for the Fascia and Skin layers. The cord capsule is not drawn on All, so it does not sit in front of the real brain. Same CC BY 4.0 BodyParts3D credit.
+`public/models/hd/brain.glb` is built the same way for the Neuro pack. It includes the cerebral gyri (frontal, parietal, temporal, occipital, and insular), cerebellar hemispheres, midbrain, pons, medulla, corpus callosum, thalami, hypothalami, the lateral, third, and fourth ventricles, and both optic nerves. The 99% element set has no spinal-cord surface (only the central canal) and no dura. The 3.0 95% archive also has no cord surface. Open3Dmodel publishes `spinal-cord.glb` (CC BY-SA 4.0), a thoracic segment in a different frame from this skeleton, so it is not included. Dura and the scalp stay on the schematic meshes for the Fascia and Skin layers. The cord capsule is not drawn on All, so it does not sit in front of the real brain. Same CC BY 4.0 BodyParts3D credit.
 
 ### Lower limb and full-body muscles
 
