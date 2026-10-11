@@ -25,8 +25,18 @@
     "system": "organ",
     "region": "Head",
     "note": "The central organ of the nervous system, sitting in the cranial cavity. Cerebrum, cerebellum, and brainstem are continuous with the spinal cord at the foramen magnum.",
-    "neighbors": ["skull", "cervical_spine"],
+    "neighbors": ["skull", "cervical_spine", "spinal_cord"],
     "explode": [0, 0.16, 0.28],
+    "quiz": true
+  },
+  {
+    "id": "spinal_cord",
+    "name": "Spinal cord",
+    "system": "organ",
+    "region": "Spine",
+    "note": "An approximation of the cord in the vertebral canal, from the foramen magnum to the conus near L2, with cervical and lumbar enlargements. The thoracic centerline follows the registered Open3Dmodel cord (FMA7647). It is labelled as an approximation, not a scan of this donor.",
+    "neighbors": ["cervical_spine", "brain", "ribcage"],
+    "explode": [0, 0.02, -0.14],
     "quiz": true
   },
   {

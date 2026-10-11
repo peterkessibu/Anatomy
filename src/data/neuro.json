@@ -34,10 +34,10 @@
     "name": "Spinal cord",
     "system": "organ",
     "region": "Cord",
-    "note": "Continues from the medulla through the foramen magnum and runs in the vertebral canal. This pack has no cord surface: the 99% and 95% BodyParts3D archives only include the central canal, and the Open3Dmodel cord is a thoracic segment in a different frame, so it is not placed here.",
+    "note": "A short approximation continuing inferiorly from the medulla, in the same frame as the brain. The full canal cord, with enlargements and the conus, is on Full body. Both are labelled as approximations: no cord surface exists in the BodyParts3D archives.",
     "neighbors": ["nv_brainstem"],
     "explode": [0, -0.16, 0],
-    "quiz": false
+    "quiz": true
   },
   {
     "id": "nv_corpus_callosum",

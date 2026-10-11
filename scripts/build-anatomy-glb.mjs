@@ -81,6 +81,7 @@ const ORGAN = {
   epididymis_right: [0.76, 0.56, 0.46],
   seminal_vesicle_left: [0.86, 0.74, 0.42],
   seminal_vesicle_right: [0.84, 0.72, 0.4],
+  spinal_cord: [0.84, 0.7, 0.66],
 }
 
 const right = {
@@ -127,6 +128,7 @@ function fullBodyParts() {
   return [
     ellipsoid('skull', [0, 1.65, 0], [0.112, 0.134, 0.12], BONE, 0.08),
     ellipsoid('brain', [0, 1.66, -0.01], [0.074, 0.068, 0.072], ORGAN.brain),
+    segment('spinal_cord', [0, 1.55, -0.02], [0, 0.98, -0.01], 0.011, ORGAN.spinal_cord),
     ellipsoid('mandible', [0, 1.518, 0.055], [0.074, 0.03, 0.048], BONE),
     ellipsoid('temporalis_left', [0.09, 1.62, 0.01], [0.03, 0.04, 0.02], MUSCLE),
     ellipsoid('temporalis_right', [-0.09, 1.62, 0.01], [0.03, 0.04, 0.02], MUSCLE),
