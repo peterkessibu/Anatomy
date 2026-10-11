@@ -42,7 +42,7 @@ Model: Open3Dmodel skeleton, Open3Dmodel torso and limb muscles, BodyParts3D 99%
 - [x] Trachea and esophagus — real meshes, catalogued, and the “tube in front of the food pipe” case
 - [x] Pelvic organs — real meshes from the 95% archive: bladder, prostate, testes, epididymides, seminal vesicles. Catalogued, with the “Below the bladder” case. A Male/Female control on Full body hides the male organs
 - [x] Female reproductive organs — uterus, ovaries, uterine tubes, and vagina from the Human Reference Atlas united female v1.5 set (CC BY 4.0). Registered to this pelvis from the shared hip bones, sacrum, and coccyx. The Female control also swaps in that model's bladder so it sits in front of the uterus
-- [x] Eyeballs and external ears — real 95% meshes, split into left and right, catalogued. Inner ear stays out (Z-Anatomy file is CC BY-NC-SA). Eyelids are not in the 95% zip
+- [x] Eyeballs and external ears — real 95% meshes, split into left and right, catalogued. The labyrinth is not loaded. Z-Anatomy's inner ear is CC BY-NC-SA. BodyParts3D has no cochlea or ossicles. OpenEar is CC BY 4.0, but each specimen is a 4–14 GB temporal bone in its own frame, with no landmark shared with this pinna, so it is not placed. Eyelids are not in the 95% zip
 - [x] Spinal cord — derived approximation (`FMA7647`) along the canal, with cervical and lumbar enlargements and a conus. The Open3Dmodel thoracic segment registers to T6–T8 (scale 0.125) and guides that part of the tube. Catalogued and quiz-on. It is labelled as an approximation because neither archive has a cord surface
 
 ## Upper limb
@@ -103,7 +103,7 @@ Open3Dmodel coloured skull, Crisp/Fast LOD. Bone only.
 - [ ] Mesh only: ethmoid, vomer, inferior nasal concha, lacrimal, palatine, teeth
 - [x] Temporalis, masseter, sternocleidomastoid, platysma, digastric, suprahyoid, infrahyoid, and semispinalis capitis — real 95% meshes on this pack, aligned to the coloured skull
 - [ ] Scalp skin and epicranial fascia — schematic
-- [x] Eyeballs and external ears — real 95% meshes on this pack, in the orbits and beside the temporal bones. Eyelids are missing. Inner ear from Z-Anatomy is non-commercial and is skipped
+- [x] Eyeballs and external ears — real 95% meshes on this pack, in the orbits and beside the temporal bones. Eyelids are missing. The labyrinth is not loaded: Z-Anatomy's is CC BY-NC-SA, and OpenEar's CC BY temporal bones cannot be registered to this pinna
 - [x] Hyoid and thyroid cartilage — real 95% meshes below the mandible
 
 ## Heart
@@ -177,7 +177,7 @@ Checked against Open3Dmodel (anatomytool.org / caskanatomy.info), BodyParts3D 4.
 | --- | --- | --- |
 | Spleen | BodyParts3D 95% `FMA7196` | Same frame as the torso organs. 99% has none |
 | Bladder, prostate, testes, epididymides, seminal vesicles | 95% ids listed above | Male model |
-| Eyeball, ear | 95% `FMA12513`, `FMA52780` | Inner ear stays out |
+| Eyeball, external ear | 95% `FMA12513`, `FMA52780` | Labyrinth not placed. OpenEar is CC BY 4.0 but unregistered to this ear. Dundee/Z-Anatomy inner ear is CC BY-NC-SA |
 | Head and neck muscles, hyoid, thyroid cartilage | 95% ids listed above | Also loaded on the Skull pack, using the coloured skull's fit |
 | Hand and foot | Already inside the limb GLBs | Needs catalog ids, not new files |
 | Spinal cord | Open3Dmodel `spinal-cord.glb` guides the thorax; the rest is derived | T6–T8 match the overview skeleton at scale 0.125. The segment is only ~12 cm, so the canal tube is labelled an approximation |
@@ -194,7 +194,7 @@ One pull request per section, after this audit:
 2. Thorax — done. Catalog ids for trachea and esophagus
 3. Pelvis — done. Bladder, prostate, testes, epididymides, seminal vesicles
 4. Head and neck — done. Muscles, hyoid, thyroid cartilage
-5. Eyes and ears — done. Eyeballs and external ears. Inner ear skipped
+5. Eyes and ears — done. Eyeballs and external ears. Inner ear skipped: no commercial-OK labyrinth shares this ear's frame
 6. Hand — done. Carpus, metacarpals, and phalanges on the Upper limb pack
 7. Foot — done. Tarsus, metatarsals, and phalanges on the Lower limb pack
 8. Spinal cord — done. Canal approximation, thoracic centerline from the registered Open3Dmodel segment. Case and quiz target it again
