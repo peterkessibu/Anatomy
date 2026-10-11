@@ -153,6 +153,17 @@
       "sha256": "866fc7d00caeb5d155f8a56cca13cc7a429be2b9dbba9150a925b87a539aaadc",
       "bytes": 247048,
       "notes": "Human Reference Atlas united female v1.5 (NIH 3D 3DPX-020992, CC BY 4.0). Uterus, ovaries, uterine tubes, vagina, and bladder registered to the overview pelvis. Built by scripts/build-female-pelvis.mjs."
+    },
+    {
+      "id": "lymph",
+      "file": "/models/hd/lymph.glb",
+      "lodFile": "/models/hd/lymph.glb",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://raw.githubusercontent.com/LluisV/Z-Anatomy/PC-Version/Resources/Models/FBX/LymphoidOrgans100.fbx",
+      "sha256": "e02a1dd1b452173acee74a304b0f3473af0b488dd542751aca11014f2918c5d0",
+      "bytes": 527380,
+      "notes": "Z-Anatomy lymphoid organs (CC BY-SA 4.0). Nodes, thymus, and palatine tonsils in the skeleton frame. No lymphatic vessels in the file. Spleen omitted because the full-body spleen is already loaded. Built by scripts/build-lymph.mjs."
     }
   ]
 }
