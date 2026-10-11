@@ -80,8 +80,9 @@ export function catalogIdFor(sourceName: string): string | null {
 }
 
 function sideOf(name: string): 'left' | 'right' | 'mid' {
-  if (/\.l\.?$/i.test(name) || /(^| )left( |$)/i.test(name)) return 'left'
-  if (/\.r\.?$/i.test(name) || /(^| )right( |$)/i.test(name)) return 'right'
+  const spaced = name.toLowerCase().replace(/_/g, ' ')
+  if (/\.l\.?$/i.test(spaced) || /(^| )left( |$)/i.test(spaced)) return 'left'
+  if (/\.r\.?$/i.test(spaced) || /(^| )right( |$)/i.test(spaced)) return 'right'
   return 'mid'
 }
 
@@ -96,7 +97,13 @@ export function catalogIdForRegion(
   region: 'upper-limb' | 'lower-limb' | 'skull' | 'heart' | 'neuro' | 'full',
   system: 'bone' | 'muscle' | 'vessel' | 'nerve' | 'fascia' | 'organ' | 'skin',
 ): string | null {
-  const name = sourceName.toLowerCase().replace(/\.(r|l)\.?$/i, '').replace(/ (left|right)$/i, '').trim()
+  // GLTFLoader stores spaces as underscores. Match the readable name.
+  const name = sourceName
+    .toLowerCase()
+    .replace(/_/g, ' ')
+    .replace(/\.(r|l)\.?$/i, '')
+    .replace(/ (left|right)$/i, '')
+    .trim()
   const side = sideOf(sourceName)
 
   if (region === 'upper-limb') {
