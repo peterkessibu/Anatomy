@@ -17,7 +17,7 @@ import { SocraticPanel } from './components/SocraticPanel.tsx'
 import { StructureList } from './components/StructureList.tsx'
 import { StudyPanel } from './components/StudyPanel.tsx'
 import { Viewport } from './components/Viewport.tsx'
-import { hdForPack } from './anatomy/hdManifest.ts'
+import { hdModelsForPack } from './anatomy/hdManifest.ts'
 import { caseById, labCases } from './lib/cases.ts'
 import {
   buildLaterality,
@@ -98,7 +98,7 @@ export function App() {
   const [pathologyScore, setPathologyScore] = useState(0)
 
   const pack = packById[packId]
-  const hd = useMemo(() => hdForPack(packId, crisp), [crisp, packId])
+  const hdModels = useMemo(() => hdModelsForPack(packId, crisp), [crisp, packId])
   const layers = useMemo(() => layersIn(pack.structures.map((structure) => structure.system)), [pack])
   const due = useMemo(
     () => dueCards(deck).filter((card) => isPackId(card.pack) && packById[card.pack].byId[card.structureId]),
@@ -707,7 +707,7 @@ export function App() {
             onSelect={selectStructure}
             resetToken={resetToken}
             showSkeleton={packId === 'full'}
-            hd={hd}
+            hdModels={hdModels}
             crisp={crisp}
           />
           <div className="stage-hud">

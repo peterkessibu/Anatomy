@@ -29,7 +29,7 @@ type ViewportProps = {
   onSelect: (id: string) => void
   resetToken: number
   showSkeleton?: boolean
-  hd?: HdSpec | null
+  hdModels?: HdSpec[]
   crisp?: boolean
 }
 
@@ -49,30 +49,40 @@ export function Viewport({
   onSelect,
   resetToken,
   showSkeleton = false,
-  hd = null,
+  hdModels = [],
   crisp = true,
 }: ViewportProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null)
   const [skeletonReady, setSkeletonReady] = useState(false)
   const [skeletonNotice, setSkeletonNotice] = useState<string | null>(null)
-  const [hdSystems, setHdSystems] = useState<SystemName[]>([])
+  const [hdSystemsByKey, setHdSystemsByKey] = useState<Record<string, SystemName[]>>({})
   const [hdNotice, setHdNotice] = useState<string | null>(null)
   const onSkeletonReady = useCallback(() => setSkeletonReady(true), [])
   const onSkeletonFailure = useCallback((message: string) => setSkeletonNotice(message), [])
-  const onHdReady = useCallback((systems: SystemName[]) => setHdSystems(systems), [])
+  const onHdReady = useCallback((key: string, systems: SystemName[]) => {
+    setHdSystemsByKey((current) => ({ ...current, [key]: systems }))
+  }, [])
   const onHdFailure = useCallback((message: string) => setHdNotice(message), [])
   const bonesShowing = showSkeleton && structureVisible('bone', peel)
   const skeletonVisible = bonesShowing && skeletonReady
+  const hdSystems = useMemo(() => {
+    const systems = new Set<SystemName>()
+    for (const list of Object.values(hdSystemsByKey)) {
+      for (const system of list) systems.add(system)
+    }
+    return [...systems]
+  }, [hdSystemsByKey])
   const concealSystems = useMemo(() => {
     const systems = new Set<SystemName>(hdSystems)
     if (skeletonVisible) systems.add('bone')
     return [...systems]
   }, [hdSystems, skeletonVisible])
+  const hdKey = hdModels.map((spec) => `${spec.url}:${(spec.groups ?? []).join('|')}`).join(';')
 
   useEffect(() => {
-    setHdSystems([])
+    setHdSystemsByKey({})
     setHdNotice(null)
-  }, [hd?.url])
+  }, [hdKey])
 
   return (
     <>
@@ -119,22 +129,26 @@ export function Viewport({
         onSelect={onSelect}
         concealSystems={concealSystems}
       />
-      {hd ? (
-        <HdRegion
-          spec={hd}
-          peel={peel}
-          explode={explode}
-          crisp={crisp}
-          interactive={interactive}
-          highlightId={highlightId}
-          relatedIds={relatedIds}
-          highlightColor={highlightColor}
-          relatedColor={relatedColor}
-          onSelect={onSelect}
-          onReady={onHdReady}
-          onFailure={onHdFailure}
-        />
-      ) : null}
+      {hdModels.map((spec) => {
+        const key = `${spec.url}:${(spec.groups ?? []).join('|')}`
+        return (
+          <HdRegion
+            key={key}
+            spec={spec}
+            peel={peel}
+            explode={explode}
+            crisp={crisp}
+            interactive={interactive}
+            highlightId={highlightId}
+            relatedIds={relatedIds}
+            highlightColor={highlightColor}
+            relatedColor={relatedColor}
+            onSelect={onSelect}
+            onReady={(systems) => onHdReady(key, systems)}
+            onFailure={onHdFailure}
+          />
+        )
+      })}
       <Grid
         position={[0, 0, 0]}
         args={[8, 8]}

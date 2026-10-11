@@ -50,6 +50,43 @@
       "sha256": "74d1c85e5625956bbb6c54e780e12c3724e9874909ef50f4147ab3467f1777bb",
       "bytes": 1103944,
       "notes": "BodyParts3D 99% reduction. Cerebral gyri and lobes, cerebellum, brainstem, ventricles, and optic nerves. Built by scripts/build-bp3d-region.mjs."
+    },
+    {
+      "id": "lower-limb",
+      "file": "/models/hd/lower-limb.glb",
+      "lodFile": "/models/hd/lower-limb.lod.glb",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://caskanatomy.info/open3dmodelfiles/lower-limb/lower-limb-glb.zip",
+      "sha256": "89aabff283f814c1eed244af225b4f2913cb5bb8998319bea10fdd6ac4392baa",
+      "lodSha256": "3ec88fb1458564bfdd4cc7da619dc156f312f2ab5d82630de23eed06bf896f96",
+      "bytes": 5425008,
+      "lodBytes": 3986404,
+      "notes": "Open3Dmodel lower limb. Right side only; the app mirrors it. Same frame as the overview skeleton."
+    },
+    {
+      "id": "torso-muscles",
+      "file": "/models/hd/torso-muscles.glb",
+      "lodFile": "/models/hd/torso-muscles.lod.glb",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://caskanatomy.info/open3dviewer/3dmodels/muscles-thorax-abdomen/muscles-thorax-abdomen.glb",
+      "sha256": "ece35da4cf9b28315b71f5077e010fac84baa50e792b9ba5277d972accb49f1b",
+      "lodSha256": "799dc1153e2b8817b5fca7ce40ffd9a7e12756012f7e3b011c7df088204ba9d2",
+      "bytes": 5158324,
+      "lodBytes": 3771160,
+      "notes": "Open3Dmodel thorax, abdomen, and back muscles in the overview-skeleton frame. Paired muscles are mirrored at runtime."
+    },
+    {
+      "id": "torso-organs",
+      "file": "/models/hd/torso-organs.glb",
+      "lodFile": "/models/hd/torso-organs.glb",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_BP3D_4.0_obj_99.zip",
+      "sha256": "90961a3985ee062a72d8c174a63d766de7f0b5d03864973a34706cddaa416ad7",
+      "bytes": 1315872,
+      "notes": "BodyParts3D PART-OF 99% elements, placed in the Open3Dmodel skeleton frame. Lungs, heart wall, liver, stomach, kidneys, pancreas, and intestines."
     }
   ]
 }

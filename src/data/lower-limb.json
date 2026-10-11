@@ -1,0 +1,242 @@
+[
+  {
+    "id": "ll_hip_left",
+    "name": "Left hip bone",
+    "system": "bone",
+    "region": "Hip",
+    "note": "Ilium, ischium, and pubis on the left, fused in the adult. The acetabulum receives the femoral head.",
+    "neighbors": ["ll_femur_left", "ll_gluteus_maximus_left"],
+    "explode": [0.08, 0.1, 0],
+    "quiz": true
+  },
+  {
+    "id": "ll_hip_right",
+    "name": "Right hip bone",
+    "system": "bone",
+    "region": "Hip",
+    "note": "Ilium, ischium, and pubis on the right. The sciatic nerve leaves the pelvis under the piriformis, close to this bone.",
+    "neighbors": ["ll_femur_right", "ll_gluteus_maximus_right", "ll_sciatic_nerve_right"],
+    "explode": [-0.08, 0.1, 0],
+    "quiz": false
+  },
+  {
+    "id": "ll_femur_left",
+    "name": "Left femur",
+    "system": "bone",
+    "region": "Thigh",
+    "note": "Bone of the left thigh. The neck joins the head to the shaft; the condyles meet the tibia at the knee.",
+    "neighbors": ["ll_hip_left", "ll_patella_left", "ll_tibia_left", "ll_quadriceps_left"],
+    "explode": [0.12, 0.02, 0],
+    "quiz": true
+  },
+  {
+    "id": "ll_femur_right",
+    "name": "Right femur",
+    "system": "bone",
+    "region": "Thigh",
+    "note": "Bone of the right thigh, from the acetabulum to the knee. The neck is a common site of fracture in older adults.",
+    "neighbors": ["ll_hip_right", "ll_patella_right", "ll_tibia_right", "ll_quadriceps_right"],
+    "explode": [-0.12, 0.02, 0],
+    "quiz": false
+  },
+  {
+    "id": "ll_patella_left",
+    "name": "Left patella",
+    "system": "bone",
+    "region": "Knee",
+    "note": "Sesamoid bone in the left quadriceps tendon. It holds the tendon off the femur and increases the leverage of knee extension.",
+    "neighbors": ["ll_femur_left", "ll_tibia_left", "ll_quadriceps_left"],
+    "explode": [0.06, 0, 0.12],
+    "quiz": false
+  },
+  {
+    "id": "ll_patella_right",
+    "name": "Right patella",
+    "system": "bone",
+    "region": "Knee",
+    "note": "Sesamoid bone in the right quadriceps tendon, articulating with the femoral trochlea.",
+    "neighbors": ["ll_femur_right", "ll_tibia_right", "ll_quadriceps_right"],
+    "explode": [-0.06, 0, 0.12],
+    "quiz": true
+  },
+  {
+    "id": "ll_tibia_left",
+    "name": "Left tibia",
+    "system": "bone",
+    "region": "Leg",
+    "note": "Weight-bearing bone of the left leg. The medial malleolus forms the inner ankle.",
+    "neighbors": ["ll_femur_left", "ll_fibula_left", "ll_patella_left"],
+    "explode": [0.1, -0.08, 0.04],
+    "quiz": true
+  },
+  {
+    "id": "ll_tibia_right",
+    "name": "Right tibia",
+    "system": "bone",
+    "region": "Leg",
+    "note": "Weight-bearing bone of the right leg, from the knee to the ankle.",
+    "neighbors": ["ll_femur_right", "ll_fibula_right", "ll_patella_right"],
+    "explode": [-0.1, -0.08, 0.04],
+    "quiz": false
+  },
+  {
+    "id": "ll_fibula_left",
+    "name": "Left fibula",
+    "system": "bone",
+    "region": "Leg",
+    "note": "Slender lateral bone of the left leg. The lateral malleolus is its distal end.",
+    "neighbors": ["ll_tibia_left", "ll_femur_left"],
+    "explode": [0.16, -0.08, -0.04],
+    "quiz": false
+  },
+  {
+    "id": "ll_fibula_right",
+    "name": "Right fibula",
+    "system": "bone",
+    "region": "Leg",
+    "note": "Slender lateral bone of the right leg, ending as the lateral malleolus.",
+    "neighbors": ["ll_tibia_right", "ll_femur_right"],
+    "explode": [-0.16, -0.08, -0.04],
+    "quiz": false
+  },
+  {
+    "id": "ll_gluteus_maximus_left",
+    "name": "Left gluteus maximus",
+    "system": "muscle",
+    "region": "Hip",
+    "note": "The large superficial muscle of the left buttock. It extends the hip and steadies the thigh. Inferior gluteal nerve.",
+    "neighbors": ["ll_hip_left", "ll_femur_left", "ll_sciatic_nerve_left"],
+    "explode": [0.1, 0.06, -0.14],
+    "quiz": true
+  },
+  {
+    "id": "ll_gluteus_maximus_right",
+    "name": "Right gluteus maximus",
+    "system": "muscle",
+    "region": "Hip",
+    "note": "The large superficial muscle of the right buttock. The sciatic nerve runs deep to its lower border.",
+    "neighbors": ["ll_hip_right", "ll_femur_right", "ll_sciatic_nerve_right"],
+    "explode": [-0.1, 0.06, -0.14],
+    "quiz": false
+  },
+  {
+    "id": "ll_quadriceps_left",
+    "name": "Left quadriceps femoris",
+    "system": "muscle",
+    "region": "Thigh",
+    "note": "Rectus femoris and the three vasti on the front of the left thigh. They extend the knee. Femoral nerve.",
+    "neighbors": ["ll_femur_left", "ll_patella_left", "ll_femoral_artery_left"],
+    "explode": [0.14, 0, 0.14],
+    "quiz": true
+  },
+  {
+    "id": "ll_quadriceps_right",
+    "name": "Right quadriceps femoris",
+    "system": "muscle",
+    "region": "Thigh",
+    "note": "Extensor group of the right knee. The tendon encloses the patella and continues as the patellar ligament.",
+    "neighbors": ["ll_femur_right", "ll_patella_right", "ll_femoral_artery_right"],
+    "explode": [-0.14, 0, 0.14],
+    "quiz": false
+  },
+  {
+    "id": "ll_gastrocnemius_left",
+    "name": "Left gastrocnemius",
+    "system": "muscle",
+    "region": "Leg",
+    "note": "Superficial calf muscle of the left leg. Both heads cross the knee, so it plantarflexes the ankle and helps flex the knee. Tibial nerve.",
+    "neighbors": ["ll_femur_left", "ll_tibia_left", "ll_fibula_left"],
+    "explode": [0.12, -0.06, -0.14],
+    "quiz": false
+  },
+  {
+    "id": "ll_gastrocnemius_right",
+    "name": "Right gastrocnemius",
+    "system": "muscle",
+    "region": "Leg",
+    "note": "Superficial calf muscle of the right leg, joining soleus in the calcaneal tendon.",
+    "neighbors": ["ll_femur_right", "ll_tibia_right", "ll_fibula_right"],
+    "explode": [-0.12, -0.06, -0.14],
+    "quiz": true
+  },
+  {
+    "id": "ll_femoral_artery_left",
+    "name": "Left femoral artery",
+    "system": "vessel",
+    "region": "Thigh",
+    "note": "The main artery of the left lower limb, continuing from the external iliac under the inguinal ligament.",
+    "neighbors": ["ll_quadriceps_left", "ll_femur_left"],
+    "explode": [0.16, 0.02, 0.08],
+    "quiz": true
+  },
+  {
+    "id": "ll_femoral_artery_right",
+    "name": "Right femoral artery",
+    "system": "vessel",
+    "region": "Thigh",
+    "note": "The main artery of the right lower limb. It becomes the popliteal artery as it passes through the adductor hiatus.",
+    "neighbors": ["ll_quadriceps_right", "ll_femur_right"],
+    "explode": [-0.16, 0.02, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "ll_sciatic_nerve_left",
+    "name": "Left sciatic nerve",
+    "system": "nerve",
+    "region": "Thigh",
+    "note": "The largest nerve in the body, on the left. It leaves the pelvis and splits into the tibial and common fibular nerves.",
+    "neighbors": ["ll_gluteus_maximus_left", "ll_hip_left", "ll_femur_left"],
+    "explode": [0.14, 0, -0.1],
+    "quiz": false
+  },
+  {
+    "id": "ll_sciatic_nerve_right",
+    "name": "Right sciatic nerve",
+    "system": "nerve",
+    "region": "Thigh",
+    "note": "The largest nerve on the right, running deep to gluteus maximus and down the back of the thigh.",
+    "neighbors": ["ll_gluteus_maximus_right", "ll_hip_right", "ll_femur_right"],
+    "explode": [-0.14, 0, -0.1],
+    "quiz": true
+  },
+  {
+    "id": "ll_skin_left",
+    "name": "Skin of the left lower limb",
+    "system": "skin",
+    "region": "Lower limb",
+    "note": "The cutaneous covering of the left hip, thigh, and leg.",
+    "neighbors": ["ll_fascia_left", "ll_quadriceps_left"],
+    "explode": [0.2, 0.04, 0.06],
+    "quiz": false
+  },
+  {
+    "id": "ll_skin_right",
+    "name": "Skin of the right lower limb",
+    "system": "skin",
+    "region": "Lower limb",
+    "note": "The cutaneous covering of the right hip, thigh, and leg.",
+    "neighbors": ["ll_fascia_right", "ll_quadriceps_right"],
+    "explode": [-0.2, 0.04, 0.06],
+    "quiz": false
+  },
+  {
+    "id": "ll_fascia_left",
+    "name": "Fascia of the left lower limb",
+    "system": "fascia",
+    "region": "Lower limb",
+    "note": "Deep fascia of the left thigh and leg, including the iliotibial tract on the lateral side.",
+    "neighbors": ["ll_skin_left", "ll_quadriceps_left", "ll_gluteus_maximus_left"],
+    "explode": [0.16, 0.02, 0.04],
+    "quiz": false
+  },
+  {
+    "id": "ll_fascia_right",
+    "name": "Fascia of the right lower limb",
+    "system": "fascia",
+    "region": "Lower limb",
+    "note": "Deep fascia of the right thigh and leg. The fascia lata encloses the thigh muscles.",
+    "neighbors": ["ll_skin_right", "ll_quadriceps_right", "ll_gluteus_maximus_right"],
+    "explode": [-0.16, 0.02, 0.04],
+    "quiz": false
+  }
+]

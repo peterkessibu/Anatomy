@@ -13,7 +13,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { SystemName } from '../catalog.ts'
 import { assignExplodeVectors, explodeGroupKey } from './explode.ts'
 import { systemFromGroup } from './groupSystem.ts'
-import type { HdRegionId, HdSpec } from './hdManifest.ts'
+import { SKELETON_FIT, type HdSpec } from './hdManifest.ts'
 import { DRACO_DECODER_PATH } from './loader.ts'
 import { catalogIdForRegion, humanizeBoneName, leftFacingName, slug } from './names.ts'
 
@@ -31,6 +31,7 @@ export type FmaEntry = { fma: string; bp3d: string; name: string }
 const RIGHT_GROUPS = new Set(['Bones_right', 'Cartilages_right'])
 
 let dracoLoader: DRACOLoader | null = null
+const sourceCache = new Map<string, Promise<Group>>()
 const modelCache = new Map<string, Promise<Group>>()
 let fmaCache: Promise<Record<string, FmaEntry>> | null = null
 
@@ -153,7 +154,17 @@ function groupNameOf(object: Object3D): string {
   return object.parent?.name ?? 'Bones'
 }
 
-function indexParts(root: Object3D, region: HdRegionId, fma: Record<string, FmaEntry>): HdPart[] {
+function dropUnlistedGroups(root: Object3D, groups: readonly string[]) {
+  const allowed = new Set(groups)
+  const drop: Object3D[] = []
+  root.traverse((object) => {
+    if (!isMesh(object)) return
+    if (!allowed.has(object.parent?.name ?? '')) drop.push(object)
+  })
+  for (const object of drop) object.removeFromParent()
+}
+
+function indexParts(root: Object3D, spec: HdSpec, fma: Record<string, FmaEntry>): HdPart[] {
   const parts: HdPart[] = []
   const systems = new Set<SystemName>()
   root.traverse((object) => {
@@ -168,7 +179,7 @@ function indexParts(root: Object3D, region: HdRegionId, fma: Record<string, FmaE
     }
     const system = systemFromGroup(groupNameOf(object))
     const id = slug(object.name)
-    const catalogId = catalogIdForRegion(object.name, region, system)
+    const catalogId = catalogIdForRegion(object.name, spec.catalog ?? (spec.id === 'torso' ? 'full' : spec.id), system)
     const part: HdPart = {
       id,
       name: humanizeBoneName(object.name),
@@ -188,30 +199,58 @@ function indexParts(root: Object3D, region: HdRegionId, fma: Record<string, FmaE
   })
   root.userData.parts = parts
   root.userData.systems = [...systems]
-  assignExplodeVectors(root, explodeGroupKey)
+  const explodeOrigin =
+    spec.fit === 'skeleton' ? new Vector3(...SKELETON_FIT.explodeOrigin) : undefined
+  assignExplodeVectors(root, explodeGroupKey, explodeOrigin)
   return parts
 }
 
+function specKey(spec: HdSpec): string {
+  return [spec.url, spec.fit ?? 'self', spec.catalog ?? spec.id, (spec.groups ?? []).join('|'), spec.height, spec.centerY].join('::')
+}
+
+async function loadSource(url: string): Promise<Group> {
+  const cached = sourceCache.get(url)
+  if (cached) return cached
+  const pending = (async () => {
+    const loader = new GLTFLoader()
+    loader.setDRACOLoader(getDracoLoader())
+    const gltf = await loader.loadAsync(url)
+    return gltf.scene
+  })().catch((error: unknown) => {
+    sourceCache.delete(url)
+    throw error
+  })
+  sourceCache.set(url, pending)
+  return pending
+}
+
 async function loadOnce(spec: HdSpec): Promise<Group> {
-  const loader = new GLTFLoader()
-  loader.setDRACOLoader(getDracoLoader())
-  const [gltf, fma] = await Promise.all([loader.loadAsync(spec.url), loadFmaIndex()])
-  const root = gltf.scene
+  const [source, fma] = await Promise.all([loadSource(spec.url), loadFmaIndex()])
+  const root = source.clone(true)
   mirrorRight(root)
+  if (spec.groups) dropUnlistedGroups(root, spec.groups)
   if (spec.rotation) root.rotation.set(spec.rotation[0], spec.rotation[1], spec.rotation[2])
-  placeRegion(root, spec.height, spec.centerY)
-  indexParts(root, spec.id, fma)
+  if (spec.fit === 'skeleton') {
+    root.scale.setScalar(SKELETON_FIT.scale)
+    root.position.set(SKELETON_FIT.position[0], SKELETON_FIT.position[1], SKELETON_FIT.position[2])
+    root.updateMatrixWorld(true)
+  } else {
+    placeRegion(root, spec.height, spec.centerY)
+  }
+  indexParts(root, spec, fma)
   root.name = spec.id
   return root
 }
 
 export function loadHdModel(spec: HdSpec): Promise<Group> {
-  const cached = modelCache.get(spec.url)
+  const key = specKey(spec)
+  const cached = modelCache.get(key)
   if (cached) return cached
   const pending = loadOnce(spec).catch((error: unknown) => {
-    modelCache.delete(spec.url)
+    modelCache.delete(key)
     throw error
   })
-  modelCache.set(spec.url, pending)
+  modelCache.set(key, pending)
   return pending
 }

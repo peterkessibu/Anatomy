@@ -1,6 +1,6 @@
 import { Html } from '@react-three/drei'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Box3, Color, MeshStandardMaterial, type Group, type Object3D, Vector3 } from 'three'
 import type { SystemName } from '../catalog.ts'
 import { structureVisible, type Peel } from '../lib/layers.ts'
@@ -52,6 +52,8 @@ export function HdRegion({
   const [hoverId, setHoverId] = useState<string | null>(null)
   const [focusId, setFocusId] = useState<string | null>(null)
   const gl = useThree((state) => state.gl)
+  const onReadyRef = useRef(onReady)
+  onReadyRef.current = onReady
   const parts = (model?.userData.parts as HdPart[] | undefined) ?? []
   const byId = useMemo(() => Object.fromEntries(parts.map((part) => [part.id, part])), [parts])
 
@@ -62,7 +64,7 @@ export function HdRegion({
       .then((group) => {
         if (cancelled) return
         setModel(group)
-        onReady((group.userData.systems as SystemName[] | undefined) ?? [])
+        onReadyRef.current((group.userData.systems as SystemName[] | undefined) ?? [])
       })
       .catch((error: unknown) => {
         console.error(`Failed to load ${spec.url}`, error)
@@ -71,7 +73,7 @@ export function HdRegion({
     return () => {
       cancelled = true
     }
-  }, [onFailure, onReady, spec])
+  }, [onFailure, spec])
 
   const selectPart = useCallback(
     (partId: string) => {

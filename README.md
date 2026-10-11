@@ -34,11 +34,12 @@ The pack bar under the title switches the catalog, the model, and the camera fra
 
 | Pack | What you see |
 | --- | --- |
-| Full body | The whole mannequin |
+| Full body | Reference skeleton, Open3Dmodel muscles, and BodyParts3D thoracic and abdominal organs |
 | Upper limb | Shoulder girdle through the wrist, both sides, with the brachial artery and median nerve |
-| Heart & vessels | Chambers, aorta, pulmonary trunk, venae cavae, a coronary schematic, and the pericardium |
+| Lower limb | Hip to ankle, both sides, with quadriceps, gastrocnemius, the femoral artery, and the sciatic nerve |
+| Heart & vessels | Chambers, valves, great vessels, and coronary trunks |
 | Skull | Vault and facial bones, plus temporalis |
-| Neuro | Cerebrum, cerebellum, brainstem, spinal cord, corpus callosum, optic nerves, and dura |
+| Neuro | Cerebral gyri, cerebellum, brainstem, ventricles, corpus callosum, and optic nerves |
 
 Pick a pack, then click a row in the list or the model. Search filters the current layer of that pack.
 
@@ -76,7 +77,7 @@ Open **Cases** and choose a vignette. The bench jumps to that pack, highlights t
 **Compare** has two drills.
 
 - **Pathology** lists schematic findings (enlarged heart, smaller lung, shifted clavicle, dropped biceps, thick left ventricle, inward parietal bone, swollen cerebrum). Toggle Healthy / Pathology, or **Start drill** and say which one is on the bench. **Explain** asks Gemini to talk through the comparison.
-- **Laterality** asks left or right for a highlighted pair in the current pack. Full body, Upper limb, Skull, and Neuro have pairs. Answers go into the review deck.
+- **Laterality** asks left or right for a highlighted pair in the current pack. Full body, Upper limb, Lower limb, Skull, and Neuro have pairs. Answers go into the review deck.
 
 ## Socratic quiz
 
@@ -130,4 +131,4 @@ Schematic pack files (`public/models/schematic-*.glb`) are original teaching dia
 
 The full-body view loads a reference skeleton from `/models/skeleton.glb` (Open3Dmodel, CC BY-SA 4.0, based on Z-Anatomy and BodyParts3D). It is centered, scaled to 1.8 units, and stands on y = 0. Full body opens on the Bone layer so that mesh is visible. Draco decoding uses `/draco/`. If that file fails to load, a toast appears and the schematic mannequin stays usable.
 
-Upper limb, Skull, Heart, and Neuro lazy-load higher-definition meshes from `public/models/hd/`. Upper limb and Skull come from Open3Dmodel. Heart and Neuro come from BodyParts3D. **Crisp** uses the full mesh and a higher pixel ratio. **Fast** uses a simplified LOD where one exists, and a lower pixel ratio otherwise. Refresh the Open3Dmodel files with `npm run models:hd`. Credits are in the header, `ATTRIBUTIONS.md`, `docs/anatomy-models-research.md`, and `public/models/manifest.json`.
+Full body, Upper limb, Lower limb, Skull, Heart, and Neuro lazy-load higher-definition meshes from `public/models/hd/`. Upper limb, lower limb, skull, and the full-body muscles come from Open3Dmodel. Heart, brain, and the full-body organs come from BodyParts3D. **Crisp** uses the full mesh and a higher pixel ratio. **Fast** uses a simplified LOD where one exists, and a lower pixel ratio otherwise. Refresh the Open3Dmodel files with `npm run models:hd`. Credits are in the header, `ATTRIBUTIONS.md`, `docs/anatomy-models-research.md`, and `public/models/manifest.json`.

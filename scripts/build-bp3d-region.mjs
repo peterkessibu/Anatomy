@@ -124,6 +124,27 @@ const REGIONS = {
       'right optic nerve',
     ],
   },
+  torso: {
+    out: 'torso-organs.glb',
+    partsFile: 'tmp/hd-source/partof_element_parts.txt',
+    zipPrefix: 'partof_BP3D_4.0_obj_99',
+    minBytes: 0,
+    organs: [
+      { name: 'Right lung', sources: ['upper lobe of right lung', 'lower lobe of right lung', 'middle lobe of lung'] },
+      { name: 'Left lung', sources: ['upper lobe of left lung', 'lower lobe of left lung'] },
+      { name: 'Liver', sources: ['liver'], minBytes: 120000 },
+      { name: 'Heart', sources: ['wall of right side of heart', 'wall of left side of heart'] },
+      { name: 'Stomach', sources: ['stomach'] },
+      { name: 'Left kidney', sources: ['left kidney'] },
+      { name: 'Right kidney', sources: ['right kidney'] },
+      { name: 'Gallbladder', sources: ['gallbladder'] },
+      { name: 'Pancreas', sources: ['pancreas'] },
+      { name: 'Small intestine', sources: ['small intestine'] },
+      { name: 'Large intestine', sources: ['large intestine'] },
+      { name: 'Trachea', sources: ['trachea'] },
+      { name: 'Esophagus', sources: ['esophagus'] },
+    ],
+  },
 }
 
 function brainGroup(name) {
@@ -155,6 +176,13 @@ function colorFor(group) {
   if (group === 'Ventricles') return [0.55, 0.72, 0.82, 1]
   if (group === 'Nerves') return [0.86, 0.75, 0.28, 1]
   if (group === 'Cerebrum') return [0.84, 0.62, 0.62, 1]
+  if (group.includes('lung') || group.includes('Trachea')) return [0.86, 0.62, 0.66, 1]
+  if (group === 'Liver' || group === 'Gallbladder') return [0.55, 0.22, 0.18, 1]
+  if (group === 'Heart') return [0.72, 0.16, 0.2, 1]
+  if (group.includes('kidney')) return [0.62, 0.28, 0.3, 1]
+  if (group === 'Stomach' || group === 'Esophagus') return [0.8, 0.5, 0.42, 1]
+  if (group.includes('intestine')) return [0.78, 0.46, 0.4, 1]
+  if (group === 'Pancreas') return [0.84, 0.72, 0.48, 1]
   return [0.76, 0.28, 0.3, 1]
 }
 
@@ -212,12 +240,129 @@ function slug(value) {
     .replace(/^_+|_+$/g, '')
 }
 
+const ORGAN_PLACEMENT = {
+  // BodyParts3D millimeters (x, y anterior, z superior) onto the Open3Dmodel skeleton frame.
+  scale: 0.00102,
+  translateY: 0.048774,
+  translateZ: -0.100294,
+}
+
+function placeOrganVertex(x, y, z) {
+  const scale = ORGAN_PLACEMENT.scale
+  return [scale * x, scale * z + ORGAN_PLACEMENT.translateY, -scale * y + ORGAN_PLACEMENT.translateZ]
+}
+
+function placeOrganNormal(x, y, z) {
+  const length = Math.hypot(x, z, -y) || 1
+  return [x / length, z / length, -y / length]
+}
+
+async function buildMergedOrgans(region, zipPath) {
+  const wanted = new Map()
+  for (const organ of region.organs) {
+    for (const source of organ.sources) wanted.set(source, organ)
+  }
+  const chosen = new Map()
+  const partsPath = resolve(root, region.partsFile)
+  for (const line of readFileSync(partsPath, 'utf8').split('\n').slice(1)) {
+    if (!line.trim()) continue
+    const [fma, name, fileId] = line.split('\t')
+    const organ = wanted.get(name.toLowerCase())
+    if (!organ || chosen.has(fileId)) continue
+    chosen.set(fileId, { fma, name: organ.name, fileId, minBytes: organ.minBytes ?? region.minBytes ?? 0 })
+  }
+  const listing = execFileSync('unzip', ['-l', zipPath], { maxBuffer: 8 * 1024 * 1024 }).toString('utf8')
+  const sizes = new Map()
+  for (const line of listing.split('\n')) {
+    const match = line.match(/^\s*(\d+)\s+\S+\s+\S+\s+\S+\/(FJ\d+)\.obj/)
+    if (match) sizes.set(match[2], Number(match[1]))
+  }
+  const files = [...chosen.values()].filter((entry) => (sizes.get(entry.fileId) ?? 0) >= entry.minBytes)
+  if (!files.length) throw new Error('No organ meshes matched')
+
+  const io = new NodeIO()
+    .registerExtensions([KHRDracoMeshCompression])
+    .registerDependencies({ 'draco3d.encoder': await draco3d.createEncoderModule() })
+  const document = new Document()
+  const buffer = document.createBuffer()
+  const scene = document.createScene()
+  const merged = new Map()
+  const fmaIndex = {}
+
+  for (const entry of files) {
+    const text = execFileSync('unzip', ['-p', zipPath, `${region.zipPrefix}/${entry.fileId}.obj`], {
+      maxBuffer: 32 * 1024 * 1024,
+    }).toString('utf8')
+    const geometry = parseObj(text)
+    if (geometry.positions.length < 9 || geometry.indices.length < 3) continue
+    const placed = merged.get(entry.name) ?? {
+      positions: [],
+      normals: [],
+      indices: [],
+      fma: entry.fma,
+      fileId: entry.fileId,
+    }
+    const offset = placed.positions.length / 3
+    for (let index = 0; index < geometry.positions.length; index += 3) {
+      const [x, y, z] = placeOrganVertex(
+        geometry.positions[index],
+        geometry.positions[index + 1],
+        geometry.positions[index + 2],
+      )
+      placed.positions.push(x, y, z)
+      const [nx, ny, nz] = placeOrganNormal(
+        geometry.normals[index],
+        geometry.normals[index + 1],
+        geometry.normals[index + 2],
+      )
+      placed.normals.push(nx, ny, nz)
+    }
+    for (const index of geometry.indices) placed.indices.push(index + offset)
+    merged.set(entry.name, placed)
+    fmaIndex[slug(entry.name)] = { fma: placed.fma, bp3d: placed.fileId, name: entry.name.toLowerCase() }
+  }
+
+  for (const [name, geometry] of merged) {
+    const material = document
+      .createMaterial(name)
+      .setDoubleSided(true)
+      .setMetallicFactor(0)
+      .setRoughnessFactor(0.55)
+      .setBaseColorFactor(colorFor(name))
+    const parent = document.createNode(name)
+    scene.addChild(parent)
+    const position = document.createAccessor().setType('VEC3').setArray(new Float32Array(geometry.positions)).setBuffer(buffer)
+    const normal = document.createAccessor().setType('VEC3').setArray(new Float32Array(geometry.normals)).setBuffer(buffer)
+    const index = document.createAccessor().setType('SCALAR').setArray(new Uint32Array(geometry.indices)).setBuffer(buffer)
+    const primitive = document
+      .createPrimitive()
+      .setAttribute('POSITION', position)
+      .setAttribute('NORMAL', normal)
+      .setIndices(index)
+      .setMaterial(material)
+    parent.addChild(document.createNode(name).setMesh(document.createMesh(name).addPrimitive(primitive)))
+  }
+
+  await document.transform(prune(), draco({ method: 'edgebreaker' }))
+  const outDir = resolve(root, 'public/models/hd')
+  mkdirSync(outDir, { recursive: true })
+  const outPath = resolve(outDir, region.out)
+  await io.write(outPath, document)
+  const existing = JSON.parse(readFileSync(resolve(outDir, 'fma.json'), 'utf8'))
+  writeFileSync(resolve(outDir, 'fma.json'), JSON.stringify({ ...existing, ...fmaIndex }, null, 2))
+  console.log(`torso: ${merged.size} organs from ${files.length} files -> ${outPath}`)
+}
+
 async function main() {
   const regionId = process.argv[2]
   const zipPath = process.argv[3]
   const region = REGIONS[regionId]
   if (!region || !zipPath) {
-    throw new Error('Usage: node scripts/build-bp3d-region.mjs <heart|brain> <zip>')
+    throw new Error('Usage: node scripts/build-bp3d-region.mjs <heart|brain|torso> <zip>')
+  }
+  if (region.organs) {
+    await buildMergedOrgans(region, zipPath)
+    return
   }
   const wanted = new Set(region.include)
   const matches = []

@@ -36,7 +36,7 @@ export function CompareList({ kind, comparisons, activeId, onKind, onSelect }: C
         </ul>
       ) : (
         <p className="catalog-note list-copy">
-          The drill highlights one side of a pair in the current pack. Full body, Upper limb, Skull, and Neuro have
+          The drill highlights one side of a pair in the current pack. Full body, Upper limb, Lower limb, Skull, and Neuro have
           left/right structures.
         </p>
       )}
@@ -105,7 +105,7 @@ export function LateralityIdle({ pairCount, onStart }: LateralityIdleProps) {
       <p className="catalog-note">
         {pairCount
           ? `${pairCount} sides can be asked in this pack. The answer is recorded in the review deck.`
-          : 'This pack has no left/right pair. Switch to Full body, Upper limb, Skull, or Neuro.'}
+          : 'This pack has no left/right pair. Switch to Full body, Upper limb, Lower limb, Skull, or Neuro.'}
       </p>
       <button type="button" className="explain" onClick={onStart} disabled={!pairCount}>
         Start drill

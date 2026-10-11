@@ -93,7 +93,7 @@ function sided(base: string, side: 'left' | 'right' | 'mid'): string | null {
 /** Map an Open3Dmodel mesh onto the catalog ids for the pack that is open. */
 export function catalogIdForRegion(
   sourceName: string,
-  region: 'upper-limb' | 'skull' | 'heart' | 'neuro',
+  region: 'upper-limb' | 'lower-limb' | 'skull' | 'heart' | 'neuro' | 'full',
   system: 'bone' | 'muscle' | 'vessel' | 'nerve' | 'fascia' | 'organ' | 'skin',
 ): string | null {
   const name = sourceName.toLowerCase().replace(/\.(r|l)\.?$/i, '').replace(/ (left|right)$/i, '').trim()
@@ -114,6 +114,28 @@ export function catalogIdForRegion(
     }
     if (system === 'vessel' && name.includes('brachial artery')) return sided('ul_brachial_artery', side)
     if (system === 'nerve' && name.includes('median nerve')) return sided('ul_median_nerve', side)
+    return null
+  }
+
+  if (region === 'lower-limb') {
+    if (system === 'bone') {
+      if (name.startsWith('hip bone')) return sided('ll_hip', side)
+      if (name.startsWith('femur')) return sided('ll_femur', side)
+      if (name.startsWith('patella')) return sided('ll_patella', side)
+      if (name.startsWith('tibia')) return sided('ll_tibia', side)
+      if (name.startsWith('fibula')) return sided('ll_fibula', side)
+    }
+    if (system === 'muscle') {
+      if (name.includes('gluteus maximus')) return sided('ll_gluteus_maximus', side)
+      if (name.includes('rectus femoris') || name.includes('vastus') || name.includes('quadriceps')) {
+        return sided('ll_quadriceps', side)
+      }
+      if (name.includes('gastrocnemius')) return sided('ll_gastrocnemius', side)
+    }
+    if (system === 'vessel' && name.includes('femoral artery') && !name.includes('circumflex') && !name.includes('deep')) {
+      return sided('ll_femoral_artery', side)
+    }
+    if (system === 'nerve' && name.startsWith('sciatic nerve')) return sided('ll_sciatic_nerve', side)
     return null
   }
 
@@ -152,6 +174,26 @@ export function catalogIdForRegion(
     ) {
       return 'nv_cerebrum'
     }
+    return null
+  }
+
+  if (region === 'full') {
+    if (name.includes('deltoid')) return sided('deltoid', side)
+    if (name.includes('pectoralis major')) return 'pectoralis_major'
+    if (name.includes('biceps')) return sided('biceps', side)
+    if (name.includes('rectus abdominal') || name.includes('rectus abdominis')) return 'rectus_abdominis'
+    if (name.includes('vastus') || name.includes('rectus femoris') || name.includes('quadriceps')) {
+      return sided('quadriceps', side)
+    }
+    if (name.includes('gastrocnemius')) return sided('gastrocnemius', side)
+    if (name.includes('right lung')) return 'lung_right'
+    if (name.includes('left lung')) return 'lung_left'
+    if (name.includes('liver')) return 'liver'
+    if (name.includes('stomach')) return 'stomach'
+    if (name.includes('left kidney')) return 'kidney_left'
+    if (name.includes('right kidney')) return 'kidney_right'
+    if (name.includes('heart')) return 'heart'
+    if (name.includes('intestine')) return 'small_intestine'
     return null
   }
 

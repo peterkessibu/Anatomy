@@ -3,9 +3,10 @@ import { catalog } from '../catalog.ts'
 import heart from '../data/heart-vessels.json'
 import neuro from '../data/neuro.json'
 import skull from '../data/skull-pack.json'
+import lowerLimb from '../data/lower-limb.json'
 import upperLimb from '../data/upper-limb.json'
 
-export type PackId = 'full' | 'upper-limb' | 'heart' | 'skull' | 'neuro'
+export type PackId = 'full' | 'upper-limb' | 'lower-limb' | 'heart' | 'skull' | 'neuro'
 
 export type CameraFrame = {
   position: [number, number, number]
@@ -51,7 +52,7 @@ export const packs: Pack[] = [
   makePack(
     'full',
     'Full body',
-    'Whole schematic mannequin',
+    'Skeleton, muscles, and organs',
     '/models/schematic-anatomy.glb',
     { position: [0.85, 1.15, 3.45], target: [0, 0.9, 0], minDistance: 1.4, maxDistance: 8 },
     catalog,
@@ -63,6 +64,14 @@ export const packs: Pack[] = [
     '/models/schematic-upper-limb.glb',
     { position: [0.2, 1.05, 2.25], target: [0, 0.98, 0], minDistance: 0.75, maxDistance: 5 },
     asStructures(upperLimb),
+  ),
+  makePack(
+    'lower-limb',
+    'Lower limb',
+    'Hip to ankle',
+    '/models/schematic-lower-limb.glb',
+    { position: [0.4, 0.85, 2.2], target: [0, 0.78, 0], minDistance: 0.7, maxDistance: 5 },
+    asStructures(lowerLimb),
   ),
   makePack(
     'heart',
@@ -93,9 +102,10 @@ export const packs: Pack[] = [
 export const packById: Record<PackId, Pack> = {
   full: packs[0]!,
   'upper-limb': packs[1]!,
-  heart: packs[2]!,
-  skull: packs[3]!,
-  neuro: packs[4]!,
+  'lower-limb': packs[2]!,
+  heart: packs[3]!,
+  skull: packs[4]!,
+  neuro: packs[5]!,
 }
 
 export function isPackId(value: string): value is PackId {

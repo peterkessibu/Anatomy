@@ -9,7 +9,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { NodeIO } from '@gltf-transform/core'
@@ -36,6 +36,21 @@ const SOURCES = [
     zipName: 'overview-colored-skull-glb.zip',
     url: 'https://caskanatomy.info/open3dmodelfiles/overview-colored-skull/overview-colored-skull-glb.zip',
     note: '7 July 2025 coloured skull. Bones_right is mirrored at runtime.',
+  },
+  {
+    id: 'lower-limb',
+    outName: 'lower-limb.glb',
+    zipName: 'lower-limb-glb.zip',
+    url: 'https://caskanatomy.info/open3dmodelfiles/lower-limb/lower-limb-glb.zip',
+    note: 'Open3Dmodel lower limb. Right side only; the app mirrors it. Same frame as the overview skeleton.',
+  },
+  {
+    id: 'torso-muscles',
+    outName: 'torso-muscles.glb',
+    zipName: 'muscles-thorax-abdomen.glb',
+    url: 'https://caskanatomy.info/open3dviewer/3dmodels/muscles-thorax-abdomen/muscles-thorax-abdomen.glb',
+    raw: true,
+    note: 'Open3Dmodel thorax, abdomen, and back muscles in the overview-skeleton frame. Paired muscles are mirrored at runtime.',
   },
 ]
 
@@ -134,11 +149,20 @@ async function main() {
   const fmaIndex = {}
   const manifest = []
 
-  for (const source of SOURCES) {
+  const only = new Set(
+    (process.env.HD_ONLY ?? '')
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean),
+  )
+  const sources = only.size ? SOURCES.filter((source) => only.has(source.id)) : SOURCES
+
+  for (const source of sources) {
     process.stdout.write(`Fetching ${source.id}… `)
-    const zipBytes = await download(source.url)
-    writeFileSync(resolve(cacheDir, source.zipName), zipBytes)
-    const original = extractGlb(zipBytes)
+    const cached = resolve(cacheDir, source.zipName)
+    const zipBytes = existsSync(cached) && statSync(cached).size > 1000 ? readFileSync(cached) : await download(source.url)
+    writeFileSync(cached, zipBytes)
+    const original = source.raw ? zipBytes : extractGlb(zipBytes)
     console.log(`${(original.length / 1e6).toFixed(1)} MB unpacked`)
 
     for (const entry of glbNodeNames(original)) {
@@ -187,16 +211,22 @@ async function main() {
     )
   }
 
-  writeFileSync(resolve(outDir, 'fma.json'), JSON.stringify(fmaIndex, null, 2))
+  const fmaPath = resolve(outDir, 'fma.json')
+  const manifestPath = resolve(outDir, 'manifest.json')
+  const previousFma = existsSync(fmaPath) ? JSON.parse(readFileSync(fmaPath, 'utf8')) : {}
+  const previousManifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : { models: [] }
+  const byId = new Map((previousManifest.models ?? []).map((model) => [model.id, model]))
+  for (const model of manifest) byId.set(model.id, model)
+  writeFileSync(fmaPath, JSON.stringify({ ...previousFma, ...fmaIndex }, null, 2))
   writeFileSync(
-    resolve(outDir, 'manifest.json'),
+    manifestPath,
     JSON.stringify(
       {
         generatedBy: 'scripts/prepare-hd-models.mjs',
         license: 'CC BY-SA 4.0',
         attribution:
           'Open3Dmodel (CC BY-SA 4.0), based on Z-Anatomy (CC BY-SA 4.0) and BodyParts3D (Database Center for Life Science). FMA ids joined from isa_parts_list.txt.',
-        models: manifest,
+        models: [...byId.values()],
       },
       null,
       2,

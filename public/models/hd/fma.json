@@ -868,5 +868,490 @@
     "fma": "FMA70703",
     "bp3d": "FJ1840",
     "name": "posterior part of superior temporal gyrus"
+  },
+  "anterior_tibial_artery_r": {
+    "fma": "FMA43894",
+    "bp3d": "BP6071",
+    "name": "anterior tibial artery"
+  },
+  "anterior_tibial_recurrent_artery_r": {
+    "fma": "FMA43902",
+    "bp3d": "BP6056",
+    "name": "anterior tibial recurrent artery"
+  },
+  "arcuate_artery_r": {
+    "fma": "FMA44594",
+    "bp3d": "BP6053",
+    "name": "arcuate artery"
+  },
+  "deep_plantar_artery_r": {
+    "fma": "FMA69513",
+    "bp3d": "BP6011",
+    "name": "deep plantar artery"
+  },
+  "descending_branch_of_lateral_circumflex_femoral_artery_r": {
+    "fma": "FMA20805",
+    "bp3d": "BP6041",
+    "name": "descending branch of lateral circumflex femoral artery"
+  },
+  "descending_genicular_artery_r": {
+    "fma": "FMA22506",
+    "bp3d": "BP6037",
+    "name": "descending genicular artery"
+  },
+  "femoral_artery_r": {
+    "fma": "FMA70248",
+    "bp3d": "BP6080",
+    "name": "femoral artery"
+  },
+  "inferior_lateral_genicular_artery_r": {
+    "fma": "FMA43888",
+    "bp3d": "BP6147",
+    "name": "inferior lateral genicular artery"
+  },
+  "inferior_medial_genicular_artery_r": {
+    "fma": "FMA43889",
+    "bp3d": "BP6144",
+    "name": "inferior medial genicular artery"
+  },
+  "lateral_circumflex_femoral_artery_r": {
+    "fma": "FMA20798",
+    "bp3d": "BP6034",
+    "name": "lateral circumflex femoral artery"
+  },
+  "lateral_plantar_artery_r": {
+    "fma": "FMA43926",
+    "bp3d": "BP6064",
+    "name": "lateral plantar artery"
+  },
+  "lateral_tarsal_artery_r": {
+    "fma": "FMA44595",
+    "bp3d": "BP6050",
+    "name": "lateral tarsal artery"
+  },
+  "medial_plantar_artery_r": {
+    "fma": "FMA43925",
+    "bp3d": "BP6061",
+    "name": "medial plantar artery"
+  },
+  "middle_genicular_artery_r": {
+    "fma": "FMA22536",
+    "bp3d": "BP6083",
+    "name": "middle genicular artery"
+  },
+  "popliteal_artery_r": {
+    "fma": "FMA77155",
+    "bp3d": "BP6077",
+    "name": "popliteal artery"
+  },
+  "posterior_tibial_artery_r": {
+    "fma": "FMA43895",
+    "bp3d": "BP6074",
+    "name": "posterior tibial artery"
+  },
+  "superficial_epigastric_artery_r": {
+    "fma": "FMA20734",
+    "bp3d": "BP10262",
+    "name": "superficial epigastric artery"
+  },
+  "superior_lateral_genicular_artery_r": {
+    "fma": "FMA22585",
+    "bp3d": "BP6154",
+    "name": "superior lateral genicular artery"
+  },
+  "superior_medial_genicular_artery_r": {
+    "fma": "FMA22584",
+    "bp3d": "BP6151",
+    "name": "superior medial genicular artery"
+  },
+  "calcaneus_r": {
+    "fma": "FMA24496",
+    "bp3d": "BP8534",
+    "name": "calcaneus"
+  },
+  "cuboid_bone_r": {
+    "fma": "FMA24527",
+    "bp3d": "BP8539",
+    "name": "cuboid bone"
+  },
+  "femur_r": {
+    "fma": "FMA9611",
+    "bp3d": "BP8921",
+    "name": "femur"
+  },
+  "fibula_r": {
+    "fma": "FMA24479",
+    "bp3d": "BP8010",
+    "name": "fibula"
+  },
+  "fifth_metatarsal_bone_r": {
+    "fma": "FMA24506",
+    "bp3d": "BP7913",
+    "name": "fifth metatarsal bone"
+  },
+  "first_metatarsal_bone_r": {
+    "fma": "FMA24502",
+    "bp3d": "BP8161",
+    "name": "first metatarsal bone"
+  },
+  "fourth_metatarsal_bone_r": {
+    "fma": "FMA24505",
+    "bp3d": "BP8512",
+    "name": "fourth metatarsal bone"
+  },
+  "hip_bone_r": {
+    "fma": "FMA16585",
+    "bp3d": "BP8769",
+    "name": "hip bone"
+  },
+  "intermediate_cuneiform_bone_r": {
+    "fma": "FMA24519",
+    "bp3d": "BP8521",
+    "name": "intermediate cuneiform bone"
+  },
+  "lateral_cuneiform_bone_r": {
+    "fma": "FMA24520",
+    "bp3d": "BP8348",
+    "name": "lateral cuneiform bone"
+  },
+  "medial_cuneiform_bone_r": {
+    "fma": "FMA24518",
+    "bp3d": "BP8775",
+    "name": "medial cuneiform bone"
+  },
+  "patella_r": {
+    "fma": "FMA24485",
+    "bp3d": "BP8379",
+    "name": "patella"
+  },
+  "second_metatarsal_bone_r": {
+    "fma": "FMA24503",
+    "bp3d": "BP8628",
+    "name": "second metatarsal bone"
+  },
+  "talus_r": {
+    "fma": "FMA9708",
+    "bp3d": "BP8034",
+    "name": "talus"
+  },
+  "third_metatarsal_bone_r": {
+    "fma": "FMA24504",
+    "bp3d": "BP8803",
+    "name": "third metatarsal bone"
+  },
+  "tibia_r": {
+    "fma": "FMA24476",
+    "bp3d": "BP8032",
+    "name": "tibia"
+  },
+  "iliotibial_tract_r": {
+    "fma": "FMA51048",
+    "bp3d": "BP8857",
+    "name": "iliotibial tract"
+  },
+  "interosseous_membrane_of_leg_r": {
+    "fma": "FMA35187",
+    "bp3d": "BP8482",
+    "name": "interosseous membrane of leg"
+  },
+  "long_plantar_ligament_r": {
+    "fma": "FMA44248",
+    "bp3d": "BP9274",
+    "name": "long plantar ligament"
+  },
+  "abductor_digiti_minimi_of_foot_r": {
+    "fma": "FMA37451",
+    "bp3d": "BP9183",
+    "name": "abductor digiti minimi of foot"
+  },
+  "abductor_hallucis_r": {
+    "fma": "FMA37448",
+    "bp3d": "BP9194",
+    "name": "abductor hallucis"
+  },
+  "adductor_brevis_r": {
+    "fma": "FMA22442",
+    "bp3d": "BP9100",
+    "name": "adductor brevis"
+  },
+  "adductor_longus_r": {
+    "fma": "FMA22441",
+    "bp3d": "BP8605",
+    "name": "adductor longus"
+  },
+  "adductor_magnus_r": {
+    "fma": "FMA22443",
+    "bp3d": "BP8973",
+    "name": "adductor magnus"
+  },
+  "calcaneal_tendon_r": {
+    "fma": "FMA51061",
+    "bp3d": "BP8740",
+    "name": "calcaneal tendon"
+  },
+  "extensor_digitorum_longus_r": {
+    "fma": "FMA22534",
+    "bp3d": "BP8163",
+    "name": "extensor digitorum longus"
+  },
+  "extensor_hallucis_brevis_r": {
+    "fma": "FMA51141",
+    "bp3d": "BP8119",
+    "name": "extensor hallucis brevis"
+  },
+  "extensor_hallucis_longus_r": {
+    "fma": "FMA22533",
+    "bp3d": "BP7859",
+    "name": "extensor hallucis longus"
+  },
+  "flexor_digiti_minimi_brevis_of_foot_r": {
+    "fma": "FMA37455",
+    "bp3d": "BP8066",
+    "name": "flexor digiti minimi brevis of foot"
+  },
+  "flexor_digitorum_brevis_r": {
+    "fma": "FMA37450",
+    "bp3d": "BP9216",
+    "name": "flexor digitorum brevis"
+  },
+  "flexor_digitorum_longus_r": {
+    "fma": "FMA51071",
+    "bp3d": "BP8889",
+    "name": "flexor digitorum longus"
+  },
+  "flexor_hallucis_longus_r": {
+    "fma": "FMA22593",
+    "bp3d": "BP7950",
+    "name": "flexor hallucis longus"
+  },
+  "lateral_head_of_flexor_hallucis_brevis_r": {
+    "fma": "FMA45970",
+    "bp3d": "BP8362",
+    "name": "lateral head of flexor hallucis brevis"
+  },
+  "lateral_head_of_gastrocnemius_r": {
+    "fma": "FMA45959",
+    "bp3d": "BP7940",
+    "name": "lateral head of gastrocnemius"
+  },
+  "long_head_of_biceps_femoris_r": {
+    "fma": "FMA45887",
+    "bp3d": "BP8332",
+    "name": "long head of biceps femoris"
+  },
+  "medial_head_of_flexor_hallucis_brevis_r": {
+    "fma": "FMA45969",
+    "bp3d": "BP8946",
+    "name": "medial head of flexor hallucis brevis"
+  },
+  "medial_head_of_gastrocnemius_r": {
+    "fma": "FMA45956",
+    "bp3d": "BP9218",
+    "name": "medial head of gastrocnemius"
+  },
+  "oblique_head_of_adductor_hallucis_r": {
+    "fma": "FMA46014",
+    "bp3d": "BP8543",
+    "name": "oblique head of adductor hallucis"
+  },
+  "obturator_externus_r": {
+    "fma": "FMA22299",
+    "bp3d": "BP8507",
+    "name": "obturator externus"
+  },
+  "obturator_internus_r": {
+    "fma": "FMA22298",
+    "bp3d": "BP7987",
+    "name": "obturator internus"
+  },
+  "psoas_major_r": {
+    "fma": "FMA18060",
+    "bp3d": "BP8374",
+    "name": "psoas major"
+  },
+  "rectus_femoris_r": {
+    "fma": "FMA22430",
+    "bp3d": "BP8095",
+    "name": "rectus femoris"
+  },
+  "short_head_of_biceps_femoris_r": {
+    "fma": "FMA45890",
+    "bp3d": "BP8617",
+    "name": "short head of biceps femoris"
+  },
+  "tensor_fasciae_latae_r": {
+    "fma": "FMA22423",
+    "bp3d": "BP9185",
+    "name": "tensor fasciae latae"
+  },
+  "transverse_head_of_adductor_hallucis_r": {
+    "fma": "FMA46015",
+    "bp3d": "BP8395",
+    "name": "transverse head of adductor hallucis"
+  },
+  "anterior_tibial_vein_r": {
+    "fma": "FMA44331",
+    "bp3d": "BP5848",
+    "name": "anterior tibial vein"
+  },
+  "deep_femoral_vein_r": {
+    "fma": "FMA51041",
+    "bp3d": "BP5872",
+    "name": "deep femoral vein"
+  },
+  "dorsal_venous_arch_of_foot_r": {
+    "fma": "FMA44356",
+    "bp3d": "BP5890",
+    "name": "dorsal venous arch of foot"
+  },
+  "femoral_vein_r": {
+    "fma": "FMA21185",
+    "bp3d": "BP5878",
+    "name": "femoral vein"
+  },
+  "fibular_vein_r": {
+    "fma": "FMA44558",
+    "bp3d": "BP5857",
+    "name": "fibular vein"
+  },
+  "great_saphenous_vein_r": {
+    "fma": "FMA21376",
+    "bp3d": "BP5869",
+    "name": "great saphenous vein"
+  },
+  "lateral_circumflex_femoral_vein_r": {
+    "fma": "FMA44326",
+    "bp3d": "BP5866",
+    "name": "lateral circumflex femoral vein"
+  },
+  "medial_circumflex_femoral_vein_r": {
+    "fma": "FMA44325",
+    "bp3d": "BP5863",
+    "name": "medial circumflex femoral vein"
+  },
+  "popliteal_vein_r": {
+    "fma": "FMA44327",
+    "bp3d": "BP5860",
+    "name": "popliteal vein"
+  },
+  "posterior_tibial_vein_r": {
+    "fma": "FMA44332",
+    "bp3d": "BP5845",
+    "name": "posterior tibial vein"
+  },
+  "small_saphenous_vein_r": {
+    "fma": "FMA44333",
+    "bp3d": "BP5851",
+    "name": "small saphenous vein"
+  },
+  "superficial_epigastric_vein_r": {
+    "fma": "FMA44318",
+    "bp3d": "BP5840",
+    "name": "superficial epigastric vein"
+  },
+  "clavicle": {
+    "fma": "FMA13321",
+    "bp3d": "BP8842",
+    "name": "clavicle"
+  },
+  "hip_bone": {
+    "fma": "FMA16585",
+    "bp3d": "BP8769",
+    "name": "hip bone"
+  },
+  "humerus": {
+    "fma": "FMA13303",
+    "bp3d": "BP9192",
+    "name": "humerus"
+  },
+  "scapula": {
+    "fma": "FMA13394",
+    "bp3d": "BP9102",
+    "name": "scapula"
+  },
+  "costal_cartilage": {
+    "fma": "FMA7591",
+    "bp3d": "BP7870",
+    "name": "costal cartilage"
+  },
+  "diaphragm": {
+    "fma": "FMA13295",
+    "bp3d": "BP8798",
+    "name": "diaphragm"
+  },
+  "pectoralis_minor_r": {
+    "fma": "FMA13109",
+    "bp3d": "BP9039",
+    "name": "pectoralis minor"
+  },
+  "linea_alba": {
+    "fma": "FMA11336",
+    "bp3d": "BP6616",
+    "name": "linea alba"
+  },
+  "esophagus": {
+    "fma": "FMA7131",
+    "bp3d": "FJ2563",
+    "name": "esophagus"
+  },
+  "stomach": {
+    "fma": "FMA7148",
+    "bp3d": "FJ2564",
+    "name": "stomach"
+  },
+  "liver": {
+    "fma": "FMA7197",
+    "bp3d": "FJ1913",
+    "name": "liver"
+  },
+  "pancreas": {
+    "fma": "FMA7198",
+    "bp3d": "FJ1895",
+    "name": "pancreas"
+  },
+  "small_intestine": {
+    "fma": "FMA7200",
+    "bp3d": "FJ2573",
+    "name": "small intestine"
+  },
+  "large_intestine": {
+    "fma": "FMA7201",
+    "bp3d": "FJ2566",
+    "name": "large intestine"
+  },
+  "gallbladder": {
+    "fma": "FMA7202",
+    "bp3d": "FJ2817",
+    "name": "gallbladder"
+  },
+  "right_kidney": {
+    "fma": "FMA7204",
+    "bp3d": "FJ3147",
+    "name": "right kidney"
+  },
+  "left_kidney": {
+    "fma": "FMA7205",
+    "bp3d": "FJ3145",
+    "name": "left kidney"
+  },
+  "right_lung": {
+    "fma": "FMA7333",
+    "bp3d": "FJ2041",
+    "name": "right lung"
+  },
+  "left_lung": {
+    "fma": "FMA7370",
+    "bp3d": "FJ2441",
+    "name": "left lung"
+  },
+  "trachea": {
+    "fma": "FMA7394",
+    "bp3d": "FJ2541",
+    "name": "trachea"
+  },
+  "heart": {
+    "fma": "FMA73703",
+    "bp3d": "FJ2419",
+    "name": "heart"
   }
 }

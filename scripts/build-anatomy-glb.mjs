@@ -24,11 +24,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const readJson = (path) => JSON.parse(readFileSync(resolve(root, path), 'utf8'))
 
 const SYSTEMS = new Set(['bone', 'muscle', 'organ', 'skin', 'fascia', 'vessel', 'nerve'])
-const PACKS = new Set(['full', 'upper-limb', 'heart', 'skull', 'neuro'])
+const PACKS = new Set(['full', 'upper-limb', 'lower-limb', 'heart', 'skull', 'neuro'])
 
 const catalogs = {
   full: readJson('src/data/catalog.json'),
   'upper-limb': readJson('src/data/upper-limb.json'),
+  'lower-limb': readJson('src/data/lower-limb.json'),
   heart: readJson('src/data/heart-vessels.json'),
   skull: readJson('src/data/skull-pack.json'),
   neuro: readJson('src/data/neuro.json'),
@@ -158,6 +159,27 @@ function limbSide(sign) {
   ]
 }
 
+function lowerLimbSide(sign) {
+  const prefix = sign < 0 ? 'right' : 'left'
+  const hip = [sign * 0.16, 1.38, 0]
+  const knee = [sign * 0.18, 0.78, 0.04]
+  const ankle = [sign * 0.16, 0.18, 0.02]
+  return [
+    ellipsoid(`ll_hip_${prefix}`, add(hip, [0, 0.02, -0.02]), [0.09, 0.1, 0.07], BONE),
+    segment(`ll_femur_${prefix}`, hip, knee, 0.036, BONE),
+    ellipsoid(`ll_patella_${prefix}`, add(knee, [0, 0.02, 0.06]), [0.03, 0.034, 0.018], BONE),
+    segment(`ll_tibia_${prefix}`, add(knee, [sign * 0.01, -0.02, 0.01]), add(ankle, [sign * 0.008, 0, 0.01]), 0.024, BONE),
+    segment(`ll_fibula_${prefix}`, add(knee, [sign * 0.04, -0.08, -0.01]), add(ankle, [sign * 0.035, 0.02, -0.008]), 0.012, BONE),
+    ellipsoid(`ll_gluteus_maximus_${prefix}`, add(hip, [sign * 0.02, 0.02, -0.06]), [0.09, 0.1, 0.06], MUSCLE),
+    segment(`ll_quadriceps_${prefix}`, add(lerp(hip, knee, 0.15), [sign * 0.01, 0, 0.05]), add(lerp(hip, knee, 0.82), [0, 0, 0.055]), 0.042, MUSCLE),
+    segment(`ll_gastrocnemius_${prefix}`, add(lerp(knee, ankle, 0.12), [0, 0, -0.045]), add(lerp(knee, ankle, 0.72), [0, 0, -0.04]), 0.034, [0.7, 0.32, 0.36]),
+    segment(`ll_femoral_artery_${prefix}`, add(lerp(hip, knee, 0.2), [sign * -0.02, 0, 0.02]), add(lerp(hip, knee, 0.85), [sign * -0.01, 0, 0.02]), 0.01, ARTERY),
+    segment(`ll_sciatic_nerve_${prefix}`, add(lerp(hip, knee, 0.15), [0, 0, -0.03]), add(lerp(hip, knee, 0.9), [sign * 0.01, 0, -0.02]), 0.01, NERVE),
+    segment(`ll_skin_${prefix}`, add(hip, [0, -0.02, 0]), ankle, 0.08, SKIN, 0.8),
+    segment(`ll_fascia_${prefix}`, add(hip, [0, -0.02, 0]), add(ankle, [0, 0.08, 0]), 0.064, FASCIA, 0.52),
+  ]
+}
+
 function heartParts() {
   return [
     ellipsoid('hv_right_atrium', [-0.09, 0.78, 0.04], [0.09, 0.075, 0.07], [0.58, 0.24, 0.32]),
@@ -214,6 +236,7 @@ function neuroParts() {
 const models = {
   full: fullBodyParts(),
   'upper-limb': [...limbSide(-1), ...limbSide(1), pedestal([0, 0.02, 0], 0.72)],
+  'lower-limb': [...lowerLimbSide(-1), ...lowerLimbSide(1), pedestal([0, 0.02, 0], 0.55)],
   heart: heartParts(),
   skull: skullParts(),
   neuro: neuroParts(),
@@ -222,6 +245,7 @@ const models = {
 const files = {
   full: 'public/models/schematic-anatomy.glb',
   'upper-limb': 'public/models/schematic-upper-limb.glb',
+  'lower-limb': 'public/models/schematic-lower-limb.glb',
   heart: 'public/models/schematic-heart.glb',
   skull: 'public/models/schematic-skull.glb',
   neuro: 'public/models/schematic-neuro.glb',

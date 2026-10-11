@@ -17,11 +17,11 @@ function localPosition(object: Object3D): Vector3 {
  * Each FMA or registry part gets one offset, from the body center toward that part.
  * Meshes that share a key move together. The offset is stored in parent-local space.
  */
-export function assignExplodeVectors(root: Object3D, keyFor: (mesh: Mesh) => string) {
+export function assignExplodeVectors(root: Object3D, keyFor: (mesh: Mesh) => string, origin?: Vector3) {
   root.updateMatrixWorld(true)
   box.setFromObject(root)
   box.getCenter(rootCenter)
-  const origin = rootCenter.clone()
+  const originPoint = origin ? origin.clone() : rootCenter.clone()
 
   const groups = new Map<string, Mesh[]>()
   root.traverse((object) => {
@@ -40,15 +40,15 @@ export function assignExplodeVectors(root: Object3D, keyFor: (mesh: Mesh) => str
       accum.add(center)
     }
     accum.multiplyScalar(1 / meshes.length)
-    const offset = accum.sub(origin)
+    const offset = accum.sub(originPoint)
     const length = offset.length()
     if (length < 1e-4) offset.set(0, 0.35, 0)
     else offset.normalize().multiplyScalar(Math.min(1.05, Math.max(0.34, length * 0.9)))
 
     for (const mesh of meshes) {
       const parent = mesh.parent ?? root
-      const start = parent.worldToLocal(origin.clone())
-      const end = parent.worldToLocal(origin.clone().add(offset))
+      const start = parent.worldToLocal(originPoint.clone())
+      const end = parent.worldToLocal(originPoint.clone().add(offset))
       mesh.userData.restPosition = localPosition(mesh)
       mesh.userData.explodeDir = end.sub(start)
     }

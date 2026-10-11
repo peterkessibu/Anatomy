@@ -38,6 +38,14 @@ FMA ids in `public/models/hd/fma.json` come from the BodyParts3D concept table `
 
 `public/models/hd/brain.glb` is built the same way for the Neuro pack. It includes the cerebral gyri (frontal, parietal, temporal, occipital, and insular), cerebellar hemispheres, midbrain, pons, medulla, corpus callosum, thalami, hypothalami, the lateral, third, and fourth ventricles, and both optic nerves. The 99% element set has no spinal-cord surface (only the central canal) and no dura. Dura and the scalp stay on the schematic meshes for the Fascia and Skin layers. The cord capsule is not drawn on All, so it does not sit in front of the real brain. Same CC BY 4.0 BodyParts3D credit.
 
+### Lower limb and full-body muscles
+
+`public/models/hd/lower-limb.glb` is the Open3Dmodel lower limb (CC BY-SA 4.0), from [lower-limb-glb.zip](https://caskanatomy.info/open3dmodelfiles/lower-limb/lower-limb-glb.zip). `public/models/hd/torso-muscles.glb` is the Open3Dmodel thorax and abdomen muscle model, from the [Open3D viewer file](https://caskanatomy.info/open3dviewer/3dmodels/muscles-thorax-abdomen/muscles-thorax-abdomen.glb). Both sit in the same frame as the overview skeleton. The app mirrors right-side meshes. Each file has a meshoptimizer LOD. Same CC BY-SA 4.0 terms as the skeleton.
+
+### Thoracic and abdominal organs
+
+`public/models/hd/torso-organs.glb` is built from the BodyParts3D PART-OF 99% OBJ archive (`partof_BP3D_4.0_obj_99.zip`) by `scripts/build-bp3d-region.mjs`. It merges the lung lobes, the heart wall, the liver, stomach, kidneys, pancreas, gallbladder, intestines, trachea, and esophagus, then places them in the Open3Dmodel skeleton frame. The 99% set has no spleen surface, so that capsule is not drawn once the organ mesh has loaded. Same CC BY 4.0 BodyParts3D credit. The OBJ zip is not committed.
+
 The published GLB stores unpaired midline bones in `Bones`, and paired bones and costal cartilages in `Bones_right` and `Cartilages_right`. The Open3D viewer mirrors those right-side groups across X = 0. This app does the same after load, then centers the result, scales it to 1.8 units tall, and places the feet on y = 0. That runtime mirror is an adaptation of the CC BY-SA model. Keep this attribution with any redistribution, and license adaptations under CC BY-SA 4.0.
 
 ### Upstream anatomy data
