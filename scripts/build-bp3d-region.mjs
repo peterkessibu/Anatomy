@@ -3,6 +3,10 @@
  *
  * The zip stays in tmp/hd-source (gitignored). Pass its path:
  *   node scripts/build-bp3d-region.mjs heart /tmp/hd-src/isa_BP3D_4.0_obj_99.zip
+ *
+ * Torso can also merge BodyParts3D 3.0 95% OBJs that the 99% archive lacks.
+ * Pass the directory of those files (default /tmp/bp95):
+ *   node scripts/build-bp3d-region.mjs torso /tmp/hd-src/partof_BP3D_4.0_obj_99.zip /tmp/bp95
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -144,6 +148,11 @@ const REGIONS = {
       { name: 'Trachea', sources: ['trachea'] },
       { name: 'Esophagus', sources: ['esophagus'] },
     ],
+    // BodyParts3D 3.0 95% surfaces missing from the 99% PART-OF archive.
+    // `group` is the parent name the app uses to pick a system. It defaults to the mesh name.
+    extras: [
+      { name: 'Spleen', file: 'FMA7196.obj', fma: 'FMA7196' },
+    ],
   },
 }
 
@@ -183,6 +192,7 @@ function colorFor(group) {
   if (group === 'Stomach' || group === 'Esophagus') return [0.8, 0.5, 0.42, 1]
   if (group.includes('intestine')) return [0.78, 0.46, 0.4, 1]
   if (group === 'Pancreas') return [0.84, 0.72, 0.48, 1]
+  if (group === 'Spleen') return [0.42, 0.16, 0.28, 1]
   return [0.76, 0.28, 0.3, 1]
 }
 
@@ -322,6 +332,43 @@ async function buildMergedOrgans(region, zipPath) {
     fmaIndex[slug(entry.name)] = { fma: placed.fma, bp3d: placed.fileId, name: entry.name.toLowerCase() }
   }
 
+  const extrasDir = process.argv[4] || process.env.BP3D95 || '/tmp/bp95'
+  for (const extra of region.extras ?? []) {
+    const objPath = resolve(extrasDir, extra.file)
+    const text = readFileSync(objPath, 'utf8')
+    const geometry = parseObj(text)
+    if (geometry.positions.length < 9 || geometry.indices.length < 3) {
+      throw new Error(`Extra mesh ${extra.name} has no triangles`)
+    }
+    const placed = {
+      positions: [],
+      normals: [],
+      indices: [],
+      fma: extra.fma,
+      fileId: extra.fma,
+      group: extra.group || extra.name,
+    }
+    for (let index = 0; index < geometry.positions.length; index += 3) {
+      const [x, y, z] = placeOrganVertex(
+        geometry.positions[index],
+        geometry.positions[index + 1],
+        geometry.positions[index + 2],
+      )
+      placed.positions.push(x, y, z)
+      const [nx, ny, nz] = placeOrganNormal(
+        geometry.normals[index],
+        geometry.normals[index + 1],
+        geometry.normals[index + 2],
+      )
+      placed.normals.push(nx, ny, nz)
+    }
+    for (const index of geometry.indices) placed.indices.push(index)
+    merged.set(extra.name, placed)
+    fmaIndex[slug(extra.name)] = { fma: extra.fma, bp3d: extra.fma, name: extra.name.toLowerCase() }
+    console.log(`extra ${extra.name} verts ${placed.positions.length / 3}`)
+  }
+
+  const parents = new Map()
   for (const [name, geometry] of merged) {
     const material = document
       .createMaterial(name)
@@ -329,8 +376,13 @@ async function buildMergedOrgans(region, zipPath) {
       .setMetallicFactor(0)
       .setRoughnessFactor(0.55)
       .setBaseColorFactor(colorFor(name))
-    const parent = document.createNode(name)
-    scene.addChild(parent)
+    const groupName = geometry.group || name
+    let parent = parents.get(groupName)
+    if (!parent) {
+      parent = document.createNode(groupName)
+      scene.addChild(parent)
+      parents.set(groupName, parent)
+    }
     const position = document.createAccessor().setType('VEC3').setArray(new Float32Array(geometry.positions)).setBuffer(buffer)
     const normal = document.createAccessor().setType('VEC3').setArray(new Float32Array(geometry.normals)).setBuffer(buffer)
     const index = document.createAccessor().setType('SCALAR').setArray(new Uint32Array(geometry.indices)).setBuffer(buffer)
