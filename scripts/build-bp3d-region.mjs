@@ -152,6 +152,14 @@ const REGIONS = {
     // `group` is the parent name the app uses to pick a system. It defaults to the mesh name.
     extras: [
       { name: 'Spleen', file: 'FMA7196.obj', fma: 'FMA7196' },
+      { name: 'Urinary bladder', file: 'FMA15900.obj', fma: 'FMA15900' },
+      { name: 'Prostate', file: 'FMA9600.obj', fma: 'FMA9600' },
+      { name: 'Right testis', file: 'FMA7211.obj', fma: 'FMA7211' },
+      { name: 'Left testis', file: 'FMA7212.obj', fma: 'FMA7212' },
+      { name: 'Right epididymis', file: 'FMA18256.obj', fma: 'FMA18256' },
+      { name: 'Left epididymis', file: 'FMA18257.obj', fma: 'FMA18257' },
+      { name: 'Right seminal vesicle', file: 'FMA19387.obj', fma: 'FMA19387' },
+      { name: 'Left seminal vesicle', file: 'FMA19388.obj', fma: 'FMA19388' },
     ],
   },
 }
@@ -193,6 +201,12 @@ function colorFor(group) {
   if (group.includes('intestine')) return [0.78, 0.46, 0.4, 1]
   if (group === 'Pancreas') return [0.84, 0.72, 0.48, 1]
   if (group === 'Spleen') return [0.42, 0.16, 0.28, 1]
+  const label = group.toLowerCase()
+  if (label.includes('bladder')) return [0.86, 0.72, 0.48, 1]
+  if (label.includes('prostate')) return [0.62, 0.34, 0.32, 1]
+  if (label.includes('testis')) return [0.9, 0.78, 0.7, 1]
+  if (label.includes('epididymis')) return [0.78, 0.58, 0.48, 1]
+  if (label.includes('seminal')) return [0.86, 0.74, 0.42, 1]
   return [0.76, 0.28, 0.3, 1]
 }
 
