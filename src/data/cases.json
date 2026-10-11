@@ -23,8 +23,8 @@
     "title": "Lung inside the rib cage",
     "vignette": "After a blow to the right chest, a diagram highlights the right lung and the rib cage. The question is how those two structures are related, and why air between them would let the lung fall away from the chest wall.",
     "focusId": "lung_right",
-    "relatedIds": ["ribcage", "heart"],
-    "teaching": "The lung sits in the pleural cavity inside the rib cage. The visceral and parietal pleura are normally apposed. Air in that space is a pneumothorax; this model only shows the neighboring structures."
+    "relatedIds": ["ribcage", "heart", "pleura_visceral_right", "pleura_parietal_right"],
+    "teaching": "The lung sits in the pleural cavity inside the rib cage. The visceral and parietal pleura are normally apposed. On the Fascia layer those two sheets are derived shells around this lung. Air between them is a pneumothorax. This is about position, not a diagnosis."
   },
   {
     "id": "orbit",

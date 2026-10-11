@@ -74,7 +74,7 @@
     "name": "Dura mater",
     "system": "fascia",
     "region": "Meninges",
-    "note": "The tough outer meningeal layer, drawn as a shell around the brain. Dural folds such as the falx and tentorium are partitions of this sheet. Venous sinuses run in its layers.",
+    "note": "Derived sac from a hull of the cerebrum, cerebellum, and brainstem, on the Fascia layer. Falx, tentorium, and the venous sinuses are not in this shell. It is not a scanned dura.",
     "neighbors": ["nv_cerebrum", "nv_cerebellum", "nv_scalp"],
     "explode": [0, 0.08, 0.06],
     "quiz": true

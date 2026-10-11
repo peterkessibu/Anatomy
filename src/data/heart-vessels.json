@@ -94,7 +94,7 @@
     "name": "Pericardium",
     "system": "fascia",
     "region": "Heart",
-    "note": "Fibrous sac around the heart, drawn here as the outer layer of this pack. The serous pericardium lines it and reflects onto the great vessels. The heart moves inside the sac.",
+    "note": "Derived sac from a hull of the heart wall, on the Fascia layer. It stands in for the fibrous pericardium. It is not a scanned membrane.",
     "neighbors": ["hv_right_ventricle", "hv_left_ventricle", "hv_aorta"],
     "explode": [0, 0.04, 0.22],
     "quiz": false

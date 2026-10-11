@@ -390,6 +390,56 @@
     "quiz": false
   },
   {
+    "id": "pericardium",
+    "name": "Pericardium",
+    "system": "fascia",
+    "region": "Thorax",
+    "note": "Derived sac around the heart mesh, on the Fascia layer. It is an expanded hull of the heart surface, not a scanned pericardium.",
+    "neighbors": ["heart", "lung_left", "lung_right"],
+    "explode": [0.04, 0.06, 0.2],
+    "quiz": false
+  },
+  {
+    "id": "pleura_visceral_left",
+    "name": "Left visceral pleura",
+    "system": "fascia",
+    "region": "Thorax",
+    "note": "Derived sheet offset a few millimetres from the left lung. It follows that lung, including the fissures. Open the Fascia layer.",
+    "neighbors": ["lung_left", "pleura_parietal_left", "pericardium"],
+    "explode": [0.32, 0.08, 0.1],
+    "quiz": false
+  },
+  {
+    "id": "pleura_visceral_right",
+    "name": "Right visceral pleura",
+    "system": "fascia",
+    "region": "Thorax",
+    "note": "Derived sheet offset a few millimetres from the right lung. It follows that lung. Open the Fascia layer.",
+    "neighbors": ["lung_right", "pleura_parietal_right", "pericardium"],
+    "explode": [-0.32, 0.08, 0.1],
+    "quiz": false
+  },
+  {
+    "id": "pleura_parietal_left",
+    "name": "Left parietal pleura",
+    "system": "fascia",
+    "region": "Thorax",
+    "note": "Derived sac outside the left lung, from a hull of that lung. It stands in for the parietal pleura on the chest wall. Open the Fascia layer.",
+    "neighbors": ["pleura_visceral_left", "lung_left", "ribcage"],
+    "explode": [0.38, 0.1, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "pleura_parietal_right",
+    "name": "Right parietal pleura",
+    "system": "fascia",
+    "region": "Thorax",
+    "note": "Derived sac outside the right lung, from a hull of that lung. Open the Fascia layer.",
+    "neighbors": ["pleura_visceral_right", "lung_right", "ribcage"],
+    "explode": [-0.38, 0.1, 0.08],
+    "quiz": false
+  },
+  {
     "id": "liver",
     "name": "Liver",
     "system": "organ",
