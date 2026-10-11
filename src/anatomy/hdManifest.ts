@@ -121,6 +121,14 @@ export function hdModelsForPack(packId: PackId, crisp: boolean): HdSpec[] {
         centerY: 0.9,
         fit: 'skeleton',
       },
+      {
+        id: 'full',
+        catalog: 'full',
+        url: '/models/hd/skin.glb',
+        height: 1.8,
+        centerY: 0.9,
+        fit: 'skeleton',
+      },
     ]
   }
   if (packId === 'heart') {

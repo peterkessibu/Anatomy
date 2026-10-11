@@ -196,6 +196,10 @@ export function catalogIdForRegion(
   }
 
   if (region === 'full') {
+    if (name.startsWith('skin of the head')) return 'skin_head'
+    if (name.startsWith('skin of the torso')) return 'skin_torso'
+    if (name.startsWith('skin of the') && name.includes('arm')) return sided('skin_arm', side)
+    if (name.startsWith('skin of the') && name.includes('leg')) return sided('skin_leg', side)
     if (name.includes('thymus')) return 'lymph_thymus'
     if (name.includes('tonsil')) return 'lymph_tonsils'
     if (/occipital node|mastoid node|parotid|auricular|nasolabial|bucinator|mandibular node|submental|submandibular/.test(name)) {
