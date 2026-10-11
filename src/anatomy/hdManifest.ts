@@ -9,6 +9,16 @@ export const SKELETON_FIT = {
   explodeOrigin: [0, 0.9, 0] as [number, number, number],
 }
 
+/**
+ * placeRegion of the mirrored coloured skull at height 0.48, centerY 0.82.
+ * Head and neck meshes are in that skull's local frame, so they use this fit
+ * instead of fitting their own bounding box.
+ */
+export const SKULL_FIT = {
+  scale: 2.3843112435685097,
+  position: [0, -3.0055193718945428, 0.003494917279591369] as [number, number, number],
+}
+
 export type HdSpec = {
   id: HdRegionId
   /** Catalog this mesh should select. Defaults to id. */
@@ -18,8 +28,8 @@ export type HdSpec = {
   centerY: number
   /** Radians, applied before the model is fitted to the camera. */
   rotation?: [number, number, number]
-  /** 'skeleton' uses the full-body skeleton frame instead of fitting this file's own bbox. */
-  fit?: 'self' | 'skeleton'
+  /** 'skeleton' and 'skull' reuse a shared frame instead of fitting this file's own bbox. */
+  fit?: 'self' | 'skeleton' | 'skull'
   /** When set, only meshes parented under these group names are kept. */
   groups?: readonly string[]
 }
@@ -76,6 +86,21 @@ export function hdModelsForPack(packId: PackId, crisp: boolean): HdSpec[] {
         fit: 'skeleton',
       },
     ]
+  }
+  if (packId === 'skull') {
+    const skull = hdForPack('skull', crisp)
+    return skull
+      ? [
+          skull,
+          {
+            id: 'skull',
+            url: '/models/hd/skull-soft.glb',
+            height: 0.48,
+            centerY: 0.82,
+            fit: 'skull',
+          },
+        ]
+      : []
   }
   const single = hdForPack(packId, crisp)
   return single ? [single] : []

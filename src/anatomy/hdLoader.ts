@@ -13,7 +13,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { SystemName } from '../catalog.ts'
 import { assignExplodeVectors, explodeGroupKey } from './explode.ts'
 import { systemFromGroup } from './groupSystem.ts'
-import { SKELETON_FIT, type HdSpec } from './hdManifest.ts'
+import { SKULL_FIT, SKELETON_FIT, type HdSpec } from './hdManifest.ts'
 import { DRACO_DECODER_PATH } from './loader.ts'
 import { catalogIdForRegion, humanizeBoneName, leftFacingName, slug } from './names.ts'
 
@@ -234,6 +234,10 @@ async function loadOnce(spec: HdSpec): Promise<Group> {
   if (spec.fit === 'skeleton') {
     root.scale.setScalar(SKELETON_FIT.scale)
     root.position.set(SKELETON_FIT.position[0], SKELETON_FIT.position[1], SKELETON_FIT.position[2])
+    root.updateMatrixWorld(true)
+  } else if (spec.fit === 'skull') {
+    root.scale.setScalar(SKULL_FIT.scale)
+    root.position.set(SKULL_FIT.position[0], SKULL_FIT.position[1], SKULL_FIT.position[2])
     root.updateMatrixWorld(true)
   } else {
     placeRegion(root, spec.height, spec.centerY)
