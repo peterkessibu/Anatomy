@@ -84,9 +84,9 @@
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_BP3D_4.0_obj_99.zip",
-      "sha256": "56c833a85188f4a07d4f84b1fc3cec53e0ed5a0b0ed675b7afcfceb7a2f07a71",
-      "bytes": 1342912,
-      "notes": "BodyParts3D PART-OF 99% elements plus the 3.0 95% spleen (FMA7196), placed in the Open3Dmodel skeleton frame. Lungs, heart wall, liver, stomach, spleen, kidneys, pancreas, gallbladder, and intestines."
+      "sha256": "30ec9dbc2fdd4cc8fd41ded6d40da51e848d4c3ed7865030fdccf15884ba2738",
+      "bytes": 1380516,
+      "notes": "BodyParts3D PART-OF 99% organs plus 3.0 95% spleen, bladder, prostate, testes, epididymides, and seminal vesicles, in the Open3Dmodel skeleton frame."
     }
   ]
 }

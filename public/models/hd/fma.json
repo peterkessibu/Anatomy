@@ -1358,5 +1358,45 @@
     "fma": "FMA7196",
     "bp3d": "FMA7196",
     "name": "spleen"
+  },
+  "urinary_bladder": {
+    "fma": "FMA15900",
+    "bp3d": "FMA15900",
+    "name": "urinary bladder"
+  },
+  "prostate": {
+    "fma": "FMA9600",
+    "bp3d": "FMA9600",
+    "name": "prostate"
+  },
+  "right_testis": {
+    "fma": "FMA7211",
+    "bp3d": "FMA7211",
+    "name": "right testis"
+  },
+  "left_testis": {
+    "fma": "FMA7212",
+    "bp3d": "FMA7212",
+    "name": "left testis"
+  },
+  "right_epididymis": {
+    "fma": "FMA18256",
+    "bp3d": "FMA18256",
+    "name": "right epididymis"
+  },
+  "left_epididymis": {
+    "fma": "FMA18257",
+    "bp3d": "FMA18257",
+    "name": "left epididymis"
+  },
+  "right_seminal_vesicle": {
+    "fma": "FMA19387",
+    "bp3d": "FMA19387",
+    "name": "right seminal vesicle"
+  },
+  "left_seminal_vesicle": {
+    "fma": "FMA19388",
+    "bp3d": "FMA19388",
+    "name": "left seminal vesicle"
   }
 }
