@@ -6,7 +6,7 @@ import { HdRegion } from '../anatomy/HdRegion.tsx'
 import type { HdSpec } from '../anatomy/hdManifest.ts'
 import { SkeletonMesh } from '../anatomy/SkeletonMesh.tsx'
 import { StudioLight } from '../anatomy/StudioLight.tsx'
-import type { Structure, SystemName } from '../catalog.ts'
+import type { BodySex, Structure, SystemName } from '../catalog.ts'
 import type { PathologyView } from '../lib/compare.ts'
 import { structureVisible, type Peel } from '../lib/layers.ts'
 import type { CameraFrame } from '../lib/packs.ts'
@@ -31,6 +31,7 @@ type ViewportProps = {
   showSkeleton?: boolean
   hdModels?: HdSpec[]
   crisp?: boolean
+  bodySex?: BodySex
 }
 
 export function Viewport({
@@ -51,6 +52,7 @@ export function Viewport({
   showSkeleton = false,
   hdModels = [],
   crisp = true,
+  bodySex = 'male',
 }: ViewportProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null)
   const [skeletonReady, setSkeletonReady] = useState(false)
@@ -128,6 +130,7 @@ export function Viewport({
         labelFor={labelFor}
         onSelect={onSelect}
         concealSystems={concealSystems}
+        bodySex={bodySex}
       />
       {hdModels.map((spec) => {
         const key = `${spec.url}:${(spec.groups ?? []).join('|')}`
@@ -146,6 +149,7 @@ export function Viewport({
             onSelect={onSelect}
             onReady={(systems) => onHdReady(key, systems)}
             onFailure={onHdFailure}
+            bodySex={bodySex}
           />
         )
       })}

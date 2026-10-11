@@ -2,7 +2,7 @@ import { Html } from '@react-three/drei'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Box3, Color, MeshStandardMaterial, type Group, type Object3D, Vector3 } from 'three'
-import type { SystemName } from '../catalog.ts'
+import type { BodySex, SystemName } from '../catalog.ts'
 import { structureVisible, type Peel } from '../lib/layers.ts'
 import { applyExplode } from './explode.ts'
 import type { HdPart } from './hdLoader.ts'
@@ -23,6 +23,7 @@ type HdRegionProps = {
   onSelect: (id: string) => void
   onReady: (systems: SystemName[]) => void
   onFailure: (message: string) => void
+  bodySex: BodySex
 }
 
 const bounds = new Box3()
@@ -47,6 +48,7 @@ export function HdRegion({
   onSelect,
   onReady,
   onFailure,
+  bodySex,
 }: HdRegionProps) {
   const [model, setModel] = useState<Group | null>(null)
   const [hoverId, setHoverId] = useState<string | null>(null)
@@ -103,7 +105,7 @@ export function HdRegion({
     const hover = new Color('#b7fff0')
     const related = new Set(relatedIds)
     for (const part of parts) {
-      const show = structureVisible(part.system, peel)
+      const show = structureVisible(part.system, peel) && (!part.sex || part.sex === bodySex)
       part.mesh.visible = show
       const material = part.mesh.material
       const standard = material instanceof MeshStandardMaterial ? material : null
@@ -131,7 +133,7 @@ export function HdRegion({
         standard.emissiveIntensity = 0
       }
     }
-  }, [crisp, explode, focusId, gl, highlightColor, highlightId, hoverId, model, parts, peel, relatedColor, relatedIds])
+  }, [bodySex, crisp, explode, focusId, gl, highlightColor, highlightId, hoverId, model, parts, peel, relatedColor, relatedIds])
 
   const label = useMemo(() => {
     const part = (hoverId && byId[hoverId]) || (focusId && byId[focusId]) || null

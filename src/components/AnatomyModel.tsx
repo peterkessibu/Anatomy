@@ -2,7 +2,7 @@ import { Html, useGLTF } from '@react-three/drei'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Color, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three'
-import type { Structure, SystemName } from '../catalog.ts'
+import { matchesSex, type BodySex, type Structure, type SystemName } from '../catalog.ts'
 import { skeletonPicking } from '../anatomy/picking.ts'
 import { bridge } from '../lib/bridge.ts'
 import { structureVisible, type Peel } from '../lib/layers.ts'
@@ -23,6 +23,7 @@ type AnatomyModelProps = {
   labelFor: (id: string) => string | null
   onSelect: (id: string) => void
   concealSystems?: readonly SystemName[]
+  bodySex?: BodySex
 }
 
 type LabelAnchor = {
@@ -48,6 +49,7 @@ export function AnatomyModel({
   labelFor,
   onSelect,
   concealSystems = [],
+  bodySex = 'male',
 }: AnatomyModelProps) {
   const { scene } = useGLTF(modelUrl)
   const cloned = useMemo(() => {
@@ -90,7 +92,7 @@ export function AnatomyModel({
         object.userData.selectable = false
         return
       }
-      const visible = structureVisible(entry.system, peel)
+      const visible = structureVisible(entry.system, peel) && matchesSex(entry.sex, bodySex)
       const diseased = Boolean(pathology && pathology.structureId === id && visible)
       // A loaded reference mesh owns this system. The schematic copy stays out of the way unless exploded or diseased.
       const yielded = concealSystems.includes(entry.system) && visible && !diseased
@@ -152,7 +154,7 @@ export function AnatomyModel({
       }
       return next
     })
-  }, [byId, cloned, concealSystems, explode, highlightColor, highlightId, hoverId, labelFor, pathology, peel, relatedColor, relatedIds])
+  }, [bodySex, byId, cloned, concealSystems, explode, highlightColor, highlightId, hoverId, labelFor, pathology, peel, relatedColor, relatedIds])
 
   return (
     <>

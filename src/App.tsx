@@ -18,6 +18,7 @@ import { StructureList } from './components/StructureList.tsx'
 import { StudyPanel } from './components/StudyPanel.tsx'
 import { Viewport } from './components/Viewport.tsx'
 import { hdModelsForPack } from './anatomy/hdManifest.ts'
+import { matchesSex, type BodySex } from './catalog.ts'
 import { caseById, labCases } from './lib/cases.ts'
 import {
   buildLaterality,
@@ -70,6 +71,7 @@ export function App() {
   const [phase, setPhase] = useState<CameraPhase>('starting')
   const [gesture, setGesture] = useState('Starting')
   const [peel, setPeel] = useState<Peel>('bone')
+  const [bodySex, setBodySex] = useState<BodySex>('male')
   const [crisp, setCrisp] = useState(true)
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [deck, setDeck] = useState<Record<string, SrsCard>>(loadDeck)
@@ -145,10 +147,18 @@ export function App() {
         else if (structure.system === 'bone') setPeel('bone')
         else setPeel('all')
       }
+      if (structure.sex) setBodySex(structure.sex)
       setSelectedId(id)
     },
     [pack, peel],
   )
+
+  useEffect(() => {
+    const current = pack.byId[selectedId]
+    if (!current?.sex || current.sex === bodySex) return
+    const nextId = bodySex === 'female' ? 'uterus' : 'bladder'
+    if (pack.byId[nextId]) setSelectedId(nextId)
+  }, [bodySex, pack, selectedId])
 
   useEffect(() => {
     bridge.explode = (value) => setExplode(Math.max(0, Math.min(1, value)))
@@ -211,6 +221,9 @@ export function App() {
     setMode('cases')
     setPackId(item.pack)
     setSelectedId(item.focusId)
+    const sexes = [item.focusId, ...item.relatedIds].map((id) => packById[item.pack].byId[id]?.sex)
+    if (sexes.includes('female')) setBodySex('female')
+    else if (sexes.includes('male')) setBodySex('male')
     setPeel('all')
     setResetToken((value) => value + 1)
   }, [])
@@ -230,7 +243,11 @@ export function App() {
   }, [])
 
   const startQuiz = useCallback(() => {
-    const built = buildQuiz(pack.id, pack.structures, 8)
+    const built = buildQuiz(
+      pack.id,
+      pack.structures.filter((item) => matchesSex(item.sex, bodySex)),
+      8,
+    )
     setQuestions(built)
     setQuizIndex(0)
     setPicked(null)
@@ -243,7 +260,7 @@ export function App() {
     setPeel('all')
     const first = built[0]
     if (first) setSelectedId(first.answerId)
-  }, [pack])
+  }, [bodySex, pack])
 
   const startReview = useCallback(() => {
     const built = due.flatMap((card) => {
@@ -264,6 +281,8 @@ export function App() {
     if (first) {
       setPackId(first.pack)
       setSelectedId(first.answerId)
+      const answer = packById[first.pack].byId[first.answerId]
+      if (answer?.sex) setBodySex(answer.sex)
       setPeel('all')
     }
   }, [due])
@@ -281,13 +300,19 @@ export function App() {
       if (!next) return
       setPackId(next.pack)
       setSelectedId(next.answerId)
+      const answer = packById[next.pack].byId[next.answerId]
+      if (answer?.sex) setBodySex(answer.sex)
       setPeel('all')
     },
     [questions],
   )
 
   const startLaterality = useCallback(() => {
-    const built = buildLaterality(pack.id, pack.structures, 6)
+    const built = buildLaterality(
+      pack.id,
+      pack.structures.filter((item) => matchesSex(item.sex, bodySex)),
+      6,
+    )
     setLateralityQuestions(built)
     setLateralityIndex(0)
     setLateralityPick(null)
@@ -299,7 +324,7 @@ export function App() {
     setPeel('all')
     const first = built[0]
     if (first) setSelectedId(first.structureId)
-  }, [pack])
+  }, [bodySex, pack])
 
   const startPathology = useCallback(() => {
     const built = buildPathologyDrill(5)
@@ -440,7 +465,13 @@ export function App() {
   const pairCount = lateralityPool(pack.id, pack.structures).length
 
   let left: ReactNode = (
-        <StructureList structures={pack.structures} selectedId={selectedId} peel={peel} onSelect={selectStructure} />
+        <StructureList
+          structures={pack.structures}
+          selectedId={selectedId}
+          peel={peel}
+          bodySex={bodySex}
+          onSelect={selectStructure}
+        />
   )
   if (mode === 'quiz') left = <QuizIntro />
   if (mode === 'review') {
@@ -472,7 +503,15 @@ export function App() {
     )
   }
   if (mode === 'socratic') {
-    left = <StructureList structures={pack.structures} selectedId={selectedId} peel={peel} onSelect={selectStructure} />
+    left = (
+      <StructureList
+        structures={pack.structures}
+        selectedId={selectedId}
+        peel={peel}
+        bodySex={bodySex}
+        onSelect={selectStructure}
+      />
+    )
   }
 
   let right: ReactNode = null
@@ -709,6 +748,7 @@ export function App() {
             showSkeleton={packId === 'full'}
             hdModels={hdModels}
             crisp={crisp}
+            bodySex={bodySex}
           />
           <div className="stage-hud">
             <LayerHud peel={peel} layers={layers} onChange={setPeel} />
@@ -729,6 +769,16 @@ export function App() {
               <button type="button" aria-pressed={crisp} onClick={() => setCrisp((value) => !value)}>
                 {crisp ? 'Crisp' : 'Fast'}
               </button>
+              {packId === 'full' ? (
+                <span className="sex-toggle" role="group" aria-label="Pelvis">
+                  <button type="button" aria-pressed={bodySex === 'male'} onClick={() => setBodySex('male')}>
+                    Male
+                  </button>
+                  <button type="button" aria-pressed={bodySex === 'female'} onClick={() => setBodySex('female')}>
+                    Female
+                  </button>
+                </span>
+              ) : null}
               <span className="keycap">R</span>
             </div>
             {phase !== 'live' && phase !== 'starting' ? (

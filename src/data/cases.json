@@ -51,7 +51,7 @@
     "vignette": "A model of the male pelvis is opened from the front. The student should name the reservoir for urine and the gland that sits immediately below it.",
     "focusId": "bladder",
     "relatedIds": ["prostate", "seminal_vesicle_left", "seminal_vesicle_right"],
-    "teaching": "The urinary bladder sits in the anterior pelvis. In this male model the prostate surrounds the urethra just below the bladder, and the seminal vesicles lie behind the bladder. Female reproductive organs are not in this source model."
+    "teaching": "The urinary bladder sits in the anterior pelvis. On Male, the prostate surrounds the urethra just below the bladder, and the seminal vesicles lie behind the bladder. Female shows the uterus, ovaries, uterine tubes, and vagina registered to this pelvis."
   },
   {
     "id": "airway",

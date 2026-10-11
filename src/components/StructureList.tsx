@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { systemLabel, systemOrder, type Structure } from '../catalog.ts'
+import { matchesSex, systemLabel, systemOrder, type BodySex, type Structure } from '../catalog.ts'
 import { structureVisible, type Peel } from '../lib/layers.ts'
 
 type StructureListProps = {
@@ -7,14 +7,16 @@ type StructureListProps = {
   selectedId: string
   peel: Peel
   onSelect: (id: string) => void
+  bodySex?: BodySex
 }
 
-export function StructureList({ structures, selectedId, peel, onSelect }: StructureListProps) {
+export function StructureList({ structures, selectedId, peel, onSelect, bodySex = 'male' }: StructureListProps) {
   const [query, setQuery] = useState('')
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
     return structures.filter((structure) => {
       if (!structureVisible(structure.system, peel)) return false
+      if (!needle && !matchesSex(structure.sex, bodySex)) return false
       if (!needle) return true
       return (
         structure.name.toLowerCase().includes(needle) ||
@@ -22,7 +24,7 @@ export function StructureList({ structures, selectedId, peel, onSelect }: Struct
         structure.system.includes(needle)
       )
     })
-  }, [peel, query, structures])
+  }, [bodySex, peel, query, structures])
 
   return (
     <aside className="panel list-panel">
