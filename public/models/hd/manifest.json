@@ -47,9 +47,9 @@
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip",
-      "sha256": "74d1c85e5625956bbb6c54e780e12c3724e9874909ef50f4147ab3467f1777bb",
-      "bytes": 1103944,
-      "notes": "BodyParts3D 99% reduction. Cerebral gyri and lobes, cerebellum, brainstem, ventricles, and optic nerves. Built by scripts/build-bp3d-region.mjs."
+      "sha256": "5ce6470c3b40a7754574b9c2050a0e98ec2ec40b9f73e1f6f9e8780bec78ea53",
+      "bytes": 1106532,
+      "notes": "BodyParts3D 99% reduction. Cerebral gyri and lobes, cerebellum, brainstem, ventricles, and optic nerves. A short derived cord continues from the medulla. Built by scripts/build-bp3d-region.mjs and scripts/build-spinal-cord.mjs."
     },
     {
       "id": "lower-limb",
@@ -87,6 +87,17 @@
       "sha256": "332a405b692beb33454d03aec0aae2dd427d7c57e33022166fcace23a774a5f0",
       "bytes": 3850884,
       "notes": "BodyParts3D 99% organs plus 95% spleen, pelvic organs, head and neck muscles, hyoid, thyroid cartilage, eyeballs, and external ears, in the Open3Dmodel skeleton frame."
+    },
+    {
+      "id": "spinal-cord",
+      "file": "/models/hd/spinal-cord.glb",
+      "lodFile": "/models/hd/spinal-cord.glb",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://caskanatomy.info/open3dviewer/3dmodels/spinal-cord/spinal-cord.glb",
+      "sha256": "4743e1505734b362adf9ecb71b0813c13607f9d25655897743d182ee89ec9fa8",
+      "bytes": 4908,
+      "notes": "Derived approximation along the overview-skeleton canal. Thoracic centerline is the registered Open3Dmodel cord. Cervical and lumbar enlargements and the conus are generated. Labelled as an approximation."
     }
   ]
 }

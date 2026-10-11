@@ -36,7 +36,11 @@ FMA ids in `public/models/hd/fma.json` come from the BodyParts3D concept table `
 
 ### Brain
 
-`public/models/hd/brain.glb` is built the same way for the Neuro pack. It includes the cerebral gyri (frontal, parietal, temporal, occipital, and insular), cerebellar hemispheres, midbrain, pons, medulla, corpus callosum, thalami, hypothalami, the lateral, third, and fourth ventricles, and both optic nerves. The 99% element set has no spinal-cord surface (only the central canal) and no dura. The 3.0 95% archive also has no cord surface. Open3Dmodel publishes `spinal-cord.glb` (CC BY-SA 4.0), a thoracic segment in a different frame from this skeleton, so it is not included. Dura and the scalp stay on the schematic meshes for the Fascia and Skin layers. The cord capsule is not drawn on All, so it does not sit in front of the real brain. Same CC BY 4.0 BodyParts3D credit.
+`public/models/hd/brain.glb` is built the same way for the Neuro pack. It includes the cerebral gyri (frontal, parietal, temporal, occipital, and insular), cerebellar hemispheres, midbrain, pons, medulla, corpus callosum, thalami, hypothalami, the lateral, third, and fourth ventricles, and both optic nerves. The 99% element set has no spinal-cord surface (only the central canal) and no dura. The 3.0 95% archive also has no cord surface. A short cord is appended below the medulla by `scripts/build-spinal-cord.mjs` and labelled as an approximation. Dura and the scalp stay on the schematic meshes for the Fascia and Skin layers. Same CC BY 4.0 BodyParts3D credit.
+
+### Spinal cord
+
+`public/models/hd/spinal-cord.glb` is a derived tube along the vertebral canal of the Open3Dmodel overview skeleton, built by `scripts/build-spinal-cord.mjs`. It has a cervical enlargement, a lumbar enlargement, and a conus medullaris, and the label says it is an approximation. The Open3Dmodel file [spinal-cord.glb](https://caskanatomy.info/open3dviewer/3dmodels/spinal-cord/spinal-cord.glb) (CC BY-SA 4.0) is only a thoracic segment. Its T6–T8 vertebrae match the overview skeleton after a per-bone similarity (scale 0.125), so that segment’s centerline guides the thoracic part of the tube. The rest of the cord is generated. The source GLB is not committed. ShareAlike applies to this derived mesh.
 
 ### Lower limb and full-body muscles
 
