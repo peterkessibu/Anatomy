@@ -1578,5 +1578,10 @@
     "fma": "FMA52780",
     "bp3d": "FMA52780",
     "name": "right ear"
+  },
+  "spinal_cord_approximation": {
+    "fma": "FMA7647",
+    "bp3d": "",
+    "name": "spinal cord (approximation)"
   }
 }
