@@ -69,6 +69,7 @@ export function App() {
   const [phase, setPhase] = useState<CameraPhase>('starting')
   const [gesture, setGesture] = useState('Starting')
   const [peel, setPeel] = useState<Peel>('all')
+  const [detailsOpen, setDetailsOpen] = useState(false)
   const [deck, setDeck] = useState<Record<string, SrsCard>>(loadDeck)
 
   const [questions, setQuestions] = useState<QuizQuestion[]>([])
@@ -485,6 +486,8 @@ export function App() {
           saveNotes(next)
         }}
         onSelect={selectStructure}
+        open={detailsOpen}
+        onOpenChange={setDetailsOpen}
       />
     )
   } else if ((mode === 'quiz' || (mode === 'review' && reviewLive)) && (questions.length || finished)) {

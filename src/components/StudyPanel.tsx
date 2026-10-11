@@ -7,16 +7,32 @@ type StudyPanelProps = {
   notes: string
   onNotes: (value: string) => void
   onSelect: (id: string) => void
+  open: boolean
+  onOpenChange: (open: boolean) => void
 }
 
-export function StudyPanel({ structure, byId, notes, onNotes, onSelect }: StudyPanelProps) {
+export function StudyPanel({ structure, byId, notes, onNotes, onSelect, open, onOpenChange }: StudyPanelProps) {
   const explain = useExplain()
+
+  if (!open) {
+    return (
+      <button type="button" className="details-toggle" onClick={() => onOpenChange(true)} aria-expanded={false}>
+        <span className="eyebrow">Details</span>
+        <span>{structure.name}</span>
+      </button>
+    )
+  }
 
   return (
     <aside className="panel detail-panel">
-      <p className="eyebrow">
-        {structure.region} · {structure.system}
-      </p>
+      <div className="detail-head">
+        <p className="eyebrow">
+          {structure.region} · {structure.system}
+        </p>
+        <button type="button" className="details-close" onClick={() => onOpenChange(false)} aria-label="Hide details">
+          ×
+        </button>
+      </div>
       <h2>{structure.name}</h2>
       <p className="catalog-note">{structure.note}</p>
       <div className="neighbors">
