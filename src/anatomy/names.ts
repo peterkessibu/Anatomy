@@ -15,7 +15,7 @@ export function leftFacingName(originalName: string): string {
 
 export function humanizeBoneName(sourceName: string): string {
   let side: 'left' | 'right' | null = null
-  let base = sourceName.trim()
+  let base = sourceName.replace(/[\u200b\u200c\u200d\ufeff]/g, '').trim()
   if (/\.l\.?$/i.test(base)) {
     side = 'left'
     base = base.replace(/\.l\.?$/i, '')
@@ -28,6 +28,12 @@ export function humanizeBoneName(sourceName: string): string {
   } else if (/ right$/i.test(base)) {
     side = 'right'
     base = base.replace(/ right$/i, '')
+  } else if (/\)r$/i.test(base)) {
+    side = 'right'
+    base = base.replace(/r$/i, '')
+  } else if (/\)l$/i.test(base)) {
+    side = 'left'
+    base = base.replace(/l$/i, '')
   }
   base = base.replace(/_/g, ' ').replace(/\s+/g, ' ').trim()
   base = base.replace(/\b2d\b/g, '2nd').replace(/\b3d\b/g, '3rd')
