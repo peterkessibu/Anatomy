@@ -155,6 +155,7 @@ export function catalogIdForRegion(
   }
 
   if (region === 'heart') {
+    if (name.includes('pericardium')) return 'hv_pericardium'
     if (name.includes('right atrium')) return 'hv_right_atrium'
     if (name.includes('left atrium')) return 'hv_left_atrium'
     if (name.includes('right ventricle') || name.includes('papillary muscle of right')) return 'hv_right_ventricle'
@@ -170,6 +171,7 @@ export function catalogIdForRegion(
   }
 
   if (region === 'neuro') {
+    if (name.includes('dura')) return 'nv_dura'
     if (name.includes('spinal cord')) return 'nv_spinal_cord'
     if (name.includes('cerebell')) return 'nv_cerebellum'
     if (name.includes('pons') || name.includes('midbrain') || name.includes('medulla')) return 'nv_brainstem'
@@ -225,6 +227,9 @@ export function catalogIdForRegion(
     if (/\bear\b/.test(name)) return sided('ear', side)
     if (name.includes('hyoid')) return 'hyoid'
     if (name.includes('thyroid cartilage')) return 'thyroid_cartilage'
+    if (name.includes('pericardium')) return 'pericardium'
+    if (name.includes('visceral pleura')) return sided('pleura_visceral', side)
+    if (name.includes('parietal pleura')) return sided('pleura_parietal', side)
     if (name.includes('spinal cord')) return 'spinal_cord'
     if (name.includes('trachea')) return 'trachea'
     if (name.includes('esophagus') || name.includes('oesophagus')) return 'esophagus'

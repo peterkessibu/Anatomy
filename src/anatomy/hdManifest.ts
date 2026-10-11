@@ -19,6 +19,18 @@ export const SKULL_FIT = {
   position: [0, -3.0055193718945428, 0.003494917279591369] as [number, number, number],
 }
 
+/** placeRegion of heart.glb at height 0.85, centerY 0.72. The pericardium uses it. */
+export const HEART_FIT = {
+  scale: 0.006705579998435121,
+  position: [-0.1436197877481989, 1.4792389269743058, -7.60405875519871] as [number, number, number],
+}
+
+/** placeRegion of brain.glb at height 0.7, centerY 0.82. The dura uses it. */
+export const BRAIN_FIT = {
+  scale: 0.0038887527419295908,
+  position: [0.002824591186848944, 1.1298319065876075, -5.925297822062131] as [number, number, number],
+}
+
 export type HdSpec = {
   id: HdRegionId
   /** Catalog this mesh should select. Defaults to id. */
@@ -29,7 +41,7 @@ export type HdSpec = {
   /** Radians, applied before the model is fitted to the camera. */
   rotation?: [number, number, number]
   /** 'skeleton' and 'skull' reuse a shared frame instead of fitting this file's own bbox. */
-  fit?: 'self' | 'skeleton' | 'skull'
+  fit?: 'self' | 'skeleton' | 'skull' | 'heart' | 'brain'
   /** When set, only meshes parented under these group names are kept. */
   groups?: readonly string[]
 }
@@ -85,7 +97,45 @@ export function hdModelsForPack(packId: PackId, crisp: boolean): HdSpec[] {
         centerY: 0.9,
         fit: 'skeleton',
       },
+      {
+        id: 'full',
+        catalog: 'full',
+        url: '/models/hd/torso-membranes.glb',
+        height: 1.8,
+        centerY: 0.9,
+        fit: 'skeleton',
+      },
     ]
+  }
+  if (packId === 'heart') {
+    const heart = hdForPack('heart', crisp)
+    return heart
+      ? [
+          heart,
+          {
+            id: 'heart',
+            url: '/models/hd/heart-membranes.glb',
+            height: 0.85,
+            centerY: 0.72,
+            fit: 'heart',
+          },
+        ]
+      : []
+  }
+  if (packId === 'neuro') {
+    const neuro = hdForPack('neuro', crisp)
+    return neuro
+      ? [
+          neuro,
+          {
+            id: 'neuro',
+            url: '/models/hd/dura.glb',
+            height: 0.7,
+            centerY: 0.82,
+            fit: 'brain',
+          },
+        ]
+      : []
   }
   if (packId === 'skull') {
     const skull = hdForPack('skull', crisp)
