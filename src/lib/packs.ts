@@ -67,7 +67,7 @@ export const packs: Pack[] = [
   makePack(
     'heart',
     'Heart & vessels',
-    'Chambers and great vessels',
+    'Chambers, valves, and great vessels',
     '/models/schematic-heart.glb',
     { position: [0.72, 0.86, 1.55], target: [0, 0.72, 0], minDistance: 0.4, maxDistance: 4 },
     asStructures(heart),

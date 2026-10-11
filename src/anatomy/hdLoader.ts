@@ -198,6 +198,7 @@ async function loadOnce(spec: HdSpec): Promise<Group> {
   const [gltf, fma] = await Promise.all([loader.loadAsync(spec.url), loadFmaIndex()])
   const root = gltf.scene
   mirrorRight(root)
+  if (spec.rotation) root.rotation.set(spec.rotation[0], spec.rotation[1], spec.rotation[2])
   placeRegion(root, spec.height, spec.centerY)
   indexParts(root, spec.id, fma)
   root.name = spec.id

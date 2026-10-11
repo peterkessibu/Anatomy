@@ -28,7 +28,11 @@ The file in this repository is the upstream Draco-compressed GLB, renamed. SHA-2
 
 Same CC BY-SA 4.0 terms as the skeleton. The app mirrors right-side meshes across X. That mirror is an adaptation; keep this attribution with any redistribution and license adaptations under CC BY-SA 4.0.
 
-FMA ids in `public/models/hd/fma.json` come from the BodyParts3D concept table `isa_parts_list.txt`. Attribute that table as “BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.” The project’s older pages also name CC BY-SA 2.1 Japan. The OBJ meshes themselves are not in this repository. Comparison notes are in `docs/anatomy-models-research.md`.
+FMA ids in `public/models/hd/fma.json` come from the BodyParts3D concept table `isa_parts_list.txt`. Attribute that table as “BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.” The project’s older pages also name CC BY-SA 2.1 Japan.
+
+### Heart
+
+`public/models/hd/heart.glb` is built from the BodyParts3D 99% OBJ archive (`isa_BP3D_4.0_obj_99.zip`) by `scripts/build-bp3d-region.mjs`. It includes the chamber walls and cavities, valve leaflets and cusps, the ascending aorta and arch, the pulmonary trunk, both venae cavae, and the coronary trunks. The source archive’s current readme states CC BY 4.0. ShareAlike still applies to this app’s other anatomy meshes, so keep the BodyParts3D credit with any copy. The OBJ zip itself is not committed.
 
 The published GLB stores unpaired midline bones in `Bones`, and paired bones and costal cartilages in `Bones_right` and `Cartilages_right`. The Open3D viewer mirrors those right-side groups across X = 0. This app does the same after load, then centers the result, scales it to 1.8 units tall, and places the feet on y = 0. That runtime mirror is an adaptation of the CC BY-SA model. Keep this attribution with any redistribution, and license adaptations under CC BY-SA 4.0.
 

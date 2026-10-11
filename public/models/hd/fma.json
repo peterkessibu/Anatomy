@@ -423,5 +423,200 @@
     "fma": "FMA52747",
     "bp3d": "BP8496",
     "name": "zygomatic bone"
+  },
+  "ascending_aorta": {
+    "fma": "FMA3736",
+    "bp3d": "FJ3413",
+    "name": "ascending aorta"
+  },
+  "arch_of_aorta": {
+    "fma": "FMA3768",
+    "bp3d": "FJ3411",
+    "name": "arch of aorta"
+  },
+  "trunk_of_right_coronary_artery": {
+    "fma": "FMA3802",
+    "bp3d": "FJ2723",
+    "name": "trunk of right coronary artery"
+  },
+  "marginal_branch_of_right_coronary_artery": {
+    "fma": "FMA3818",
+    "bp3d": "FJ2675",
+    "name": "marginal branch of right coronary artery"
+  },
+  "posterior_interventricular_branch_of_right_coronary_artery": {
+    "fma": "FMA3840",
+    "bp3d": "FJ2700",
+    "name": "posterior interventricular branch of right coronary artery"
+  },
+  "trunk_of_left_coronary_artery": {
+    "fma": "FMA3855",
+    "bp3d": "FJ2737",
+    "name": "trunk of left coronary artery"
+  },
+  "circumflex_branch_of_left_coronary_artery": {
+    "fma": "FMA3895",
+    "bp3d": "FJ2654",
+    "name": "circumflex branch of left coronary artery"
+  },
+  "coronary_sinus": {
+    "fma": "FMA4706",
+    "bp3d": "FJ2655",
+    "name": "coronary sinus"
+  },
+  "posterior_vein_of_left_ventricle": {
+    "fma": "FMA4712",
+    "bp3d": "FJ2713",
+    "name": "posterior vein of left ventricle"
+  },
+  "superior_vena_cava": {
+    "fma": "FMA4720",
+    "bp3d": "FJ3645",
+    "name": "superior vena cava"
+  },
+  "leaflet_of_tricuspid_valve": {
+    "fma": "FMA7237",
+    "bp3d": "FJ2436",
+    "name": "leaflet of tricuspid valve"
+  },
+  "anterior_leaflet_of_tricuspid_valve": {
+    "fma": "FMA7238",
+    "bp3d": "FJ2421",
+    "name": "anterior leaflet of tricuspid valve"
+  },
+  "posterior_leaflet_of_tricuspid_valve": {
+    "fma": "FMA7239",
+    "bp3d": "FJ2433",
+    "name": "posterior leaflet of tricuspid valve"
+  },
+  "septal_leaflet_of_tricuspid_valve": {
+    "fma": "FMA7240",
+    "bp3d": "FJ2436",
+    "name": "septal leaflet of tricuspid valve"
+  },
+  "leaflet_of_mitral_valve": {
+    "fma": "FMA7241",
+    "bp3d": "FJ2432",
+    "name": "leaflet of mitral valve"
+  },
+  "anterior_leaflet_of_mitral_valve": {
+    "fma": "FMA7242",
+    "bp3d": "FJ2420",
+    "name": "anterior leaflet of mitral valve"
+  },
+  "posterior_leaflet_of_mitral_valve": {
+    "fma": "FMA7243",
+    "bp3d": "FJ2432",
+    "name": "posterior leaflet of mitral valve"
+  },
+  "left_anterior_cusp_of_pulmonary_valve": {
+    "fma": "FMA7247",
+    "bp3d": "FJ2417",
+    "name": "left anterior cusp of pulmonary valve"
+  },
+  "cusp_of_pulmonary_valve": {
+    "fma": "FMA7248",
+    "bp3d": "FJ2434",
+    "name": "cusp of pulmonary valve"
+  },
+  "right_anterior_cusp_of_pulmonary_valve": {
+    "fma": "FMA7249",
+    "bp3d": "FJ2434",
+    "name": "right anterior cusp of pulmonary valve"
+  },
+  "posterior_cusp_of_pulmonary_valve": {
+    "fma": "FMA7250",
+    "bp3d": "FJ2427",
+    "name": "posterior cusp of pulmonary valve"
+  },
+  "cusp_of_aortic_valve": {
+    "fma": "FMA7251",
+    "bp3d": "FJ2435",
+    "name": "cusp of aortic valve"
+  },
+  "right_posterior_cusp_of_aortic_valve": {
+    "fma": "FMA7252",
+    "bp3d": "FJ2431",
+    "name": "right posterior cusp of aortic valve"
+  },
+  "anterior_cusp_of_aortic_valve": {
+    "fma": "FMA7253",
+    "bp3d": "FJ2435",
+    "name": "anterior cusp of aortic valve"
+  },
+  "left_posterior_cusp_of_aortic_valve": {
+    "fma": "FMA7254",
+    "bp3d": "FJ2426",
+    "name": "left posterior cusp of aortic valve"
+  },
+  "anterior_papillary_muscle_of_right_ventricle": {
+    "fma": "FMA7260",
+    "bp3d": "FJ2419",
+    "name": "anterior papillary muscle of right ventricle"
+  },
+  "posterior_papillary_muscle_of_right_ventricle": {
+    "fma": "FMA7261",
+    "bp3d": "FJ2430",
+    "name": "posterior papillary muscle of right ventricle"
+  },
+  "septal_papillary_muscle_of_right_ventricle": {
+    "fma": "FMA7262",
+    "bp3d": "FJ2437",
+    "name": "septal papillary muscle of right ventricle"
+  },
+  "pulmonary_trunk": {
+    "fma": "FMA8612",
+    "bp3d": "FJ2966",
+    "name": "pulmonary trunk"
+  },
+  "cavity_of_right_ventricle": {
+    "fma": "FMA9291",
+    "bp3d": "FJ2423",
+    "name": "cavity of right ventricle"
+  },
+  "wall_of_right_atrium": {
+    "fma": "FMA9457",
+    "bp3d": "FJ2439",
+    "name": "wall of right atrium"
+  },
+  "cavity_of_left_atrium": {
+    "fma": "FMA9465",
+    "bp3d": "FJ2425",
+    "name": "cavity of left atrium"
+  },
+  "cavity_of_left_ventricle": {
+    "fma": "FMA9466",
+    "bp3d": "FJ2422",
+    "name": "cavity of left ventricle"
+  },
+  "wall_of_left_atrium": {
+    "fma": "FMA9531",
+    "bp3d": "FJ2438",
+    "name": "wall of left atrium"
+  },
+  "inferior_vena_cava": {
+    "fma": "FMA10951",
+    "bp3d": "FJ3659",
+    "name": "inferior vena cava"
+  },
+  "cavity_of_right_atrium": {
+    "fma": "FMA11359",
+    "bp3d": "FJ2424",
+    "name": "cavity of right atrium"
+  },
+  "trunk_of_anterior_interventricular_branch_of_left_coronary_artery": {
+    "fma": "FMA74912",
+    "bp3d": "FJ2631",
+    "name": "trunk of anterior interventricular branch of left coronary artery"
+  },
+  "region_of_wall_of_heart": {
+    "fma": "FMA86212",
+    "bp3d": "FJ2439",
+    "name": "region of wall of heart"
+  },
+  "region_of_papillary_muscle_of_left_ventricle": {
+    "fma": "FMA86565",
+    "bp3d": "FJ2418",
+    "name": "region of papillary muscle of left ventricle"
   }
 }

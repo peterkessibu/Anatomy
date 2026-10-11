@@ -1,12 +1,14 @@
 import type { PackId } from '../lib/packs.ts'
 
-export type HdRegionId = 'upper-limb' | 'skull'
+export type HdRegionId = 'upper-limb' | 'skull' | 'heart'
 
 export type HdSpec = {
   id: HdRegionId
   url: string
   height: number
   centerY: number
+  /** Radians, applied before the model is fitted to the camera. */
+  rotation?: [number, number, number]
 }
 
 /** Crisp uses the full Draco mesh. Fast uses the simplified LOD. */
@@ -17,6 +19,14 @@ export function hdForPack(packId: PackId, crisp: boolean): HdSpec | null {
       url: crisp ? '/models/hd/upper-limb.glb' : '/models/hd/upper-limb.lod.glb',
       height: 1.5,
       centerY: 0.98,
+    }
+  }
+  if (packId === 'heart') {
+    return {
+      id: 'heart',
+      url: '/models/hd/heart.glb',
+      height: 0.85,
+      centerY: 0.72,
     }
   }
   if (packId === 'skull') {

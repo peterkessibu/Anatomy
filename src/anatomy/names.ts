@@ -93,7 +93,7 @@ function sided(base: string, side: 'left' | 'right' | 'mid'): string | null {
 /** Map an Open3Dmodel mesh onto the catalog ids for the pack that is open. */
 export function catalogIdForRegion(
   sourceName: string,
-  region: 'upper-limb' | 'skull',
+  region: 'upper-limb' | 'skull' | 'heart',
   system: 'bone' | 'muscle' | 'vessel' | 'nerve' | 'fascia' | 'organ' | 'skin',
 ): string | null {
   const name = sourceName.toLowerCase().replace(/\.(r|l)\.?$/i, '').replace(/ (left|right)$/i, '').trim()
@@ -114,6 +114,21 @@ export function catalogIdForRegion(
     }
     if (system === 'vessel' && name.includes('brachial artery')) return sided('ul_brachial_artery', side)
     if (system === 'nerve' && name.includes('median nerve')) return sided('ul_median_nerve', side)
+    return null
+  }
+
+  if (region === 'heart') {
+    if (name.includes('right atrium')) return 'hv_right_atrium'
+    if (name.includes('left atrium')) return 'hv_left_atrium'
+    if (name.includes('right ventricle') || name.includes('papillary muscle of right')) return 'hv_right_ventricle'
+    if (name.includes('left ventricle') || name.includes('papillary muscle of left')) return 'hv_left_ventricle'
+    if (name.includes('aorta')) return 'hv_aorta'
+    if (name.includes('pulmonary trunk')) return 'hv_pulmonary_trunk'
+    if (name.includes('superior vena cava')) return 'hv_svc'
+    if (name.includes('inferior vena cava')) return 'hv_ivc'
+    if (name.includes('coronary') || name.includes('circumflex') || name.includes('interventricular')) return 'hv_coronary'
+    if (name.includes('valve') || name.includes('leaflet') || name.includes('cusp')) return null
+    if (name.includes('wall of heart')) return 'hv_left_ventricle'
     return null
   }
 
