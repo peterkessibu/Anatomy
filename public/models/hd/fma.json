@@ -1583,5 +1583,35 @@
     "fma": "FMA7647",
     "bp3d": "",
     "name": "spinal cord (approximation)"
+  },
+  "uterus": {
+    "fma": "FMA17558",
+    "bp3d": "",
+    "name": "uterus"
+  },
+  "vagina": {
+    "fma": "FMA19949",
+    "bp3d": "",
+    "name": "vagina"
+  },
+  "left_ovary": {
+    "fma": "FMA7214",
+    "bp3d": "",
+    "name": "left ovary"
+  },
+  "right_ovary": {
+    "fma": "FMA7213",
+    "bp3d": "",
+    "name": "right ovary"
+  },
+  "left_uterine_tube": {
+    "fma": "FMA18248",
+    "bp3d": "",
+    "name": "left uterine tube"
+  },
+  "right_uterine_tube": {
+    "fma": "FMA18247",
+    "bp3d": "",
+    "name": "right uterine tube"
   }
 }

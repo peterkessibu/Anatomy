@@ -534,8 +534,8 @@
     "name": "Urinary bladder",
     "system": "organ",
     "region": "Pelvis",
-    "note": "Muscular reservoir for urine in the anterior pelvis. The ureters enter on its back wall, and the urethra leaves its inferior aspect.",
-    "neighbors": ["prostate", "pelvis", "small_intestine"],
+    "note": "Muscular reservoir for urine in the anterior pelvis. Male shows the BodyParts3D bladder. Female shows the Visible Human bladder registered to the same pelvis, with the uterus behind it.",
+    "neighbors": ["prostate", "uterus", "pelvis", "small_intestine"],
     "explode": [0, -0.04, 0.22],
     "quiz": true
   },
@@ -547,7 +547,8 @@
     "note": "Gland surrounding the start of the male urethra, just below the bladder. The ejaculatory ducts pass through it.",
     "neighbors": ["bladder", "seminal_vesicle_left", "seminal_vesicle_right"],
     "explode": [0, -0.08, 0.12],
-    "quiz": true
+    "quiz": true,
+    "sex": "male"
   },
   {
     "id": "testis_left",
@@ -557,7 +558,8 @@
     "note": "The left male gonad. It makes sperm and testosterone. The epididymis caps its posterior border.",
     "neighbors": ["epididymis_left", "bladder"],
     "explode": [0.12, -0.12, 0.08],
-    "quiz": false
+    "quiz": false,
+    "sex": "male"
   },
   {
     "id": "testis_right",
@@ -567,7 +569,8 @@
     "note": "The right male gonad, paired with the left. Sperm leave it through the epididymis.",
     "neighbors": ["epididymis_right", "bladder"],
     "explode": [-0.12, -0.12, 0.08],
-    "quiz": false
+    "quiz": false,
+    "sex": "male"
   },
   {
     "id": "epididymis_left",
@@ -577,7 +580,8 @@
     "note": "Coiled duct on the posterior left testis where sperm mature before entering the ductus deferens.",
     "neighbors": ["testis_left"],
     "explode": [0.14, -0.1, 0.04],
-    "quiz": false
+    "quiz": false,
+    "sex": "male"
   },
   {
     "id": "epididymis_right",
@@ -587,7 +591,8 @@
     "note": "Coiled duct on the posterior right testis.",
     "neighbors": ["testis_right"],
     "explode": [-0.14, -0.1, 0.04],
-    "quiz": false
+    "quiz": false,
+    "sex": "male"
   },
   {
     "id": "seminal_vesicle_left",
@@ -597,7 +602,8 @@
     "note": "Gland behind the bladder on the left. Its duct joins the ductus deferens to form the ejaculatory duct.",
     "neighbors": ["bladder", "prostate"],
     "explode": [0.08, -0.02, -0.08],
-    "quiz": false
+    "quiz": false,
+    "sex": "male"
   },
   {
     "id": "seminal_vesicle_right",
@@ -607,7 +613,74 @@
     "note": "Gland behind the bladder on the right, paired with the left seminal vesicle.",
     "neighbors": ["bladder", "prostate"],
     "explode": [-0.08, -0.02, -0.08],
-    "quiz": false
+    "quiz": false,
+    "sex": "male"
+  },
+  {
+    "id": "uterus",
+    "name": "Uterus",
+    "system": "organ",
+    "region": "Pelvis",
+    "note": "Visible Human uterus (fundus walls and cervix) registered to this pelvis by the iliac spines, pubic bones, ischia, sacrum, and coccyx. Shown on Female.",
+    "neighbors": ["bladder", "vagina", "ovary_left", "ovary_right"],
+    "explode": [0, 0.04, -0.06],
+    "quiz": true,
+    "sex": "female"
+  },
+  {
+    "id": "ovary_left",
+    "name": "Left ovary",
+    "system": "organ",
+    "region": "Pelvis",
+    "note": "Left ovary from the same Visible Human female set, placed with the pelvic-bone registration.",
+    "neighbors": ["uterine_tube_left", "uterus"],
+    "explode": [0.1, 0.06, 0.02],
+    "quiz": false,
+    "sex": "female"
+  },
+  {
+    "id": "ovary_right",
+    "name": "Right ovary",
+    "system": "organ",
+    "region": "Pelvis",
+    "note": "Right ovary from the same Visible Human female set, placed with the pelvic-bone registration.",
+    "neighbors": ["uterine_tube_right", "uterus"],
+    "explode": [-0.1, 0.06, 0.02],
+    "quiz": false,
+    "sex": "female"
+  },
+  {
+    "id": "uterine_tube_left",
+    "name": "Left uterine tube",
+    "system": "organ",
+    "region": "Pelvis",
+    "note": "Left uterine tube, joined from its ampulla, isthmus, infundibulum, and fimbria in the Visible Human female set.",
+    "neighbors": ["ovary_left", "uterus"],
+    "explode": [0.08, 0.08, 0.04],
+    "quiz": false,
+    "sex": "female"
+  },
+  {
+    "id": "uterine_tube_right",
+    "name": "Right uterine tube",
+    "system": "organ",
+    "region": "Pelvis",
+    "note": "Right uterine tube, joined from its ampulla, isthmus, infundibulum, and fimbria in the Visible Human female set.",
+    "neighbors": ["ovary_right", "uterus"],
+    "explode": [-0.08, 0.08, 0.04],
+    "quiz": false,
+    "sex": "female"
+  },
+  {
+    "id": "vagina",
+    "name": "Vagina",
+    "system": "organ",
+    "region": "Pelvis",
+    "note": "Vagina from the Visible Human female set, inferior to the cervix, registered with the same pelvic bones.",
+    "neighbors": ["uterus", "bladder"],
+    "explode": [0, -0.06, 0.08],
+    "quiz": false,
+    "sex": "female"
   },
   {
     "id": "scm_left",

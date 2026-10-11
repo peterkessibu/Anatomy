@@ -2,6 +2,8 @@ import raw from './data/catalog.json'
 
 export type SystemName = 'bone' | 'muscle' | 'organ' | 'vessel' | 'nerve' | 'fascia' | 'skin'
 
+export type BodySex = 'male' | 'female'
+
 export type Structure = {
   id: string
   name: string
@@ -11,6 +13,12 @@ export type Structure = {
   neighbors: string[]
   explode: [number, number, number]
   quiz: boolean
+  /** Set only for organs that belong to one sex. Shared organs omit it. */
+  sex?: BodySex
+}
+
+export function matchesSex(sex: BodySex | undefined, body: BodySex): boolean {
+  return !sex || sex === body
 }
 
 export const catalog = raw as Structure[]
