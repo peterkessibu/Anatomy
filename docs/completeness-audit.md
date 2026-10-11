@@ -40,7 +40,7 @@ Model: Open3Dmodel skeleton, Open3Dmodel torso and limb muscles, BodyParts3D 99%
 - [x] Spleen — real (`FMA7196` from the 95% archive), catalogued, quiz, and the “Under the left ribs” case
 - [x] Gallbladder, pancreas, large intestine — real meshes, now catalogued
 - [x] Trachea and esophagus — real meshes, catalogued, and the “tube in front of the food pipe” case
-- [ ] **Pelvis — missing.** No bladder, prostate, testis, epididymis, or seminal vesicle. 95% has `FMA15900` bladder, `FMA9600` prostate, `FMA7211` / `FMA7212` testes, `FMA18256` / `FMA18257` epididymides, `FMA19387` / `FMA19388` seminal vesicles. Unsited testis `FMA7210` and whole penis `FMA9707` are not in the zip. Glans `FMA18247` and corpus cavernosum `FMA19618` exist but are not a complete external organ
+- [x] Pelvic organs — real meshes from the 95% archive: bladder, prostate, testes, epididymides, seminal vesicles. Catalogued, with the “Below the bladder” case
 - [ ] Female reproductive organs — blocked. This BodyParts3D body is male. No uterus or ovary mesh
 - [ ] Eyes and ears — missing. 95% has eyeball `FMA12513` and ear `FMA52780`. Z-Anatomy inner ear is CC BY-NC-SA and is skipped
 - [ ] **Spinal cord — missing** on this pack and on Neuro. 99% has only the central canal (`FJ1737`). 95% has `FMA78497` central canal and no cord surface (`FMA7647` absent). Open3Dmodel `spinal-cord.glb` (CC BY-SA 4.0) is a separate file and a separate frame
@@ -148,7 +148,7 @@ These are Full body regions, not packs.
 ### Pelvis
 
 - [x] Bony pelvis — real, one catalog id covering hip bones, sacrum, coccyx, and lumbar vertebrae
-- [ ] Bladder, prostate, testes, epididymides, seminal vesicles — missing, available in the 95% archive
+- [x] Bladder, prostate, testes, epididymides, seminal vesicles — real 95% meshes, catalogued
 - [ ] Uterus, ovary, vagina — blocked (male source model)
 - [ ] Whole penis and scrotum — blocked (`FMA9707`, `FMA18252` have no 95% mesh)
 - [ ] Rectum is only the large-intestine mesh, not a separate structure
