@@ -199,6 +199,11 @@ export function catalogIdForRegion(
     if (name.includes('gallbladder')) return 'gallbladder'
     if (name.includes('pancreas')) return 'pancreas'
     if (name.includes('large intestine')) return 'large_intestine'
+    if (name.includes('bladder')) return 'bladder'
+    if (name.includes('prostate')) return 'prostate'
+    if (name.includes('epididymis')) return sided('epididymis', side)
+    if (name.includes('seminal vesicle')) return sided('seminal_vesicle', side)
+    if (name.includes('testis')) return sided('testis', side)
     if (name.includes('intestine')) return 'small_intestine'
     return null
   }

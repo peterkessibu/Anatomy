@@ -470,6 +470,86 @@
     "quiz": false
   },
   {
+    "id": "bladder",
+    "name": "Urinary bladder",
+    "system": "organ",
+    "region": "Pelvis",
+    "note": "Muscular reservoir for urine in the anterior pelvis. The ureters enter on its back wall, and the urethra leaves its inferior aspect.",
+    "neighbors": ["prostate", "pelvis", "small_intestine"],
+    "explode": [0, -0.04, 0.22],
+    "quiz": true
+  },
+  {
+    "id": "prostate",
+    "name": "Prostate",
+    "system": "organ",
+    "region": "Pelvis",
+    "note": "Gland surrounding the start of the male urethra, just below the bladder. The ejaculatory ducts pass through it.",
+    "neighbors": ["bladder", "seminal_vesicle_left", "seminal_vesicle_right"],
+    "explode": [0, -0.08, 0.12],
+    "quiz": true
+  },
+  {
+    "id": "testis_left",
+    "name": "Left testis",
+    "system": "organ",
+    "region": "Pelvis",
+    "note": "The left male gonad. It makes sperm and testosterone. The epididymis caps its posterior border.",
+    "neighbors": ["epididymis_left", "bladder"],
+    "explode": [0.12, -0.12, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "testis_right",
+    "name": "Right testis",
+    "system": "organ",
+    "region": "Pelvis",
+    "note": "The right male gonad, paired with the left. Sperm leave it through the epididymis.",
+    "neighbors": ["epididymis_right", "bladder"],
+    "explode": [-0.12, -0.12, 0.08],
+    "quiz": false
+  },
+  {
+    "id": "epididymis_left",
+    "name": "Left epididymis",
+    "system": "organ",
+    "region": "Pelvis",
+    "note": "Coiled duct on the posterior left testis where sperm mature before entering the ductus deferens.",
+    "neighbors": ["testis_left"],
+    "explode": [0.14, -0.1, 0.04],
+    "quiz": false
+  },
+  {
+    "id": "epididymis_right",
+    "name": "Right epididymis",
+    "system": "organ",
+    "region": "Pelvis",
+    "note": "Coiled duct on the posterior right testis.",
+    "neighbors": ["testis_right"],
+    "explode": [-0.14, -0.1, 0.04],
+    "quiz": false
+  },
+  {
+    "id": "seminal_vesicle_left",
+    "name": "Left seminal vesicle",
+    "system": "organ",
+    "region": "Pelvis",
+    "note": "Gland behind the bladder on the left. Its duct joins the ductus deferens to form the ejaculatory duct.",
+    "neighbors": ["bladder", "prostate"],
+    "explode": [0.08, -0.02, -0.08],
+    "quiz": false
+  },
+  {
+    "id": "seminal_vesicle_right",
+    "name": "Right seminal vesicle",
+    "system": "organ",
+    "region": "Pelvis",
+    "note": "Gland behind the bladder on the right, paired with the left seminal vesicle.",
+    "neighbors": ["bladder", "prostate"],
+    "explode": [-0.08, -0.02, -0.08],
+    "quiz": false
+  },
+  {
     "id": "skin_head",
     "name": "Skin of the head",
     "system": "skin",
