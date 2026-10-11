@@ -72,3 +72,54 @@ export function catalogIdFor(sourceName: string): string | null {
   }
   return null
 }
+
+function sideOf(name: string): 'left' | 'right' | 'mid' {
+  if (/\.l\.?$/i.test(name) || / left$/i.test(name)) return 'left'
+  if (/\.r\.?$/i.test(name) || / right$/i.test(name)) return 'right'
+  return 'mid'
+}
+
+function sided(base: string, side: 'left' | 'right' | 'mid'): string | null {
+  if (side === 'mid') return null
+  return `${base}_${side}`
+}
+
+/** Map an Open3Dmodel mesh onto the catalog ids for the pack that is open. */
+export function catalogIdForRegion(
+  sourceName: string,
+  region: 'upper-limb' | 'skull',
+  system: 'bone' | 'muscle' | 'vessel' | 'nerve' | 'fascia' | 'organ' | 'skin',
+): string | null {
+  const name = sourceName.toLowerCase().replace(/\.(r|l)\.?$/i, '').replace(/ (left|right)$/i, '').trim()
+  const side = sideOf(sourceName)
+
+  if (region === 'upper-limb') {
+    if (system === 'bone') {
+      if (name.startsWith('humerus')) return sided('ul_humerus', side)
+      if (name.startsWith('radius')) return sided('ul_radius', side)
+      if (name.startsWith('ulna')) return sided('ul_ulna', side)
+      if (name.startsWith('clavicle')) return sided('ul_clavicle', side)
+      if (name.startsWith('scapula')) return sided('ul_scapula', side)
+    }
+    if (system === 'muscle') {
+      if (name.includes('deltoid')) return sided('ul_deltoid', side)
+      if (name.includes('biceps')) return sided('ul_biceps', side)
+      if (name.includes('triceps')) return sided('ul_triceps', side)
+    }
+    if (system === 'vessel' && name.includes('brachial artery')) return sided('ul_brachial_artery', side)
+    if (system === 'nerve' && name.includes('median nerve')) return sided('ul_median_nerve', side)
+    return null
+  }
+
+  if (system !== 'bone') return null
+  if (name.startsWith('frontal')) return 'sk_frontal'
+  if (name.startsWith('parietal')) return sided('sk_parietal', side)
+  if (name.startsWith('temporal')) return sided('sk_temporal', side)
+  if (name.startsWith('occipital')) return 'sk_occipital'
+  if (name.startsWith('sphenoid')) return 'sk_sphenoid'
+  if (name.startsWith('nasal bone')) return 'sk_nasal'
+  if (name.startsWith('zygomatic')) return sided('sk_zygomatic', side)
+  if (name.startsWith('maxilla')) return 'sk_maxilla'
+  if (name.startsWith('mandible') || name.startsWith('lower ')) return 'sk_mandible'
+  return null
+}

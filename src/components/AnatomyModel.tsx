@@ -2,7 +2,7 @@ import { Html, useGLTF } from '@react-three/drei'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Color, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three'
-import type { Structure } from '../catalog.ts'
+import type { Structure, SystemName } from '../catalog.ts'
 import { skeletonPicking } from '../anatomy/picking.ts'
 import { bridge } from '../lib/bridge.ts'
 import { structureVisible, type Peel } from '../lib/layers.ts'
@@ -22,7 +22,7 @@ type AnatomyModelProps = {
   interactive: boolean
   labelFor: (id: string) => string | null
   onSelect: (id: string) => void
-  concealSchematicBones?: boolean
+  concealSystems?: readonly SystemName[]
 }
 
 type LabelAnchor = {
@@ -47,7 +47,7 @@ export function AnatomyModel({
   interactive,
   labelFor,
   onSelect,
-  concealSchematicBones = false,
+  concealSystems = [],
 }: AnatomyModelProps) {
   const { scene } = useGLTF(modelUrl)
   const cloned = useMemo(() => {
@@ -92,8 +92,8 @@ export function AnatomyModel({
       }
       const visible = structureVisible(entry.system, peel)
       const diseased = Boolean(pathology && pathology.structureId === id && visible)
-      // The reference skeleton owns bone highlights. Schematic bones stay out of the way unless exploded or diseased.
-      const yielded = concealSchematicBones && entry.system === 'bone' && visible && explode <= 0 && !diseased
+      // A loaded reference mesh owns this system. The schematic copy stays out of the way unless exploded or diseased.
+      const yielded = concealSystems.includes(entry.system) && visible && explode <= 0 && !diseased
       object.visible = visible && !yielded
       object.userData.selectable = visible && !yielded
       object.position.set(
@@ -152,7 +152,7 @@ export function AnatomyModel({
       }
       return next
     })
-  }, [byId, cloned, concealSchematicBones, explode, highlightColor, highlightId, hoverId, labelFor, pathology, peel, relatedColor, relatedIds])
+  }, [byId, cloned, concealSystems, explode, highlightColor, highlightId, hoverId, labelFor, pathology, peel, relatedColor, relatedIds])
 
   return (
     <>

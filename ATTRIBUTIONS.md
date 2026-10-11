@@ -17,6 +17,19 @@ Anatomy Lab mixes original schematic teaching models with one licensed reference
 
 The file in this repository is the upstream Draco-compressed GLB, renamed. SHA-256: `e83543abb5c8de013a4bdcbf2c0536ae1ce92980c7aa7951c6aa3ddea804d10f`.
 
+### Upper limb and coloured skull
+
+`public/models/hd/` holds two more Open3Dmodel GLBs, plus a meshoptimizer LOD of each. `npm run models:hd` downloads the upstream zips, joins mesh names to BodyParts3D FMA ids, and rewrites these files. See `public/models/hd/manifest.json` for checksums.
+
+| File | Source |
+| --- | --- |
+| `upper-limb.glb` | [upper-limb-glb.zip](https://caskanatomy.info/open3dmodelfiles/upper-limb/upper-limb-glb.zip) (July 2025) |
+| `skull.glb` | [overview-colored-skull-glb.zip](https://caskanatomy.info/open3dmodelfiles/overview-colored-skull/overview-colored-skull-glb.zip) (7 July 2025) |
+
+Same CC BY-SA 4.0 terms as the skeleton. The app mirrors right-side meshes across X. That mirror is an adaptation; keep this attribution with any redistribution and license adaptations under CC BY-SA 4.0.
+
+FMA ids in `public/models/hd/fma.json` come from the BodyParts3D concept table `isa_parts_list.txt`. Attribute that table as “BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.” The project’s older pages also name CC BY-SA 2.1 Japan. The OBJ meshes themselves are not in this repository. Comparison notes are in `docs/anatomy-models-research.md`.
+
 The published GLB stores unpaired midline bones in `Bones`, and paired bones and costal cartilages in `Bones_right` and `Cartilages_right`. The Open3D viewer mirrors those right-side groups across X = 0. This app does the same after load, then centers the result, scales it to 1.8 units tall, and places the feet on y = 0. That runtime mirror is an adaptation of the CC BY-SA model. Keep this attribution with any redistribution, and license adaptations under CC BY-SA 4.0.
 
 ### Upstream anatomy data

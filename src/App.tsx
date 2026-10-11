@@ -17,6 +17,7 @@ import { SocraticPanel } from './components/SocraticPanel.tsx'
 import { StructureList } from './components/StructureList.tsx'
 import { StudyPanel } from './components/StudyPanel.tsx'
 import { Viewport } from './components/Viewport.tsx'
+import { hdForPack } from './anatomy/hdManifest.ts'
 import { caseById, labCases } from './lib/cases.ts'
 import {
   buildLaterality,
@@ -69,6 +70,7 @@ export function App() {
   const [phase, setPhase] = useState<CameraPhase>('starting')
   const [gesture, setGesture] = useState('Starting')
   const [peel, setPeel] = useState<Peel>('bone')
+  const [crisp, setCrisp] = useState(true)
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [deck, setDeck] = useState<Record<string, SrsCard>>(loadDeck)
 
@@ -96,6 +98,7 @@ export function App() {
   const [pathologyScore, setPathologyScore] = useState(0)
 
   const pack = packById[packId]
+  const hd = useMemo(() => hdForPack(packId, crisp), [crisp, packId])
   const layers = useMemo(() => layersIn(pack.structures.map((structure) => structure.system)), [pack])
   const due = useMemo(
     () => dueCards(deck).filter((card) => isPackId(card.pack) && packById[card.pack].byId[card.structureId]),
@@ -636,6 +639,9 @@ export function App() {
         <div>
           <p className="mark">Anatomy</p>
           <h1>Anatomy Lab</h1>
+          <p className="model-credit">
+            <a href="https://anatomytool.org/open3dmodel-credit">Open3Dmodel</a>, Z-Anatomy, BodyParts3D · CC BY-SA
+          </p>
         </div>
         <div className="modes" role="tablist" aria-label="Mode">
           <button type="button" role="tab" aria-selected={mode === 'study'} onClick={() => setMode('study')}>
@@ -701,6 +707,8 @@ export function App() {
             onSelect={selectStructure}
             resetToken={resetToken}
             showSkeleton={packId === 'full'}
+            hd={hd}
+            crisp={crisp}
           />
           <div className="stage-hud">
             <LayerHud peel={peel} layers={layers} onChange={setPeel} />
@@ -717,6 +725,9 @@ export function App() {
               </label>
               <button type="button" onClick={resetView}>
                 Reset view
+              </button>
+              <button type="button" aria-pressed={crisp} onClick={() => setCrisp((value) => !value)}>
+                {crisp ? 'Crisp' : 'Fast'}
               </button>
               <span className="keycap">R</span>
             </div>

@@ -64,7 +64,9 @@ export function StructureList({ structures, selectedId, peel, onSelect }: Struct
         })}
         {!filtered.length ? <p className="empty">No structures on this layer.</p> : null}
       </div>
-      <p className="fine-print">Schematic teaching model, not a clinical scan.</p>
+      <p className="fine-print">
+        Reference meshes where a pack has them. Schematic shapes fill in the rest. Not a clinical scan.
+      </p>
     </aside>
   )
 }

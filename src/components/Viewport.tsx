@@ -1,10 +1,12 @@
 import { Grid, OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
+import { HdRegion } from '../anatomy/HdRegion.tsx'
+import type { HdSpec } from '../anatomy/hdManifest.ts'
 import { SkeletonMesh } from '../anatomy/SkeletonMesh.tsx'
 import { StudioLight } from '../anatomy/StudioLight.tsx'
-import type { Structure } from '../catalog.ts'
+import type { Structure, SystemName } from '../catalog.ts'
 import type { PathologyView } from '../lib/compare.ts'
 import { structureVisible, type Peel } from '../lib/layers.ts'
 import type { CameraFrame } from '../lib/packs.ts'
@@ -27,6 +29,8 @@ type ViewportProps = {
   onSelect: (id: string) => void
   resetToken: number
   showSkeleton?: boolean
+  hd?: HdSpec | null
+  crisp?: boolean
 }
 
 export function Viewport({
@@ -45,24 +49,39 @@ export function Viewport({
   onSelect,
   resetToken,
   showSkeleton = false,
+  hd = null,
+  crisp = true,
 }: ViewportProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null)
   const [skeletonReady, setSkeletonReady] = useState(false)
   const [skeletonNotice, setSkeletonNotice] = useState<string | null>(null)
+  const [hdSystems, setHdSystems] = useState<SystemName[]>([])
+  const [hdNotice, setHdNotice] = useState<string | null>(null)
   const onSkeletonReady = useCallback(() => setSkeletonReady(true), [])
   const onSkeletonFailure = useCallback((message: string) => setSkeletonNotice(message), [])
+  const onHdReady = useCallback((systems: SystemName[]) => setHdSystems(systems), [])
+  const onHdFailure = useCallback((message: string) => setHdNotice(message), [])
   const bonesShowing = showSkeleton && structureVisible('bone', peel)
   const skeletonVisible = bonesShowing && skeletonReady
+  const concealSystems = useMemo(() => {
+    const systems = new Set<SystemName>(hdSystems)
+    if (skeletonVisible) systems.add('bone')
+    return [...systems]
+  }, [hdSystems, skeletonVisible])
+
+  useEffect(() => {
+    setHdSystems([])
+    setHdNotice(null)
+  }, [hd?.url])
 
   return (
     <>
     <Canvas
       camera={{ position: frame.position, fov: 36, near: 0.05, far: 40 }}
-      dpr={[1, 2]}
+      dpr={crisp ? [1, 2] : 1}
       gl={{ antialias: true, alpha: false }}
       onCreated={({ gl }) => {
         gl.setClearColor('#10161d')
-        gl.setPixelRatio(Math.min(window.devicePixelRatio, 2))
       }}
     >
       <color attach="background" args={['#10161d']} />
@@ -97,8 +116,24 @@ export function Viewport({
         interactive={interactive}
         labelFor={labelFor}
         onSelect={onSelect}
-        concealSchematicBones={skeletonVisible}
+        concealSystems={concealSystems}
       />
+      {hd ? (
+        <HdRegion
+          spec={hd}
+          peel={peel}
+          explode={explode}
+          crisp={crisp}
+          interactive={interactive}
+          highlightId={highlightId}
+          relatedIds={relatedIds}
+          highlightColor={highlightColor}
+          relatedColor={relatedColor}
+          onSelect={onSelect}
+          onReady={onHdReady}
+          onFailure={onHdFailure}
+        />
+      ) : null}
       <Grid
         position={[0, 0, 0]}
         args={[8, 8]}
@@ -130,10 +165,16 @@ export function Viewport({
       />
       <CameraRig controlsRef={controlsRef} resetToken={resetToken} frame={frame} />
     </Canvas>
-    {skeletonNotice ? (
+    {skeletonNotice || hdNotice ? (
       <p className="skeleton-toast" role="status">
-        {skeletonNotice}
-        <button type="button" onClick={() => setSkeletonNotice(null)}>
+        {skeletonNotice ?? hdNotice}
+        <button
+          type="button"
+          onClick={() => {
+            setSkeletonNotice(null)
+            setHdNotice(null)
+          }}
+        >
           Dismiss
         </button>
       </p>
