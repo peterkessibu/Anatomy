@@ -997,7 +997,7 @@
     "name": "Skin of the head",
     "system": "skin",
     "region": "Head",
-    "note": "The scalp and facial skin form the outer covering of the head. The scalp layers sit on the neurocranium; facial skin moves with the muscles of expression.",
+    "note": "Scalp and facial skin from the BodyParts3D whole-body skin (FMA7163). That one surface is cut into head, torso, arms, and legs. Open the Skin layer to see it.",
     "neighbors": ["skull", "fascia_neck"],
     "explode": [0, 0.28, 0.04],
     "quiz": false
@@ -1007,7 +1007,7 @@
     "name": "Skin of the torso",
     "system": "skin",
     "region": "Trunk",
-    "note": "The cutaneous covering of the chest and abdomen. It is the first layer opened in a dissection of the trunk, before fascia and muscle.",
+    "note": "Skin of the chest and abdomen, cut from the BodyParts3D whole-body skin (FMA7163). It is the first layer opened in a dissection of the trunk. Open the Skin layer to see it.",
     "neighbors": ["fascia_torso", "pectoralis_major", "rectus_abdominis"],
     "explode": [0, 0.08, 0.36],
     "quiz": false
@@ -1017,7 +1017,7 @@
     "name": "Skin of the left arm",
     "system": "skin",
     "region": "Upper limb",
-    "note": "Skin from the left shoulder to the wrist. Superficial veins and cutaneous nerves travel in the subcutaneous tissue just deep to it.",
+    "note": "Skin from the left shoulder to the hand, cut from the BodyParts3D whole-body skin (FMA7163). Open the Skin layer to see it.",
     "neighbors": ["fascia_arm_left", "deltoid_left", "biceps_left"],
     "explode": [0.36, 0.04, 0.08],
     "quiz": false
@@ -1027,7 +1027,7 @@
     "name": "Skin of the right arm",
     "system": "skin",
     "region": "Upper limb",
-    "note": "Skin from the right shoulder to the wrist. It is the outer layer of the upper-limb dissection.",
+    "note": "Skin from the right shoulder to the hand, cut from the same whole-body skin as the left arm. Open the Skin layer to see it.",
     "neighbors": ["fascia_arm_right", "deltoid_right", "biceps_right"],
     "explode": [-0.36, 0.04, 0.08],
     "quiz": false
@@ -1037,7 +1037,7 @@
     "name": "Skin of the left leg",
     "system": "skin",
     "region": "Lower limb",
-    "note": "Skin of the left thigh and leg. The great saphenous vein ascends in the subcutaneous tissue of the medial side.",
+    "note": "Skin of the left thigh and leg, cut from the BodyParts3D whole-body skin (FMA7163). The great saphenous vein ascends just deep to it. Open the Skin layer to see it.",
     "neighbors": ["fascia_leg_left", "quadriceps_left", "femur_left"],
     "explode": [0.24, -0.04, 0.08],
     "quiz": false
@@ -1047,7 +1047,7 @@
     "name": "Skin of the right leg",
     "system": "skin",
     "region": "Lower limb",
-    "note": "Skin of the right thigh and leg, the outer layer before the fascia lata and crural fascia.",
+    "note": "Skin of the right thigh and leg, cut from the same whole-body skin as the left. Open the Skin layer to see it.",
     "neighbors": ["fascia_leg_right", "quadriceps_right", "femur_right"],
     "explode": [-0.24, -0.04, 0.08],
     "quiz": false
