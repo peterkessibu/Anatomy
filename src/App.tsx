@@ -34,6 +34,9 @@ import {
   type PathologyView,
 } from './lib/compare.ts'
 import { bridge } from './lib/bridge.ts'
+import { commandToTool, planTool, type VoiceContext } from './lib/voiceActions.ts'
+import { structureNote, voiceParts } from './lib/voiceCatalog.ts'
+import { voiceDeclarations, voiceInstruction } from './lib/voiceTools.ts'
 import { loadGestureSettings, saveGestureSettings, type GestureSettings } from './lib/gestureSettings.ts'
 import { layersIn, stepPeel, structureVisible, type Peel } from './lib/layers.ts'
 import { loadNotes, saveNotes } from './lib/notes.ts'
@@ -144,6 +147,62 @@ export function App() {
     setGestureSettings(next)
     saveGestureSettings(next)
   }, [])
+
+  const anatomyParts = useMemo(() => voiceParts(), [])
+  const voiceInstructionText = useMemo(() => voiceInstruction(anatomyParts), [anatomyParts])
+  const voiceTools = useMemo(() => [{ functionDeclarations: voiceDeclarations(anatomyParts) }], [anatomyParts])
+  const voiceRef = useRef<VoiceContext>({
+    parts: anatomyParts,
+    packId,
+    selectedId,
+    pointedId: null,
+    peel,
+    explode,
+    noteFor: structureNote,
+  })
+  voiceRef.current = {
+    parts: anatomyParts,
+    packId,
+    selectedId,
+    pointedId: voiceRef.current.pointedId,
+    peel,
+    explode,
+    noteFor: structureNote,
+  }
+
+  const runVoice = useCallback((name: string, args: Record<string, unknown>) => {
+    const plan = planTool(name, args, voiceRef.current)
+    for (const action of plan.actions) {
+      if (action.type === 'pack') {
+        setPackId(action.packId)
+        setSolo(false)
+      } else if (action.type === 'select') {
+        const owner = packs.find((item) => item.byId[action.id])
+        if (owner?.byId[action.id]?.sex) setBodySex(owner.byId[action.id]!.sex!)
+        setSelectedId(action.id)
+      } else if (action.type === 'peel') {
+        setPeel(action.layer)
+      } else if (action.type === 'explode') {
+        setExplode(action.value)
+      } else if (action.type === 'labels') {
+        setLabelsOn(action.on)
+      } else if (action.type === 'isolate') {
+        setSolo(action.on)
+      } else if (action.type === 'reset') {
+        resetView()
+        setSolo(false)
+      } else if (action.type === 'zoom') {
+        bridge.zoom?.(action.delta)
+      } else if (action.type === 'rotate') {
+        bridge.twist?.(action.delta)
+      } else if (action.type === 'focus') {
+        window.setTimeout(() => bridge.focus?.(action.id), 280)
+      } else if (action.type === 'explain') {
+        setDetailsOpen(true)
+      }
+    }
+    return plan
+  }, [resetView])
 
   useEffect(() => {
     if (!layers.includes(peel)) setPeel('all')
@@ -863,7 +922,21 @@ export function App() {
           <div className="stage-hud">
             <LayerHud peel={peel} layers={layers} onChange={setPeel} />
             <div className="stage-controls">
-              <VoiceMic />
+              <VoiceMic
+                systemInstruction={voiceInstructionText}
+                tools={voiceTools}
+                onTool={async (calls) =>
+                  calls.map((call) => {
+                    const plan = runVoice(call.name ?? '', call.args ?? {})
+                    return { id: call.id, name: call.name ?? 'tool', response: { ok: plan.ok, speech: plan.speech } }
+                  })
+                }
+                onCommand={(text) => {
+                  const call = commandToTool(text)
+                  if (!call) return null
+                  return runVoice(call.name, call.args).speech
+                }}
+              />
               <label>
                 Explode
                 <input
