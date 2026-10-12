@@ -1,7 +1,7 @@
-import { useThree } from '@react-three/fiber'
-import { useEffect } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
-import { Spherical, Vector3 } from 'three'
+import { Box3, Mesh, Spherical, Vector3 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { bridge } from '../lib/bridge.ts'
 import type { CameraFrame } from '../lib/packs.ts'
@@ -16,9 +16,16 @@ const home = new Vector3()
 const look = new Vector3()
 const spherical = new Spherical()
 const offset = new Vector3()
+const focusBox = new Box3()
+const focusCenter = new Vector3()
+const focusGoal = new Vector3()
+
+type FocusJob = { id: string; until: number; offset: Vector3 | null }
 
 export function CameraRig({ controlsRef, resetToken, frame }: CameraRigProps) {
   const camera = useThree((state) => state.camera)
+  const scene = useThree((state) => state.scene)
+  const focusJob = useRef<FocusJob | null>(null)
 
   useEffect(() => {
     const controls = controlsRef.current
@@ -69,13 +76,47 @@ export function CameraRig({ controlsRef, resetToken, frame }: CameraRigProps) {
         spherical.phi = phi
       })
     }
+    bridge.focus = (id) => {
+      focusJob.current = { id, until: performance.now() + 1600, offset: null }
+    }
     return () => {
       bridge.orbit = null
       bridge.zoom = null
       bridge.dolly = null
       bridge.twist = null
+      bridge.focus = null
     }
   }, [camera, controlsRef, frame.maxDistance, frame.minDistance])
+
+  useFrame(() => {
+    const job = focusJob.current
+    const controls = controlsRef.current
+    if (!job || !controls) return
+    if (performance.now() > job.until) {
+      focusJob.current = null
+      return
+    }
+    focusBox.makeEmpty()
+    scene.traverse((object) => {
+      if (!(object instanceof Mesh) || !object.visible) return
+      const catalog = object.userData.catalogId
+      if (catalog !== job.id && object.name !== job.id) return
+      focusBox.expandByObject(object)
+    })
+    if (focusBox.isEmpty()) return
+    focusBox.getCenter(focusCenter)
+    if (!job.offset) {
+      const distance = Math.min(Math.max(offset.copy(camera.position).sub(controls.target).length(), frame.minDistance), Math.max(frame.minDistance * 2.4, 1.8))
+      job.offset = offset.clone()
+      if (job.offset.lengthSq() < 1e-6) job.offset.set(0.4, 0.3, 1.2)
+      job.offset.setLength(distance)
+    }
+    focusGoal.copy(focusCenter).add(job.offset)
+    controls.target.lerp(focusCenter, 0.16)
+    camera.position.lerp(focusGoal, 0.16)
+    camera.lookAt(controls.target)
+    controls.update()
+  })
 
   return null
 }
