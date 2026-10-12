@@ -1,4 +1,4 @@
-import { GoogleGenAI, type AuthToken } from '@google/genai'
+import { GoogleGenAI, type AuthToken, type CreateAuthTokenConfig } from '@google/genai'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { LIVE_API_VERSION, LIVE_MODEL, liveTokenConfig } from '../src/lib/liveModel.ts'
 
@@ -19,7 +19,7 @@ function sendJson(res: JsonResponse, status: number, payload: unknown) {
 
 export async function mintLiveToken(apiKey: string): Promise<AuthToken> {
   const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: LIVE_API_VERSION } })
-  return ai.authTokens.create({ config: liveTokenConfig() })
+  return ai.authTokens.create({ config: liveTokenConfig() as CreateAuthTokenConfig })
 }
 
 export async function handleLiveToken(
