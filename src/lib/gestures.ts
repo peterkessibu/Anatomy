@@ -56,6 +56,7 @@ export type GesturePose =
   | 'spread'
   | 'open'
   | 'push'
+  | 'shaka'
   | 'two-zoom'
   | 'two-twist'
 
@@ -89,6 +90,7 @@ export type GestureMemory = {
   twoDist: number | null
   twoAngle: number | null
   fingers: boolean[]
+  listening: boolean
   pinchHeld: boolean
   pinchArmed: boolean
   spreadHeld: boolean
@@ -118,6 +120,8 @@ export type GestureStep = {
   chip: string | null
   label: string
   calibration: GestureCalibration | null
+  listen: boolean
+  aim: { x: number; y: number } | null
 }
 
 const EXTEND_ENTER = 2.05
@@ -155,6 +159,7 @@ export function createGestureMemory(): GestureMemory {
     twoDist: null,
     twoAngle: null,
     fingers: [false, false, false, false, false],
+    listening: false,
     pinchHeld: false,
     pinchArmed: false,
     spreadHeld: false,
@@ -186,6 +191,8 @@ function blank(label: string): GestureStep {
     chip: null,
     label,
     calibration: null,
+    listen: false,
+    aim: null,
   }
 }
 
@@ -319,6 +326,7 @@ function rawPose(cues: HandCues, fingers: boolean[], pinch: boolean, spread: boo
   if (index && !middle && !ring && !pinky) return 'point'
   if (index && middle && !ring && !pinky) return 'peace'
   if (index && middle && ring && !pinky) return 'three'
+  if (fingers[0] && pinky && !index && !middle && !ring) return 'shaka'
   if (count === 0 && !fingers[0]) return 'fist'
   if (spread && count >= 3) return 'spread'
   if (count >= 3 && pushing) return 'push'
@@ -417,6 +425,7 @@ function lost(memory: GestureMemory, now: number, sensitivity: number): GestureS
     memory.twoDist = null
     memory.twoAngle = null
     memory.palmValue = null
+    memory.listening = false
   }
   return step
 }
@@ -485,11 +494,13 @@ export function stepGesture(
   if (nextPose === 'fist' && !allow(options, 'fist')) nextPose = 'none'
   if (nextPose === 'thumb-up' && !allow(options, 'thumb-up')) nextPose = 'none'
   if (nextPose === 'thumb-down' && !allow(options, 'thumb-down')) nextPose = 'none'
+  if (nextPose === 'shaka' && !allow(options, 'listen')) nextPose = 'none'
 
   const holdMs = nextPose === 'open' || nextPose === 'pinch' || nextPose === 'spread' || nextPose === 'push' ? 80 : 260 / sensitivity
   const previous = memory.pose
   const pose = engage(memory, nextPose, now, holdMs)
   if (pose !== previous) memory.poseSince = now
+  if (pose !== 'shaka') memory.listening = false
 
   const step = blank(labelFor(pose))
   const isolateMs = 640
@@ -559,6 +570,13 @@ export function stepGesture(
     step.quiz = 'skip'
     step.chip = 'Skip'
   }
+  if (pose === 'shaka') {
+    step.listen = true
+    step.label = 'Hold to talk'
+    if (!memory.listening) step.chip = 'Listening'
+    memory.listening = true
+    return step
+  }
   if (pose === 'push' && allow(options, 'palm-push')) {
     step.dolly = clamp(palmRate * 0.55, 0, 0.08 * sensitivity)
     step.label = 'Palm push'
@@ -588,6 +606,7 @@ function labelFor(pose: GesturePose): string {
   if (pose === 'ok') return 'OK'
   if (pose === 'thumb-up') return 'Thumbs up'
   if (pose === 'thumb-down') return 'Thumbs down'
+  if (pose === 'shaka') return 'Hold to talk'
   if (pose === 'push') return 'Palm push'
   if (pose === 'two-zoom') return 'Two-hand zoom'
   if (pose === 'two-twist') return 'Two-hand rotate'
