@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { GestureHud } from './components/GestureHud.tsx'
 import { HandTracker, type CameraPhase } from './components/HandTracker.tsx'
 import { LayerHud } from './components/LayerHud.tsx'
 import { PackBar } from './components/PackBar.tsx'
@@ -32,9 +33,10 @@ import {
   type PathologyView,
 } from './lib/compare.ts'
 import { bridge } from './lib/bridge.ts'
+import { loadGestureSettings, saveGestureSettings, type GestureSettings } from './lib/gestureSettings.ts'
 import { layersIn, stepPeel, structureVisible, type Peel } from './lib/layers.ts'
 import { loadNotes, saveNotes } from './lib/notes.ts'
-import { defaultStructureId, isPackId, packById, type PackId } from './lib/packs.ts'
+import { defaultStructureId, isPackId, packById, packs, type PackId } from './lib/packs.ts'
 import { buildQuiz, questionFor, type QuizQuestion } from './lib/quiz.ts'
 import {
   applyGrade,
@@ -74,6 +76,11 @@ export function App() {
   const [bodySex, setBodySex] = useState<BodySex>('male')
   const [crisp, setCrisp] = useState(true)
   const [detailsOpen, setDetailsOpen] = useState(false)
+  const [labelsOn, setLabelsOn] = useState(true)
+  const [solo, setSolo] = useState(false)
+  const [gestureChip, setGestureChip] = useState<string | null>(null)
+  const [gestureSettings, setGestureSettings] = useState<GestureSettings>(loadGestureSettings)
+  const chipTimer = useRef(0)
   const [deck, setDeck] = useState<Record<string, SrsCard>>(loadDeck)
 
   const [questions, setQuestions] = useState<QuizQuestion[]>([])
@@ -126,6 +133,17 @@ export function App() {
     setGesture((current) => (current === label ? current : label))
   }, [])
 
+  const onChip = useCallback((label: string) => {
+    setGestureChip(label)
+    window.clearTimeout(chipTimer.current)
+    chipTimer.current = window.setTimeout(() => setGestureChip(null), 1400)
+  }, [])
+
+  const updateGestureSettings = useCallback((next: GestureSettings) => {
+    setGestureSettings(next)
+    saveGestureSettings(next)
+  }, [])
+
   useEffect(() => {
     if (!layers.includes(peel)) setPeel('all')
   }, [layers, peel])
@@ -160,19 +178,21 @@ export function App() {
     if (pack.byId[nextId]) setSelectedId(nextId)
   }, [bodySex, pack, selectedId])
 
-  useEffect(() => {
-    bridge.explode = (value) => setExplode(Math.max(0, Math.min(1, value)))
-    bridge.reset = () => resetView()
-    bridge.peel = (direction) => {
-      const available = layersIn(packById[packId].structures.map((structure) => structure.system))
-      setPeel((current) => stepPeel(current, direction, available))
-    }
-    return () => {
-      bridge.explode = null
-      bridge.reset = null
-      bridge.peel = null
-    }
-  }, [packId, resetView])
+  const gestureRef = useRef({
+    packId,
+    peel,
+    bodySex,
+    selectedId,
+    mode,
+    detailsOpen,
+    labelsOn,
+    solo,
+    packLocked: false,
+    quizActive: false,
+    picked,
+    quizIndex,
+    finished,
+  })
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -205,6 +225,8 @@ export function App() {
     const comparison = comparisons.find((item) => item.pack === id)
     const packCase = labCases.find((item) => item.pack === id)
     setPackId(id)
+    gestureRef.current.solo = false
+    setSolo(false)
     setPeel(id === 'full' ? 'bone' : 'all')
     setResetToken((value) => value + 1)
     if (comparison) setPathologyId(comparison.id)
@@ -371,6 +393,90 @@ export function App() {
     (mode === 'compare' && compareLive && !compareFinished)
 
   const quizActive = (mode === 'quiz' || (mode === 'review' && reviewLive)) && !finished && Boolean(question)
+  gestureRef.current = {
+    packId,
+    peel,
+    bodySex,
+    selectedId,
+    mode,
+    detailsOpen,
+    labelsOn,
+    solo,
+    packLocked,
+    quizActive,
+    picked,
+    quizIndex,
+    finished,
+  }
+
+  useEffect(() => {
+    bridge.explode = (value) => setExplode(Math.max(0, Math.min(1, value)))
+    bridge.reset = () => resetView()
+    bridge.peel = (direction) => {
+      const current = gestureRef.current
+      const available = layersIn(packById[current.packId].structures.map((structure) => structure.system))
+      setPeel((peel) => stepPeel(peel, direction, available))
+    }
+    bridge.labels = () => {
+      const next = !gestureRef.current.labelsOn
+      gestureRef.current.labelsOn = next
+      setLabelsOn(next)
+      return next ? 'Labels on' : 'Labels off'
+    }
+    bridge.isolate = () => {
+      const next = !gestureRef.current.solo
+      gestureRef.current.solo = next
+      setSolo(next)
+      return next ? 'Isolated' : 'All parts'
+    }
+    bridge.details = () => {
+      if (gestureRef.current.mode !== 'study') return 'Details'
+      const next = !gestureRef.current.detailsOpen
+      gestureRef.current.detailsOpen = next
+      setDetailsOpen(next)
+      return next ? 'Details' : 'Details hidden'
+    }
+    bridge.cyclePack = () => {
+      if (gestureRef.current.packLocked) return 'Pack locked'
+      const ids = packs.map((item) => item.id)
+      const index = ids.indexOf(gestureRef.current.packId)
+      const next = ids[(index + 1) % ids.length] ?? 'full'
+      changePack(next)
+      return packById[next].label
+    }
+    bridge.structure = (direction) => {
+      const current = gestureRef.current
+      const source = packById[current.packId]
+      const visible = source.structures.filter(
+        (structure) => structureVisible(structure.system, current.peel) && matchesSex(structure.sex, current.bodySex),
+      )
+      if (!visible.length) return 'No structure'
+      const index = Math.max(0, visible.findIndex((structure) => structure.id === current.selectedId))
+      const next = visible[(index + direction + visible.length) % visible.length]
+      if (next) selectStructure(next.id)
+      return direction > 0 ? 'Next structure' : 'Previous structure'
+    }
+    bridge.quiz = (action) => {
+      const current = gestureRef.current
+      if (!current.quizActive) return action === 'skip' ? 'Skip' : 'Confirm'
+      if (action === 'skip' || current.picked) {
+        goToQuestion(current.quizIndex + 1)
+        return action === 'skip' ? 'Skipped' : 'Next question'
+      }
+      return 'Choose an answer'
+    }
+    return () => {
+      bridge.explode = null
+      bridge.reset = null
+      bridge.peel = null
+      bridge.labels = null
+      bridge.isolate = null
+      bridge.details = null
+      bridge.cyclePack = null
+      bridge.structure = null
+      bridge.quiz = null
+    }
+  }, [changePack, goToQuestion, resetView, selectStructure])
   const lateralityActive = mode === 'compare' && compareKind === 'laterality' && compareLive && !compareFinished
   const pathologyActive = mode === 'compare' && compareKind === 'pathology' && compareLive && !compareFinished
   const caseAligned = mode === 'cases' && activeCase != null && activeCase.pack === packId
@@ -417,6 +523,7 @@ export function App() {
     (id: string) => {
       const name = pack.byId[id]?.name
       if (!name) return null
+      if (!labelsOn && (mode === 'study' || mode === 'socratic')) return null
       if (!structureVisible(pack.byId[id]!.system, peel)) return null
       if (quizActive && question) {
         if (id !== question.answerId) return null
@@ -447,6 +554,7 @@ export function App() {
       lateralityActive,
       lateralityPick,
       lateralityQuestion,
+      labelsOn,
       mode,
       pack.byId,
       pathologyActive,
@@ -749,6 +857,7 @@ export function App() {
             hdModels={hdModels}
             crisp={crisp}
             bodySex={bodySex}
+            soloId={solo ? selectedId : null}
           />
           <div className="stage-hud">
             <LayerHud peel={peel} layers={layers} onChange={setPeel} />
@@ -781,18 +890,16 @@ export function App() {
               ) : null}
               <span className="keycap">R</span>
             </div>
-            {phase !== 'live' && phase !== 'starting' ? (
-              <p className="fallback">Camera unavailable. Drag to orbit, scroll to zoom, click a structure to select.</p>
-            ) : (
-              <p className="gesture-legend">
-                Open palm orbits · Pinch selects · Spread explodes · Pinch-drag zooms · Fist resets · Point-flick peels
-                layers
-              </p>
-            )}
+            <GestureHud
+              live={phase === 'live' || phase === 'starting'}
+              chip={gestureChip}
+              settings={gestureSettings}
+              onSettings={updateGestureSettings}
+            />
           </div>
         </section>
         <div className="immersive-left">
-          <HandTracker explode={explode} onPhase={onPhase} onLabel={onLabel} />
+          <HandTracker explode={explode} settings={gestureSettings} onPhase={onPhase} onLabel={onLabel} onChip={onChip} />
           {left}
         </div>
         {right}
