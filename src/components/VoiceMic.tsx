@@ -31,8 +31,8 @@ export function VoiceMic() {
   const remember = (speaker: VoiceSpeaker, text: string) => {
     if (!text) return
     setLines((current) => {
-      const next = current.filter((line) => line.speaker !== speaker)
-      return [...next, { speaker, text }].slice(-2)
+      const next = [...current.filter((line) => line.speaker !== speaker), { speaker, text }]
+      return next.sort((left, right) => (left.speaker === right.speaker ? 0 : left.speaker === 'you' ? -1 : 1))
     })
   }
 
