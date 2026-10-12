@@ -253,6 +253,15 @@ test('a still point aims at the fingertip and does not peel', () => {
   assert.ok(last.x > aimOf(poseLandmarks('point', { x: 0.7, y: 0.4, z: 0 })[8]!).x)
 })
 
+test('one hand can point while the other holds to talk', () => {
+  const steps = frames(16, () => [
+    hand('shaka', { x: 0.2, y: 0.5, z: 0 }),
+    hand('point', { x: 0.75, y: 0.45, z: 0 }),
+  ])
+  assert.ok(steps.some((step) => step.listen && step.aim))
+  assert.ok(steps.every((step) => step.peel === 0 && !step.reset && step.quiz == null))
+})
+
 test('thumb and pinky listens without resetting, peeling, or answering the quiz', () => {
   const shaka = measureHand(poseLandmarks('shaka'), 'Right')
   assert.equal(shaka.extended[0], true)
