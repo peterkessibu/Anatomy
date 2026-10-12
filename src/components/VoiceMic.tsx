@@ -60,7 +60,14 @@ export function VoiceMic({ systemInstruction, tools, onTool, onCommand }: VoiceM
       sessionRef.current = openLiveSession({
         systemInstruction: instructionRef.current,
         tools: toolsRef.current,
-        onTool: (calls) => toolRef.current(calls),
+        onTool: async (calls) => {
+          const results = await toolRef.current(calls)
+          for (const result of results) {
+            const speech = result.response.speech
+            if (typeof speech === 'string') remember('gemini', speech)
+          }
+          return results
+        },
         onCaption: remember,
         onAudio: (pcm) => playerRef.current?.enqueue(pcm),
         onInterrupted: () => playerRef.current?.stop(),
