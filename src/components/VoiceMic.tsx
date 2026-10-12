@@ -1,0 +1,181 @@
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import { downsample, floatToPcm16 } from '../lib/pcm.ts'
+import { createPcmPlayer, type PcmPlayer } from '../lib/pcmPlayer.ts'
+import { openLiveSession, type LiveSession, type VoiceSpeaker } from '../lib/liveSession.ts'
+
+const INSTRUCTION = `You are Anatomy Lab's voice tutor for first-year medical students.
+Speak in one or two short sentences. Do not invent structures, measurements, or a diagnosis.
+Do not claim the 3D model moved unless a tool result says the action ran.`
+
+type MicState = 'idle' | 'connecting' | 'listening'
+
+function micMessage(error: unknown): string {
+  const name = error instanceof DOMException ? error.name : ''
+  if (name === 'NotAllowedError' || name === 'SecurityError') return 'Microphone blocked. Type a command instead.'
+  if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'No microphone found. Type a command instead.'
+  if (error instanceof Error && error.message) return error.message
+  return 'Voice is unavailable. Type a command instead.'
+}
+
+export function VoiceMic() {
+  const [state, setState] = useState<MicState>('idle')
+  const [textMode, setTextMode] = useState(false)
+  const [draft, setDraft] = useState('')
+  const [lines, setLines] = useState<{ speaker: VoiceSpeaker; text: string }[]>([])
+  const sessionRef = useRef<Promise<LiveSession> | null>(null)
+  const playerRef = useRef<PcmPlayer | null>(null)
+  const holdingRef = useRef(false)
+  const streamRef = useRef<MediaStream | null>(null)
+  const audioRef = useRef<AudioContext | null>(null)
+
+  const remember = (speaker: VoiceSpeaker, text: string) => {
+    if (!text) return
+    setLines((current) => {
+      const next = current.filter((line) => line.speaker !== speaker)
+      return [...next, { speaker, text }].slice(-2)
+    })
+  }
+
+  const ensureSession = () => {
+    if (!sessionRef.current) {
+      setState('connecting')
+      playerRef.current ??= createPcmPlayer()
+      sessionRef.current = openLiveSession({
+        systemInstruction: INSTRUCTION,
+        onCaption: remember,
+        onAudio: (pcm) => playerRef.current?.enqueue(pcm),
+        onInterrupted: () => playerRef.current?.stop(),
+      }).then((session) => {
+        setState((current) => (current === 'listening' ? current : 'idle'))
+        return session
+      }).catch((error: unknown) => {
+        sessionRef.current = null
+        setState('idle')
+        setTextMode(true)
+        remember('gemini', micMessage(error))
+        throw error
+      })
+    }
+    return sessionRef.current
+  }
+
+  const releaseMic = () => {
+    streamRef.current?.getTracks().forEach((track) => track.stop())
+    streamRef.current = null
+    void audioRef.current?.close()
+    audioRef.current = null
+  }
+
+  const stop = () => {
+    if (!holdingRef.current) return
+    holdingRef.current = false
+    releaseMic()
+    setState('idle')
+    void sessionRef.current?.then((session) => session.endSpeech()).catch(() => undefined)
+  }
+
+  const start = (event: PointerEvent<HTMLButtonElement>) => {
+    holdingRef.current = true
+    event.currentTarget.setPointerCapture(event.pointerId)
+    void (async () => {
+      try {
+        const session = await ensureSession()
+        if (!holdingRef.current) return
+        if (!navigator.mediaDevices?.getUserMedia) {
+          setTextMode(true)
+          remember('gemini', 'No microphone found. Type a command instead.')
+          return
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+          video: false,
+        })
+        if (!holdingRef.current) {
+          stream.getTracks().forEach((track) => track.stop())
+          return
+        }
+        streamRef.current = stream
+        const context = new AudioContext()
+        audioRef.current = context
+        const source = context.createMediaStreamSource(stream)
+        const processor = context.createScriptProcessor(2048, 1, 1)
+        const silent = context.createGain()
+        silent.gain.value = 0
+        processor.onaudioprocess = (audioEvent) => {
+          if (!holdingRef.current) return
+          const input = audioEvent.inputBuffer.getChannelData(0)
+          session.sendAudio(floatToPcm16(downsample(input, context.sampleRate)))
+        }
+        source.connect(processor)
+        processor.connect(silent)
+        silent.connect(context.destination)
+        session.beginSpeech()
+        setState('listening')
+      } catch (error) {
+        holdingRef.current = false
+        releaseMic()
+        setState('idle')
+        setTextMode(true)
+        remember('gemini', micMessage(error))
+      }
+    })()
+  }
+
+  const submitText = (event: FormEvent) => {
+    event.preventDefault()
+    const text = draft.trim()
+    if (!text) return
+    setDraft('')
+    void ensureSession()
+      .then((session) => session.sendText(text))
+      .catch((error: unknown) => remember('gemini', micMessage(error)))
+  }
+
+  useEffect(() => {
+    return () => {
+      holdingRef.current = false
+      releaseMic()
+      void sessionRef.current?.then((session) => session.close()).catch(() => undefined)
+      playerRef.current?.close()
+    }
+  }, [])
+
+  return (
+    <>
+      <button
+        type="button"
+        className="mic-button"
+        data-state={state}
+        aria-pressed={state === 'listening'}
+        aria-label={state === 'listening' ? 'Release to send' : 'Hold to talk'}
+        onPointerDown={start}
+        onPointerUp={stop}
+        onPointerCancel={stop}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="6" y="1.5" width="4" height="8" rx="2" />
+          <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.2" />
+        </svg>
+      </button>
+      {textMode ? (
+        <form className="voice-text" onSubmit={submitText}>
+          <input
+            value={draft}
+            aria-label="Type a voice command"
+            placeholder="Type a command"
+            onChange={(event) => setDraft(event.target.value)}
+          />
+        </form>
+      ) : null}
+      {lines.length ? (
+        <div className="voice-captions">
+          {lines.map((line) => (
+            <p key={line.speaker} className={line.speaker === 'you' ? 'voice-caption you' : 'voice-caption'} role="status">
+              {line.speaker === 'you' ? 'You' : 'Gemini'}: {line.text}
+            </p>
+          ))}
+        </div>
+      ) : null}
+    </>
+  )
+}
