@@ -316,6 +316,16 @@ function thresholds(options: GestureOptions | undefined, sensitivity: number): T
   }
 }
 
+function shakaCue(cues: HandCues): boolean {
+  const [thumb, index, middle, ring, pinky] = cues.extended
+  return Boolean(thumb && pinky && !index && !middle && !ring)
+}
+
+function pointCue(cues: HandCues): boolean {
+  const [, index, middle, ring, pinky] = cues.extended
+  return Boolean(index && !middle && !ring && !pinky)
+}
+
 function rawPose(cues: HandCues, fingers: boolean[], pinch: boolean, spread: boolean, pushing: boolean): GesturePose {
   const [, index, middle, ring, pinky] = fingers
   const count = [index, middle, ring, pinky].filter(Boolean).length
@@ -500,7 +510,6 @@ export function stepGesture(
   const previous = memory.pose
   const pose = engage(memory, nextPose, now, holdMs)
   if (pose !== previous) memory.poseSince = now
-  if (pose !== 'shaka') memory.listening = false
 
   const step = blank(labelFor(pose))
   const isolateMs = 640
@@ -509,8 +518,18 @@ export function stepGesture(
     memory.pinchArmed = false
   }
 
-  if (secondPoints && (pose === 'open' || pose === 'pinch' || pose === 'none' || pose === 'spread')) {
-    const other = measureHand(secondPoints, second!.handedness)
+  const other = secondPoints ? measureHand(secondPoints, second!.handedness) : null
+  const offListen = Boolean(other && pose !== 'shaka' && shakaCue(other) && allow(options, 'listen'))
+  if (offListen) {
+    step.listen = true
+    if (!memory.listening) step.chip = 'Listening'
+    memory.listening = true
+  } else if (pose !== 'shaka') {
+    memory.listening = false
+  }
+  if (other && pose !== 'point' && pointCue(other)) step.aim = aimOf(other.indexTip)
+
+  if (other && (pose === 'open' || pose === 'pinch' || pose === 'none' || pose === 'spread')) {
     const otherPinch = other.pinch < limits.pinchEnter
     const otherOpen = other.extended.filter(Boolean).length >= 3
     const primaryPinch = memory.pinchHeld
