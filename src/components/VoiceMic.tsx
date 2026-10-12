@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import type { FunctionCall, LiveConnectConfig } from '@google/genai'
 import { downsample, floatToPcm16 } from '../lib/pcm.ts'
 import { createPcmPlayer, type PcmPlayer } from '../lib/pcmPlayer.ts'
-import { openLiveSession, type LiveSession, type VoiceSpeaker } from '../lib/liveSession.ts'
+import { openLiveSession, type LiveSession, type LiveToolResult, type VoiceSpeaker } from '../lib/liveSession.ts'
 
-const INSTRUCTION = `You are Anatomy Lab's voice tutor for first-year medical students.
-Speak in one or two short sentences. Do not invent structures, measurements, or a diagnosis.
-Do not claim the 3D model moved unless a tool result says the action ran.`
+type VoiceMicProps = {
+  systemInstruction: string
+  tools: LiveConnectConfig['tools']
+  onTool: (calls: FunctionCall[]) => Promise<LiveToolResult[]>
+  onCommand: (text: string) => string | null
+}
 
 type MicState = 'idle' | 'connecting' | 'listening'
 
@@ -17,12 +21,20 @@ function micMessage(error: unknown): string {
   return 'Voice is unavailable. Type a command instead.'
 }
 
-export function VoiceMic() {
+export function VoiceMic({ systemInstruction, tools, onTool, onCommand }: VoiceMicProps) {
   const [state, setState] = useState<MicState>('idle')
   const [textMode, setTextMode] = useState(false)
   const [draft, setDraft] = useState('')
   const [lines, setLines] = useState<{ speaker: VoiceSpeaker; text: string }[]>([])
   const sessionRef = useRef<Promise<LiveSession> | null>(null)
+  const toolRef = useRef(onTool)
+  const commandRef = useRef(onCommand)
+  const instructionRef = useRef(systemInstruction)
+  const toolsRef = useRef(tools)
+  toolRef.current = onTool
+  commandRef.current = onCommand
+  instructionRef.current = systemInstruction
+  toolsRef.current = tools
   const playerRef = useRef<PcmPlayer | null>(null)
   const holdingRef = useRef(false)
   const streamRef = useRef<MediaStream | null>(null)
@@ -41,7 +53,9 @@ export function VoiceMic() {
       setState('connecting')
       playerRef.current ??= createPcmPlayer()
       sessionRef.current = openLiveSession({
-        systemInstruction: INSTRUCTION,
+        systemInstruction: instructionRef.current,
+        tools: toolsRef.current,
+        onTool: (calls) => toolRef.current(calls),
         onCaption: remember,
         onAudio: (pcm) => playerRef.current?.enqueue(pcm),
         onInterrupted: () => playerRef.current?.stop(),
@@ -138,7 +152,10 @@ export function VoiceMic() {
     remember('you', text)
     void ensureSession()
       .then((session) => session.sendText(text))
-      .catch((error: unknown) => remember('gemini', micMessage(error)))
+      .catch((error: unknown) => {
+        const speech = commandRef.current(text)
+        remember('gemini', speech ?? micMessage(error))
+      })
   }
 
   useEffect(() => {
