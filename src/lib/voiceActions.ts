@@ -1,6 +1,6 @@
 import type { Peel } from './layers.ts'
 import type { PackId } from './packs.ts'
-import { lookupParts, missingSpeech, structureNote, type VoicePart } from './voiceParts.ts'
+import { lookupParts, missingSpeech, type VoicePart } from './voiceParts.ts'
 
 export type VoiceContext = {
   parts: VoicePart[]
@@ -9,6 +9,7 @@ export type VoiceContext = {
   pointedId: string | null
   peel: Peel
   explode: number
+  noteFor?: (packId: PackId, id: string) => string
 }
 
 export type VoiceAction =
@@ -176,7 +177,7 @@ export function planTool(name: string, args: Record<string, unknown>, context: V
     return { ok: true, speech: name === 'focus' ? `Looking at the ${part.name.toLowerCase()}.` : `Selected the ${part.name.toLowerCase()}.`, actions }
   }
   if (name === 'explain') {
-    const note = structureNote(part.packId, part.id).replace(/\s+/g, ' ').trim()
+    const note = (context.noteFor?.(part.packId, part.id) ?? '').replace(/\s+/g, ' ').trim()
     const speech = note
       ? `${part.name}. ${note.length > 320 ? `${note.slice(0, 317)}…` : note}`
       : `${part.name} is on the model. The catalog has no note for it.`

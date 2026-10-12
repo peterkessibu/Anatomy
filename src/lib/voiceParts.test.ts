@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { findPart, lookupParts, missingSpeech, voiceParts } from './voiceParts.ts'
+import { findPart, lookupParts, missingSpeech, type VoicePart } from './voiceParts.ts'
 
-const parts = voiceParts()
+const parts: VoicePart[] = [
+  { id: 'heart', name: 'Heart', packId: 'full', system: 'organ', hasModel: true },
+  { id: 'spleen', name: 'Spleen', packId: 'full', system: 'organ', hasModel: true },
+  { id: 'ear_left', name: 'Left ear', packId: 'full', system: 'organ', hasModel: true },
+  { id: 'ear_right', name: 'Right ear', packId: 'full', system: 'organ', hasModel: true },
+  { id: 'hv_right_atrium', name: 'Right atrium', packId: 'heart', system: 'organ', hasModel: true },
+]
 
 test('heart resolves on the full-body pack', () => {
   const heart = findPart('the heart', parts, 'full')
@@ -18,7 +24,7 @@ test('a chamber that lives on the heart pack is found from the full body', () =>
 
 test('ear alone matches both sides', () => {
   const matches = lookupParts('ear', parts, 'full')
-  assert.ok(matches.length > 1)
+  assert.equal(matches.length, 2)
   assert.equal(findPart('ear', parts, 'full'), null)
 })
 

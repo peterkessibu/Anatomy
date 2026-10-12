@@ -1,5 +1,5 @@
 import type { SystemName } from '../catalog.ts'
-import { packById, packs, type PackId } from './packs.ts'
+import type { PackId } from './packs.ts'
 
 export type VoicePart = {
   id: string
@@ -23,22 +23,6 @@ export const MISSING_PARTS: MissingPart[] = [
 ]
 
 const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
-
-export function voiceParts(): VoicePart[] {
-  const parts: VoicePart[] = []
-  for (const pack of packs) {
-    for (const structure of pack.structures) {
-      parts.push({
-        id: structure.id,
-        name: structure.name,
-        packId: pack.id,
-        system: structure.system,
-        hasModel: true,
-      })
-    }
-  }
-  return parts
-}
 
 export function partNames(parts: VoicePart[]): string {
   const seen = new Set<string>()
@@ -80,8 +64,4 @@ export function lookupParts(query: string, parts: VoicePart[], packId: PackId): 
 export function findPart(query: string, parts: VoicePart[], packId: PackId): VoicePart | null {
   const matches = lookupParts(query, parts, packId)
   return matches.length === 1 ? matches[0]! : null
-}
-
-export function structureNote(packId: PackId, id: string): string {
-  return packById[packId].byId[id]?.note ?? ''
 }

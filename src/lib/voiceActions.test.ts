@@ -1,16 +1,24 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { commandToTool, planTool, type VoiceContext } from './voiceActions.ts'
-import { voiceParts } from './voiceParts.ts'
+import type { VoicePart } from './voiceParts.ts'
+
+const parts: VoicePart[] = [
+  { id: 'heart', name: 'Heart', packId: 'full', system: 'organ', hasModel: true },
+  { id: 'spleen', name: 'Spleen', packId: 'full', system: 'organ', hasModel: true },
+  { id: 'skull', name: 'Skull', packId: 'full', system: 'bone', hasModel: true },
+  { id: 'hv_right_atrium', name: 'Right atrium', packId: 'heart', system: 'organ', hasModel: true },
+]
 
 function context(patch: Partial<VoiceContext> = {}): VoiceContext {
   return {
-    parts: voiceParts(),
+    parts,
     packId: 'full',
     selectedId: 'skull',
     pointedId: null,
     peel: 'bone',
     explode: 0,
+    noteFor: () => 'Muscular pump in the middle mediastinum.',
     ...patch,
   }
 }
