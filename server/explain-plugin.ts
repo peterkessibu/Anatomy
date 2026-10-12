@@ -2,6 +2,7 @@ import { GoogleGenAI } from '@google/genai'
 import { randomUUID } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { loadEnv, type Connect, type Plugin } from 'vite'
+import { handleLiveToken } from './live-token.ts'
 
 type ExplainConfig = {
   apiKey: string
@@ -333,6 +334,9 @@ export function explainPlugin(): Plugin {
     })
     middlewares.use('/api/socratic', (req, res) => {
       void handleSocratic(req, res, config)
+    })
+    middlewares.use('/api/live-token', (req, res) => {
+      void handleLiveToken(req, res, config.apiKey)
     })
   }
 
