@@ -76,7 +76,11 @@ export function VoiceMic() {
 
   const start = (event: PointerEvent<HTMLButtonElement>) => {
     holdingRef.current = true
-    event.currentTarget.setPointerCapture(event.pointerId)
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId)
+    } catch {
+      /* A synthetic event cannot capture the pointer. */
+    }
     void (async () => {
       try {
         const session = await ensureSession()
@@ -86,10 +90,15 @@ export function VoiceMic() {
           remember('gemini', 'No microphone found. Type a command instead.')
           return
         }
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
-          video: false,
-        })
+        const stream = await Promise.race([
+          navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+            video: false,
+          }),
+          new Promise<MediaStream>((_, reject) => {
+            window.setTimeout(() => reject(new DOMException('No microphone found.', 'NotFoundError')), 2500)
+          }),
+        ])
         if (!holdingRef.current) {
           stream.getTracks().forEach((track) => track.stop())
           return
