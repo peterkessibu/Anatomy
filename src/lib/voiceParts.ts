@@ -58,23 +58,28 @@ export function missingSpeech(query: string): string | null {
   return gap?.speech ?? null
 }
 
-export function findPart(query: string, parts: VoicePart[], packId: PackId): VoicePart | null {
+export function lookupParts(query: string, parts: VoicePart[], packId: PackId): VoicePart[] {
   const name = normalize(query).replace(/^(the|a|an) /, '')
-  if (!name) return null
+  if (!name) return []
+  const id = name.replace(/ /g, '_')
   const inPack = parts.filter((part) => part.packId === packId)
-  const exactId = inPack.find((part) => part.id === name.replace(/ /g, '_'))
-  if (exactId) return exactId
-  const exactName = inPack.find((part) => normalize(part.name) === name)
-  if (exactName) return exactName
-  const anyId = parts.find((part) => part.id === name.replace(/ /g, '_'))
-  if (anyId) return anyId
-  const anyName = parts.find((part) => normalize(part.name) === name)
-  if (anyName) return anyName
-  const partial = parts.filter((part) => normalize(part.name).includes(name) || name.includes(normalize(part.name)))
-  const local = partial.find((part) => part.packId === packId)
-  if (local && partial.filter((part) => part.packId === packId).length === 1) return local
-  if (partial.length === 1) return partial[0] ?? null
-  return null
+  const exactId = inPack.filter((part) => part.id === id)
+  if (exactId.length) return exactId
+  const exactName = inPack.filter((part) => normalize(part.name) === name)
+  if (exactName.length) return exactName
+  const anyId = parts.filter((part) => part.id === id)
+  if (anyId.length) return [anyId[0]!]
+  const anyName = parts.filter((part) => normalize(part.name) === name)
+  if (anyName.length) return [anyName[0]!]
+  const partial = parts.filter((part) => normalize(part.name).includes(name))
+  const local = partial.filter((part) => part.packId === packId)
+  if (local.length) return local
+  return partial
+}
+
+export function findPart(query: string, parts: VoicePart[], packId: PackId): VoicePart | null {
+  const matches = lookupParts(query, parts, packId)
+  return matches.length === 1 ? matches[0]! : null
 }
 
 export function structureNote(packId: PackId, id: string): string {
