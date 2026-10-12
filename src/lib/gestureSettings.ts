@@ -22,6 +22,7 @@ export const GESTURE_ROWS: { id: GestureId; name: string; result: string }[] = [
   { id: 'ok', name: 'OK sign', result: 'Details' },
   { id: 'pinch-hold', name: 'Pinch and hold', result: 'Isolate' },
   { id: 'palm-push', name: 'Palm push', result: 'Camera back' },
+  { id: 'listen', name: 'Thumb and pinky', result: 'Hold to talk' },
 ]
 
 const SETTINGS_KEY = 'anatomy-gesture-settings'

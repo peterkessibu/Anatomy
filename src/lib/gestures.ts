@@ -19,6 +19,7 @@ export const GESTURE_IDS = [
   'three',
   'ok',
   'palm-push',
+  'listen',
 ] as const
 
 export type GestureId = (typeof GESTURE_IDS)[number]
