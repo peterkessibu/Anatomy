@@ -15,7 +15,7 @@ export function voiceDeclarations(parts: VoicePart[]): FunctionDeclaration[] {
     },
     {
       name: 'dissect',
-      description: 'Fly to a part, peel to its layer, separate the meshes, and show its label.',
+      description: `Fly to a part, peel to its layer, separate the meshes, and show its label. Parts: ${partNames(parts)}.`,
       parameters: {
         type: Type.OBJECT,
         properties: {
