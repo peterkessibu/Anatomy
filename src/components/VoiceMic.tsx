@@ -37,6 +37,7 @@ export function VoiceMic({ systemInstruction, tools, onTool, onCommand }: VoiceM
   toolsRef.current = tools
   const playerRef = useRef<PcmPlayer | null>(null)
   const holdingRef = useRef(false)
+  const pressedAt = useRef(0)
   const streamRef = useRef<MediaStream | null>(null)
   const audioRef = useRef<AudioContext | null>(null)
 
@@ -82,14 +83,17 @@ export function VoiceMic({ systemInstruction, tools, onTool, onCommand }: VoiceM
 
   const stop = () => {
     if (!holdingRef.current) return
+    const brief = performance.now() - pressedAt.current < 350
     holdingRef.current = false
     releaseMic()
     setState('idle')
+    if (brief) setTextMode(true)
     void sessionRef.current?.then((session) => session.endSpeech()).catch(() => undefined)
   }
 
   const start = (event: PointerEvent<HTMLButtonElement>) => {
     holdingRef.current = true
+    pressedAt.current = performance.now()
     try {
       event.currentTarget.setPointerCapture(event.pointerId)
     } catch {
