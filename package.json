@@ -11,6 +11,7 @@
     "predev": "node scripts/copy-mediapipe.mjs && node scripts/copy-draco.mjs",
     "prebuild": "node scripts/build-anatomy-glb.mjs && node scripts/copy-mediapipe.mjs && node scripts/copy-draco.mjs",
     "dev": "vite --host --port 4317 --strictPort",
+    "test": "node --experimental-strip-types --test src/lib/oneEuro.test.ts src/lib/gestures.test.ts",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host --port 4317 --strictPort"
   },

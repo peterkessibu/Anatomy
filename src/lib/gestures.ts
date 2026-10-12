@@ -1,34 +1,168 @@
+import { createOneEuro, stepOneEuro, type OneEuroFilter } from './oneEuro.ts'
+
 export type Landmark = { x: number; y: number; z: number }
 
+export const GESTURE_IDS = [
+  'orbit',
+  'pinch',
+  'pinch-zoom',
+  'pinch-hold',
+  'spread',
+  'fist',
+  'point',
+  'swipe',
+  'two-zoom',
+  'two-twist',
+  'thumb-up',
+  'thumb-down',
+  'peace',
+  'three',
+  'ok',
+  'palm-push',
+] as const
+
+export type GestureId = (typeof GESTURE_IDS)[number]
+
+export type GestureCalibration = {
+  pinch: number
+  spread: number
+  palm: number
+}
+
+export type GestureOptions = {
+  sensitivity?: number
+  enabled?: Partial<Record<GestureId, boolean>>
+  calibration?: GestureCalibration | null
+  calibrate?: boolean
+}
+
+export type HandSample = {
+  landmarks: Landmark[]
+  handedness: 'Left' | 'Right' | null
+  confidence: number
+}
+
+export type GesturePose =
+  | 'none'
+  | 'fist'
+  | 'ok'
+  | 'pinch'
+  | 'point'
+  | 'peace'
+  | 'three'
+  | 'thumb-up'
+  | 'thumb-down'
+  | 'spread'
+  | 'open'
+  | 'push'
+  | 'two-zoom'
+  | 'two-twist'
+
 export type GestureMemory = {
-  seen: boolean
-  smoothX: number
-  smoothY: number
-  pinch: boolean
+  pose: GesturePose
+  candidate: GesturePose
+  candidateSince: number
+  poseSince: number
+  cooldownUntil: number
+  firedKey: string | null
+  pinchZooming: boolean
+  pinchMoved: number
+  pinchStarted: number
+  isolateFired: boolean
   pinchX: number
   pinchY: number
-  pinchMoved: number
-  pinchZooming: boolean
-  pinchStarted: number
-  fistSince: number | null
-  fistFired: boolean
-  spreading: boolean
+  pointStartX: number
+  pointStartY: number
+  pointFired: boolean
   explode: number
   ignoreSpreadUntil: number
-  pointing: boolean
-  pointStartY: number
-  peelFired: boolean
+  orbitX: number
+  orbitY: number
+  orbitVX: number
+  orbitVY: number
+  inertiaUntil: number
+  prevWristX: number | null
+  prevWristY: number | null
+  palmValue: number | null
+  palmFilter: OneEuroFilter
+  twoDist: number | null
+  twoAngle: number | null
+  fingers: boolean[]
+  pinchHeld: boolean
+  pinchArmed: boolean
+  spreadHeld: boolean
+  filters: OneEuroFilter[] | null
+  filterHand: 'Left' | 'Right' | null
+  filtersB: OneEuroFilter[] | null
+  seenUntil: number
+  calibrated: boolean
 }
 
 export type GestureStep = {
   orbitX: number
   orbitY: number
   zoom: number
+  twist: number
+  dolly: number
   explode: number | null
   select: boolean
   reset: boolean
   peel: -1 | 0 | 1
+  labels: boolean
+  cyclePack: boolean
+  structure: -1 | 0 | 1
+  details: boolean
+  isolate: boolean
+  quiz: 'confirm' | 'skip' | null
+  chip: string | null
   label: string
+  calibration: GestureCalibration | null
+}
+
+const EXTEND_ENTER = 2.05
+const EXTEND_EXIT = 1.65
+const MIN_CONFIDENCE = 0.55
+
+export function createGestureMemory(): GestureMemory {
+  return {
+    pose: 'none',
+    candidate: 'none',
+    candidateSince: 0,
+    poseSince: 0,
+    cooldownUntil: 0,
+    firedKey: null,
+    pinchZooming: false,
+    pinchMoved: 0,
+    pinchStarted: 0,
+    isolateFired: false,
+    pinchX: 0,
+    pinchY: 0,
+    pointStartX: 0,
+    pointStartY: 0,
+    pointFired: false,
+    explode: 0,
+    ignoreSpreadUntil: 0,
+    orbitX: 0,
+    orbitY: 0,
+    orbitVX: 0,
+    orbitVY: 0,
+    inertiaUntil: 0,
+    prevWristX: null,
+    prevWristY: null,
+    palmValue: null,
+    palmFilter: createOneEuro({ minCutoff: 1.4, beta: 0.02, dCutoff: 1 }),
+    twoDist: null,
+    twoAngle: null,
+    fingers: [false, false, false, false, false],
+    pinchHeld: false,
+    pinchArmed: false,
+    spreadHeld: false,
+    filters: null,
+    filterHand: null,
+    filtersB: null,
+    seenUntil: 0,
+    calibrated: false,
+  }
 }
 
 function blank(label: string): GestureStep {
@@ -36,191 +170,566 @@ function blank(label: string): GestureStep {
     orbitX: 0,
     orbitY: 0,
     zoom: 0,
+    twist: 0,
+    dolly: 0,
     explode: null,
     select: false,
     reset: false,
     peel: 0,
+    labels: false,
+    cyclePack: false,
+    structure: 0,
+    details: false,
+    isolate: false,
+    quiz: null,
+    chip: null,
     label,
+    calibration: null,
   }
-}
-
-export function createGestureMemory(): GestureMemory {
-  return {
-    seen: false,
-    smoothX: 0,
-    smoothY: 0,
-    pinch: false,
-    pinchX: 0,
-    pinchY: 0,
-    pinchMoved: 0,
-    pinchZooming: false,
-    pinchStarted: 0,
-    fistSince: null,
-    fistFired: false,
-    spreading: false,
-    explode: 0,
-    ignoreSpreadUntil: 0,
-    pointing: false,
-    pointStartY: 0,
-    peelFired: false,
-  }
-}
-
-function distance(a: Landmark, b: Landmark): number {
-  return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
 }
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value))
 }
 
-function fingerExtended(landmarks: Landmark[], tip: number, mcp: number): boolean {
-  return distance(landmarks[tip]!, landmarks[0]!) > distance(landmarks[mcp]!, landmarks[0]!) * 1.12
+function distance(a: Landmark, b: Landmark): number {
+  return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
+}
+
+function angleAt(a: Landmark, b: Landmark, c: Landmark): number {
+  const v1x = a.x - b.x
+  const v1y = a.y - b.y
+  const v1z = a.z - b.z
+  const v2x = c.x - b.x
+  const v2y = c.y - b.y
+  const v2z = c.z - b.z
+  const dot = v1x * v2x + v1y * v2y + v1z * v2z
+  const denom = Math.hypot(v1x, v1y, v1z) * Math.hypot(v2x, v2y, v2z) || 1
+  return Math.acos(clamp(dot / denom, -1, 1))
+}
+
+function sensitivityOf(options?: GestureOptions): number {
+  return clamp(options?.sensitivity ?? 1, 0.6, 1.5)
+}
+
+function allow(options: GestureOptions | undefined, id: GestureId): boolean {
+  return options?.enabled?.[id] !== false
+}
+
+function smoothLandmarks(filters: OneEuroFilter[] | null, landmarks: Landmark[], now: number, snap: boolean): { filters: OneEuroFilter[]; points: Landmark[] } {
+  let bank = filters
+  if (!bank || snap || bank.length !== landmarks.length * 3) {
+    bank = landmarks.flatMap(() => [
+      createOneEuro({ minCutoff: 1.15, beta: 0.045, dCutoff: 1 }),
+      createOneEuro({ minCutoff: 1.15, beta: 0.045, dCutoff: 1 }),
+      createOneEuro({ minCutoff: 1.15, beta: 0.04, dCutoff: 1 }),
+    ])
+  }
+  const points = landmarks.map((landmark, index) => ({
+    x: stepOneEuro(bank![index * 3]!, landmark.x, now),
+    y: stepOneEuro(bank![index * 3 + 1]!, landmark.y, now),
+    z: stepOneEuro(bank![index * 3 + 2]!, landmark.z, now),
+  }))
+  return { filters: bank, points }
+}
+
+export type HandCues = {
+  palm: number
+  pinch: number
+  spread: number
+  angles: number[]
+  extended: boolean[]
+  thumbUp: boolean
+  thumbDown: boolean
+  wrist: Landmark
+  indexTip: Landmark
+}
+
+/** Joint-angle reading of one hand. Distances are divided by wrist-to-middle-MCP length. */
+export function measureHand(landmarks: Landmark[], handedness: 'Left' | 'Right' | null): HandCues {
+  const palm = Math.max(distance(landmarks[0]!, landmarks[9]!), 1e-4)
+  const angles = [
+    angleAt(landmarks[2]!, landmarks[3]!, landmarks[4]!),
+    angleAt(landmarks[5]!, landmarks[6]!, landmarks[7]!),
+    angleAt(landmarks[9]!, landmarks[10]!, landmarks[11]!),
+    angleAt(landmarks[13]!, landmarks[14]!, landmarks[15]!),
+    angleAt(landmarks[17]!, landmarks[18]!, landmarks[19]!),
+  ]
+  const extended = angles.map((angle) => angle > EXTEND_ENTER)
+  const thumbSide =
+    handedness === 'Left'
+      ? landmarks[4]!.x > landmarks[17]!.x
+      : handedness === 'Right'
+        ? landmarks[4]!.x < landmarks[17]!.x
+        : true
+  const thumbAbove = landmarks[4]!.y < landmarks[0]!.y - palm * 0.35
+  const thumbBelow = landmarks[4]!.y > landmarks[0]!.y + palm * 0.28
+  return {
+    palm,
+    pinch: distance(landmarks[4]!, landmarks[8]!) / palm,
+    spread: distance(landmarks[4]!, landmarks[20]!) / palm,
+    angles,
+    extended,
+    thumbUp: extended[0]! && thumbAbove && thumbSide && !extended[1] && !extended[2] && !extended[3] && !extended[4],
+    thumbDown: extended[0]! && thumbBelow && thumbSide && !extended[1] && !extended[2] && !extended[3] && !extended[4],
+    wrist: landmarks[0]!,
+    indexTip: landmarks[8]!,
+  }
+}
+
+function latchHigh(held: boolean, value: number, enter: number, exit: number): boolean {
+  return held ? value > exit : value > enter
+}
+
+function latchLow(held: boolean, value: number, enter: number, exit: number): boolean {
+  return held ? value < exit : value < enter
+}
+
+function updateFingers(memory: GestureMemory, angles: number[]): boolean[] {
+  memory.fingers = angles.map((angle, index) => {
+    const held = memory.fingers[index] ?? false
+    return held ? angle > EXTEND_EXIT : angle > EXTEND_ENTER
+  })
+  return memory.fingers
+}
+
+type Thresholds = { pinchEnter: number; pinchExit: number; spreadEnter: number; spreadExit: number }
+
+function thresholds(options: GestureOptions | undefined, sensitivity: number): Thresholds {
+  const calibratedPinch = options?.calibration?.pinch
+  const calibratedSpread = options?.calibration?.spread
+  const pinchEnter = clamp((calibratedPinch != null ? calibratedPinch * 0.62 : 0.42) * (0.85 + sensitivity * 0.15), 0.22, 0.62)
+  const spreadEnter = clamp(calibratedSpread != null ? calibratedSpread * 0.86 : 1.42, 1.15, 2.4)
+  return {
+    pinchEnter,
+    pinchExit: pinchEnter + 0.16,
+    spreadEnter,
+    spreadExit: Math.max(1.05, spreadEnter - 0.18),
+  }
+}
+
+function rawPose(cues: HandCues, fingers: boolean[], pinch: boolean, spread: boolean, pushing: boolean): GesturePose {
+  const [, index, middle, ring, pinky] = fingers
+  const count = [index, middle, ring, pinky].filter(Boolean).length
+  if (pinch && middle && ring && pinky && !index) return 'ok'
+  if (pinch) return 'pinch'
+  if (cues.thumbUp) return 'thumb-up'
+  if (cues.thumbDown) return 'thumb-down'
+  if (index && !middle && !ring && !pinky) return 'point'
+  if (index && middle && !ring && !pinky) return 'peace'
+  if (index && middle && ring && !pinky) return 'three'
+  if (count === 0 && !fingers[0]) return 'fist'
+  if (spread && count >= 3) return 'spread'
+  if (count >= 3 && pushing) return 'push'
+  if (count >= 3) return 'open'
+  return 'none'
+}
+
+function engage(memory: GestureMemory, next: GesturePose, now: number, holdMs: number): GesturePose {
+  if (memory.pose === next) {
+    memory.candidate = next
+    memory.candidateSince = now
+    return next
+  }
+  if (memory.candidate !== next) {
+    memory.candidate = next
+    memory.candidateSince = now
+    return memory.pose
+  }
+  if (now - memory.candidateSince >= holdMs) {
+    memory.pose = next
+    memory.firedKey = null
+    return next
+  }
+  return memory.pose
+}
+
+function fire(memory: GestureMemory, key: string, now: number, cooldownMs: number): boolean {
+  if (memory.firedKey === key) return false
+  if (now < memory.cooldownUntil) return false
+  memory.firedKey = key
+  memory.cooldownUntil = now + cooldownMs
+  return true
+}
+
+function orbitFromWrist(memory: GestureMemory, wrist: Landmark, now: number, sensitivity: number, active: boolean): { x: number; y: number } {
+  const x = 1 - wrist.x
+  const y = wrist.y
+  if (memory.prevWristX == null || memory.prevWristY == null) {
+    memory.prevWristX = x
+    memory.prevWristY = y
+    return { x: 0, y: 0 }
+  }
+  let dx = x - memory.prevWristX
+  let dy = y - memory.prevWristY
+  memory.prevWristX = x
+  memory.prevWristY = y
+  const dead = 0.0024 / sensitivity
+  const maxStep = 0.02 * sensitivity
+  if (Math.hypot(dx, dy) < dead) {
+    dx = 0
+    dy = 0
+  }
+  dx = clamp(dx, -maxStep, maxStep)
+  dy = clamp(dy, -maxStep, maxStep)
+  if (active) {
+    memory.orbitVX = dx
+    memory.orbitVY = dy
+    memory.inertiaUntil = now + 420
+    return { x: dx, y: dy }
+  }
+  if (now < memory.inertiaUntil && (memory.orbitVX !== 0 || memory.orbitVY !== 0)) {
+    memory.orbitVX *= 0.78
+    memory.orbitVY *= 0.78
+    if (Math.hypot(memory.orbitVX, memory.orbitVY) < dead) {
+      memory.orbitVX = 0
+      memory.orbitVY = 0
+    }
+    return { x: memory.orbitVX, y: memory.orbitVY }
+  }
+  memory.orbitVX = 0
+  memory.orbitVY = 0
+  return { x: 0, y: 0 }
+}
+
+function lost(memory: GestureMemory, now: number, sensitivity: number): GestureStep {
+  const step = blank(now - memory.seenUntil > 280 ? 'No hand' : 'Low confidence')
+  if (now < memory.inertiaUntil) {
+    memory.orbitVX *= 0.78
+    memory.orbitVY *= 0.78
+    if (Math.hypot(memory.orbitVX, memory.orbitVY) >= 0.0024 / sensitivity) {
+      step.orbitX = memory.orbitVX
+      step.orbitY = memory.orbitVY
+      step.label = 'Coasting'
+    } else {
+      memory.orbitVX = 0
+      memory.orbitVY = 0
+    }
+  }
+  if (now - memory.seenUntil > 280) {
+    memory.pose = 'none'
+    memory.candidate = 'none'
+    memory.filters = null
+    memory.filtersB = null
+    memory.prevWristX = null
+    memory.prevWristY = null
+    memory.twoDist = null
+    memory.twoAngle = null
+    memory.palmValue = null
+  }
+  return step
+}
+
+function releasePinch(memory: GestureMemory, now: number, isolateMs: number, step: GestureStep, options: GestureOptions | undefined) {
+  const brief = !memory.pinchZooming && !memory.isolateFired && now - memory.pinchStarted < isolateMs
+  if (brief && allow(options, 'pinch')) {
+    step.select = true
+    step.chip = 'Select'
+  }
+  memory.pinchZooming = false
+  memory.pinchMoved = 0
+  memory.isolateFired = false
 }
 
 export function stepGesture(
-  landmarks: Landmark[] | null,
+  hands: HandSample[] | null,
   memory: GestureMemory,
   now: number,
   explodeSeed: number,
+  options?: GestureOptions,
 ): GestureStep {
-  if (!landmarks || landmarks.length < 21) {
-    memory.seen = false
-    memory.pinch = false
-    memory.fistSince = null
-    memory.fistFired = false
-    memory.spreading = false
-    memory.pointing = false
-    memory.peelFired = false
-    return blank('No hand')
+  const sensitivity = sensitivityOf(options)
+  const usable = (hands ?? []).filter((hand) => hand.landmarks.length >= 21 && hand.confidence >= MIN_CONFIDENCE)
+  if (!usable.length) return lost(memory, now, sensitivity)
+
+  const ordered = [...usable].sort((a, b) => a.landmarks[0]!.x - b.landmarks[0]!.x)
+  const primary = ordered[0]!
+  const snap = now - memory.seenUntil > 250
+  memory.seenUntil = now
+  const smoothedPrimary = smoothLandmarks(memory.filters, primary.landmarks, now, snap || memory.filterHand !== primary.handedness)
+  memory.filters = smoothedPrimary.filters
+  memory.filterHand = primary.handedness
+  const second = ordered[1]
+  let secondPoints: Landmark[] | null = null
+  if (second) {
+    const smoothedSecond = smoothLandmarks(memory.filtersB, second.landmarks, now, snap)
+    memory.filtersB = smoothedSecond.filters
+    secondPoints = smoothedSecond.points
+  } else {
+    memory.filtersB = null
+    memory.twoDist = null
+    memory.twoAngle = null
   }
 
-  const palm = Math.max(distance(landmarks[0]!, landmarks[9]!), 0.04)
-  const pinchRatio = distance(landmarks[4]!, landmarks[8]!) / palm
-  const spreadRatio = distance(landmarks[4]!, landmarks[20]!) / palm
-  const extendedCount = [
-    fingerExtended(landmarks, 8, 5),
-    fingerExtended(landmarks, 12, 9),
-    fingerExtended(landmarks, 16, 13),
-    fingerExtended(landmarks, 20, 17),
-  ].filter(Boolean).length
-  const fist = extendedCount === 0 && distance(landmarks[4]!, landmarks[9]!) < palm * 0.9
-  const pinching = pinchRatio < 0.48
+  const cues = measureHand(smoothedPrimary.points, primary.handedness)
+  const fingers = updateFingers(memory, cues.angles)
+  const limits = thresholds(options, sensitivity)
+  const wasPinching = memory.pinchHeld
+  memory.pinchHeld = latchLow(memory.pinchHeld, cues.pinch, limits.pinchEnter, limits.pinchExit)
+  memory.spreadHeld = latchHigh(memory.spreadHeld, cues.spread, limits.spreadEnter, limits.spreadExit)
+  const palmHat = stepOneEuro(memory.palmFilter, cues.palm, now)
+  const palmRate = memory.palmValue == null ? 0 : (palmHat - memory.palmValue) / Math.max(0.016, 0.033)
+  memory.palmValue = palmHat
+  const pushing = palmRate > 0.11 / sensitivity
 
-  const mirroredX = 1 - landmarks[0]!.x
-  const mirroredY = landmarks[0]!.y
-  let orbitX = 0
-  let orbitY = 0
-  if (!memory.seen) {
-    memory.seen = true
-    memory.smoothX = mirroredX
-    memory.smoothY = mirroredY
-  } else {
-    const previousX = memory.smoothX
-    const previousY = memory.smoothY
-    memory.smoothX += (mirroredX - memory.smoothX) * 0.45
-    memory.smoothY += (mirroredY - memory.smoothY) * 0.45
-    orbitX = memory.smoothX - previousX
-    orbitY = memory.smoothY - previousY
-    if (Math.hypot(orbitX, orbitY) < 0.0016) {
-      orbitX = 0
-      orbitY = 0
+  let nextPose = rawPose(cues, fingers, memory.pinchHeld, memory.spreadHeld && now >= memory.ignoreSpreadUntil, pushing)
+  if (nextPose === 'spread' && !allow(options, 'spread')) nextPose = 'open'
+  if (nextPose === 'push' && !allow(options, 'palm-push')) nextPose = 'open'
+  if (nextPose === 'open' && !allow(options, 'orbit')) nextPose = 'none'
+  if (nextPose === 'pinch' && !allow(options, 'pinch') && !allow(options, 'pinch-zoom') && !allow(options, 'pinch-hold')) nextPose = 'none'
+  if (nextPose === 'point' && !allow(options, 'point') && !allow(options, 'swipe')) nextPose = 'none'
+  if (nextPose === 'peace' && !allow(options, 'peace')) nextPose = 'none'
+  if (nextPose === 'three' && !allow(options, 'three')) nextPose = 'none'
+  if (nextPose === 'ok' && !allow(options, 'ok')) nextPose = 'none'
+  if (nextPose === 'fist' && !allow(options, 'fist')) nextPose = 'none'
+  if (nextPose === 'thumb-up' && !allow(options, 'thumb-up')) nextPose = 'none'
+  if (nextPose === 'thumb-down' && !allow(options, 'thumb-down')) nextPose = 'none'
+
+  const holdMs = nextPose === 'open' || nextPose === 'pinch' || nextPose === 'spread' || nextPose === 'push' ? 80 : 260 / sensitivity
+  const previous = memory.pose
+  const pose = engage(memory, nextPose, now, holdMs)
+  if (pose !== previous) memory.poseSince = now
+
+  const step = blank(labelFor(pose))
+  const isolateMs = 640
+  if (wasPinching && !memory.pinchHeld && memory.pinchArmed) {
+    releasePinch(memory, now, isolateMs, step, options)
+    memory.pinchArmed = false
+  }
+
+  if (secondPoints && (pose === 'open' || pose === 'pinch' || pose === 'none' || pose === 'spread')) {
+    const other = measureHand(secondPoints, second!.handedness)
+    const otherPinch = other.pinch < limits.pinchEnter
+    const otherOpen = other.extended.filter(Boolean).length >= 3
+    const primaryPinch = memory.pinchHeld
+    const primaryOpen = fingers.filter(Boolean).length >= 3
+    if (primaryPinch && otherPinch && allow(options, 'two-zoom')) {
+      memory.pinchZooming = true
+      return twoHandZoom(memory, cues, other, now, sensitivity, step)
+    }
+    if (primaryOpen && otherOpen && allow(options, 'two-twist') && !primaryPinch) {
+      return twoHandTwist(memory, cues, other, now, sensitivity, step)
     }
   }
 
-  if (fist) {
-    if (memory.fistSince == null) memory.fistSince = now
-    memory.pinch = false
-    memory.spreading = false
-    memory.pointing = false
-    const step = blank('Fist')
-    if (now - memory.fistSince > 420 && !memory.fistFired) {
-      memory.fistFired = true
+  if (pose === 'pinch' && memory.pinchHeld) {
+    memory.pinchArmed = true
+    applyPinch(memory, cues, now, sensitivity, isolateMs, step, options)
+    return step
+  }
+  if (pose === 'point') {
+    applyPoint(memory, cues, now, sensitivity, step, options)
+    return step
+  }
+  if (pose === 'spread') {
+    const mapped = clamp((cues.spread - (limits.spreadEnter - 0.12)) / 0.95, 0, 1)
+    if (memory.pose === 'spread' && previous !== 'spread') memory.explode = explodeSeed
+    memory.explode += (mapped - memory.explode) * 0.35
+    step.explode = memory.explode
+    step.label = 'Spread'
+    return finish(memory, cues, now, sensitivity, step, false)
+  }
+  if (pose === 'fist') {
+    if (now - memory.poseSince > 420 && fire(memory, 'fist', now, 700)) {
       memory.ignoreSpreadUntil = now + 700
       step.reset = true
+      step.chip = 'Reset'
     }
+    step.label = 'Fist'
     return step
   }
-  memory.fistSince = null
-  memory.fistFired = false
-
-  if (pinching) {
-    const tipX = 1 - landmarks[8]!.x
-    const tipY = landmarks[8]!.y
-    if (!memory.pinch) {
-      memory.pinch = true
-      memory.pinchX = tipX
-      memory.pinchY = tipY
-      memory.pinchMoved = 0
-      memory.pinchZooming = false
-      memory.pinchStarted = now
-      memory.spreading = false
-      memory.pointing = false
-      return blank('Pinch')
+  if (pose === 'peace' && fire(memory, 'peace', now, 500)) {
+    step.labels = true
+    step.chip = 'Labels'
+  }
+  if (pose === 'three' && fire(memory, 'three', now, 500)) {
+    step.cyclePack = true
+    step.chip = 'Next pack'
+  }
+  if (pose === 'ok' && fire(memory, 'ok', now, 500)) {
+    step.details = true
+    step.chip = 'Details'
+  }
+  if (pose === 'thumb-up' && fire(memory, 'thumb-up', now, 500)) {
+    step.quiz = 'confirm'
+    step.chip = 'Confirm'
+  }
+  if (pose === 'thumb-down' && fire(memory, 'thumb-down', now, 500)) {
+    step.quiz = 'skip'
+    step.chip = 'Skip'
+  }
+  if (pose === 'push' && allow(options, 'palm-push')) {
+    step.dolly = clamp(palmRate * 0.55, 0, 0.08 * sensitivity)
+    step.label = 'Palm push'
+    if (fire(memory, 'push', now, 600)) step.chip = 'Camera back'
+    return step
+  }
+  if (pose === 'open') {
+    step.label = 'Open palm'
+    if (options?.calibrate && !memory.calibrated && now - memory.poseSince > 420) {
+      memory.calibrated = true
+      step.calibration = { pinch: cues.pinch, spread: cues.spread, palm: cues.palm }
+      step.chip = 'Calibrated'
     }
-    const dx = tipX - memory.pinchX
-    const dy = tipY - memory.pinchY
+    return finish(memory, cues, now, sensitivity, step, true)
+  }
+  return finish(memory, cues, now, sensitivity, step, false)
+}
+
+function labelFor(pose: GesturePose): string {
+  if (pose === 'open') return 'Open palm'
+  if (pose === 'pinch') return 'Pinch'
+  if (pose === 'spread') return 'Spread'
+  if (pose === 'fist') return 'Fist'
+  if (pose === 'point') return 'Point'
+  if (pose === 'peace') return 'Peace'
+  if (pose === 'three') return 'Three fingers'
+  if (pose === 'ok') return 'OK'
+  if (pose === 'thumb-up') return 'Thumbs up'
+  if (pose === 'thumb-down') return 'Thumbs down'
+  if (pose === 'push') return 'Palm push'
+  if (pose === 'two-zoom') return 'Two-hand zoom'
+  if (pose === 'two-twist') return 'Two-hand rotate'
+  return 'Hand'
+}
+
+function finish(memory: GestureMemory, cues: HandCues, now: number, sensitivity: number, step: GestureStep, orbit: boolean): GestureStep {
+  const motion = orbitFromWrist(memory, cues.wrist, now, sensitivity, orbit)
+  if (orbit) {
+    step.orbitX = motion.x
+    step.orbitY = motion.y
+  } else if (motion.x || motion.y) {
+    step.orbitX = motion.x
+    step.orbitY = motion.y
+    if (step.label === 'Hand' || step.label === 'No hand') step.label = 'Coasting'
+  }
+  void now
+  return step
+}
+
+function applyPinch(
+  memory: GestureMemory,
+  cues: HandCues,
+  now: number,
+  sensitivity: number,
+  isolateMs: number,
+  step: GestureStep,
+  options: GestureOptions | undefined,
+) {
+  const tipX = 1 - cues.wrist.x
+  const tipY = cues.wrist.y
+  if (memory.firedKey !== 'pinch-track') {
     memory.pinchX = tipX
     memory.pinchY = tipY
-    memory.pinchMoved += Math.hypot(dx, dy)
-    if (memory.pinchMoved > 0.028) memory.pinchZooming = true
-    const step = blank(memory.pinchZooming ? 'Pinch zoom' : 'Pinch')
-    if (memory.pinchZooming) step.zoom = -dy
-    return step
+    memory.pinchMoved = 0
+    memory.pinchZooming = false
+    memory.isolateFired = false
+    memory.pinchStarted = now
+    memory.pinchArmed = true
+    memory.firedKey = 'pinch-track'
   }
+  const dx = tipX - memory.pinchX
+  const dy = tipY - memory.pinchY
+  memory.pinchX = tipX
+  memory.pinchY = tipY
+  if (Math.hypot(dx, dy) > 0.002) memory.pinchMoved += Math.hypot(dx, dy)
+  const drag = 0.03 / sensitivity
+  if (memory.pinchMoved > drag) memory.pinchZooming = true
+  if (memory.pinchZooming && allow(options, 'pinch-zoom')) {
+    const dead = 0.0016 / sensitivity
+    const gain = -dy
+    step.zoom = Math.abs(gain) < dead ? 0 : clamp(gain, -0.045 * sensitivity, 0.045 * sensitivity)
+    step.label = 'Pinch zoom'
+    return
+  }
+  if (!memory.isolateFired && allow(options, 'pinch-hold') && now - memory.pinchStarted > isolateMs) {
+    memory.isolateFired = true
+    step.isolate = true
+    step.chip = 'Isolate'
+  }
+  step.label = memory.isolateFired ? 'Pinch hold' : 'Pinch'
+}
 
-  let select = false
-  if (memory.pinch) {
-    select = !memory.pinchZooming && memory.pinchMoved < 0.028 && now - memory.pinchStarted < 700
-    memory.pinch = false
+function applyPoint(
+  memory: GestureMemory,
+  cues: HandCues,
+  now: number,
+  sensitivity: number,
+  step: GestureStep,
+  options: GestureOptions | undefined,
+) {
+  const tipX = 1 - cues.indexTip.x
+  const tipY = cues.indexTip.y
+  if (memory.firedKey !== 'point-track') {
+    memory.pointStartX = tipX
+    memory.pointStartY = tipY
+    memory.pointFired = false
+    memory.firedKey = 'point-track'
   }
+  const dx = tipX - memory.pointStartX
+  const dy = tipY - memory.pointStartY
+  const reach = cues.palm * (0.62 / sensitivity)
+  step.label = 'Point'
+  if (memory.pointFired || Math.max(Math.abs(dx), Math.abs(dy)) < reach) return
+  memory.pointFired = true
+  if (Math.abs(dx) > Math.abs(dy) && allow(options, 'swipe')) {
+    step.structure = dx > 0 ? 1 : -1
+    step.chip = dx > 0 ? 'Next structure' : 'Previous structure'
+    step.label = step.chip
+    return
+  }
+  if (allow(options, 'point')) {
+    step.peel = dy > 0 ? 1 : -1
+    step.chip = dy > 0 ? 'Peel deeper' : 'Restore layer'
+    step.label = step.chip
+  }
+  void now
+}
 
-  const indexOut = fingerExtended(landmarks, 8, 5)
-  const middleOut = fingerExtended(landmarks, 12, 9)
-  const ringOut = fingerExtended(landmarks, 16, 13)
-  const pinkyOut = fingerExtended(landmarks, 20, 17)
-  const pointing = indexOut && !middleOut && !ringOut && !pinkyOut && pinchRatio > 0.55
-  if (pointing) {
-    const tipY = landmarks[8]!.y
-    if (!memory.pointing) {
-      memory.pointing = true
-      memory.pointStartY = tipY
-      memory.peelFired = false
-      memory.spreading = false
-      return blank('Point')
-    }
-    const travel = tipY - memory.pointStartY
-    const step = blank(travel > 0.04 ? 'Peel deeper' : travel < -0.04 ? 'Restore layer' : 'Point')
-    if (!memory.peelFired && travel > 0.08) {
-      memory.peelFired = true
-      step.peel = 1
-      step.label = 'Peel deeper'
-    } else if (!memory.peelFired && travel < -0.08) {
-      memory.peelFired = true
-      step.peel = -1
-      step.label = 'Restore layer'
-    }
-    return step
-  }
-  memory.pointing = false
+function twoHandZoom(
+  memory: GestureMemory,
+  primary: HandCues,
+  other: HandCues,
+  now: number,
+  sensitivity: number,
+  step: GestureStep,
+): GestureStep {
+  const span = distance(primary.wrist, other.wrist) / Math.max((primary.palm + other.palm) / 2, 1e-4)
+  if (memory.twoDist == null) memory.twoDist = span
+  const delta = span - memory.twoDist
+  memory.twoDist = span
+  memory.twoAngle = null
+  const dead = 0.012 / sensitivity
+  step.zoom = Math.abs(delta) < dead ? 0 : clamp(delta * 1.4, -0.06 * sensitivity, 0.06 * sensitivity)
+  step.label = 'Two-hand zoom'
+  step.orbitX = 0
+  step.orbitY = 0
+  memory.orbitVX = 0
+  memory.orbitVY = 0
+  void now
+  return step
+}
 
-  const spreadPose = spreadRatio > 1.38 && pinchRatio > 0.7 && extendedCount >= 3
-  if (spreadPose && now >= memory.ignoreSpreadUntil) {
-    if (!memory.spreading) {
-      memory.spreading = true
-      memory.explode = explodeSeed
-    }
-    const mapped = clamp((spreadRatio - 1.28) / 0.95, 0, 1)
-    memory.explode += (mapped - memory.explode) * 0.35
-    return { ...blank('Spread'), explode: memory.explode, select }
-  }
-  memory.spreading = false
-
-  const step = blank(extendedCount >= 3 ? 'Open palm' : 'Hand')
-  step.select = select
-  if (extendedCount >= 3) {
-    step.orbitX = orbitX
-    step.orbitY = orbitY
-  }
+function twoHandTwist(
+  memory: GestureMemory,
+  primary: HandCues,
+  other: HandCues,
+  now: number,
+  sensitivity: number,
+  step: GestureStep,
+): GestureStep {
+  const angle = Math.atan2(other.wrist.y - primary.wrist.y, other.wrist.x - primary.wrist.x)
+  if (memory.twoAngle == null) memory.twoAngle = angle
+  let delta = angle - memory.twoAngle
+  if (delta > Math.PI) delta -= Math.PI * 2
+  if (delta < -Math.PI) delta += Math.PI * 2
+  memory.twoAngle = angle
+  memory.twoDist = null
+  const dead = 0.02 / sensitivity
+  step.twist = Math.abs(delta) < dead ? 0 : clamp(delta, -0.12 * sensitivity, 0.12 * sensitivity)
+  step.label = 'Two-hand rotate'
+  memory.orbitVX = 0
+  memory.orbitVY = 0
+  void now
   return step
 }
