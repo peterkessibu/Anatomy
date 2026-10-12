@@ -55,7 +55,11 @@ export function lookupParts(query: string, parts: VoicePart[], packId: PackId): 
   if (anyId.length) return [anyId[0]!]
   const anyName = parts.filter((part) => normalize(part.name) === name)
   if (anyName.length) return [anyName[0]!]
-  const partial = parts.filter((part) => normalize(part.name).includes(name))
+  const queryWords = name.split(' ')
+  const partial = parts.filter((part) => {
+    const words = normalize(part.name).split(' ')
+    return queryWords.every((word) => words.includes(word))
+  })
   const local = partial.filter((part) => part.packId === packId)
   if (local.length) return local
   return partial
