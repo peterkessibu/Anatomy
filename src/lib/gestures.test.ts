@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createGestureMemory, measureHand, stepGesture, type GestureOptions, type HandSample, type Landmark } from './gestures.ts'
 
-type PoseName = 'open' | 'spread' | 'fist' | 'pinch' | 'point' | 'peace' | 'three' | 'ok' | 'thumb-up' | 'thumb-down'
+type PoseName = 'open' | 'spread' | 'fist' | 'pinch' | 'point' | 'peace' | 'three' | 'ok' | 'thumb-up' | 'thumb-down' | 'shaka'
 
 function add(a: Landmark, b: Landmark): Landmark {
   return { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z }
@@ -75,6 +75,7 @@ function poseLandmarks(pose: PoseName, origin = { x: 0.5, y: 0.55, z: 0 }, palm 
     if (pose === 'peace' && (name === 'index' || name === 'middle')) return straight(mcp)
     if (pose === 'three' && name !== 'pinky') return straight(mcp)
     if (pose === 'point' && name === 'index') return straight(mcp)
+    if (pose === 'shaka' && name === 'pinky') return straight(mcp)
     if (pose === 'ok' && name !== 'index') return straight(mcp)
     return curled(mcp)
   }
@@ -82,7 +83,7 @@ function poseLandmarks(pose: PoseName, origin = { x: 0.5, y: 0.55, z: 0 }, palm 
   let thumb = openThumb
   if (pose === 'spread') thumb = wideThumb
   if (pose === 'fist' || pose === 'pinch' || pose === 'ok') thumb = foldedThumb
-  if (pose === 'thumb-up') thumb = upThumb
+  if (pose === 'thumb-up' || pose === 'shaka') thumb = upThumb
   if (pose === 'thumb-down') thumb = downThumb
   if (pose === 'point' || pose === 'peace' || pose === 'three') thumb = openThumb
 
@@ -237,6 +238,19 @@ test('spread explodes, a held fist resets once, and a point flick peels or chang
     if (step.structure) structure = step.structure
   }
   assert.equal(structure, 1)
+})
+
+test('thumb and pinky listens without resetting, peeling, or answering the quiz', () => {
+  const shaka = measureHand(poseLandmarks('shaka'), 'Right')
+  assert.equal(shaka.extended[0], true)
+  assert.equal(shaka.extended[4], true)
+  assert.equal(shaka.extended[1], false)
+  assert.equal(shaka.thumbUp, false)
+  const steps = frames(16, () => [hand('shaka')])
+  assert.equal(steps.some((step) => step.listen), true)
+  assert.ok(steps.every((step) => !step.reset && step.peel === 0 && step.structure === 0 && !step.labels && step.quiz == null))
+  const muted = frames(16, () => [hand('shaka')], { enabled: { listen: false } })
+  assert.ok(muted.every((step) => !step.listen))
 })
 
 test('peace, three fingers, OK, and thumbs fire once', () => {
