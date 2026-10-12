@@ -1,7 +1,7 @@
 import { Html, useGLTF } from '@react-three/drei'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
-import { Color, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Color, Mesh, MeshStandardMaterial, type Object3D, Vector2, Vector3 } from 'three'
 import { matchesSex, type BodySex, type Structure, type SystemName } from '../catalog.ts'
 import { skeletonPicking } from '../anatomy/picking.ts'
 import { bridge } from '../lib/bridge.ts'
@@ -181,8 +181,32 @@ export function AnatomyModel({
         </Html>
       ) : null}
       <PinchSelect enabled={interactive} onSelect={onSelect} />
+      <AimPointer enabled={interactive} byId={byId} />
     </>
   )
+}
+
+function AimPointer({ enabled, byId }: { enabled: boolean; byId: Record<string, Structure> }) {
+  const { camera, scene, raycaster } = useThree()
+  const point = useRef(new Vector2())
+  useEffect(() => {
+    bridge.aim = (x, y) => {
+      if (!enabled) return null
+      point.current.set(x, y)
+      raycaster.setFromCamera(point.current, camera)
+      const hits = raycaster.intersectObjects(scene.children, true)
+      for (const hit of hits) {
+        if (!hit.object.visible) continue
+        const id = hit.object.userData.catalogId
+        if (typeof id === 'string' && byId[id]) return id
+      }
+      return null
+    }
+    return () => {
+      bridge.aim = null
+    }
+  }, [byId, camera, enabled, raycaster, scene])
+  return null
 }
 
 function PinchSelect({ enabled, onSelect }: { enabled: boolean; onSelect: (id: string) => void }) {
