@@ -1,14 +1,17 @@
 import { FilesetResolver, HandLandmarker, type HandLandmarker as HandLandmarkerType } from '@mediapipe/tasks-vision'
 import { useEffect, useRef, useState } from 'react'
 import { bridge } from '../lib/bridge.ts'
-import { createGestureMemory, stepGesture, type Landmark } from '../lib/gestures.ts'
+import { loadGestureCalibration, saveGestureCalibration, type GestureSettings } from '../lib/gestureSettings.ts'
+import { createGestureMemory, stepGesture, type HandSample, type Landmark } from '../lib/gestures.ts'
 
 export type CameraPhase = 'starting' | 'live' | 'denied' | 'error'
 
 type HandTrackerProps = {
   explode: number
+  settings: GestureSettings
   onPhase: (phase: CameraPhase) => void
   onLabel: (label: string) => void
+  onChip: (label: string) => void
 }
 
 const WASM_BASE = '/mediapipe'
@@ -54,10 +57,12 @@ function cameraMessage(error: unknown): { phase: CameraPhase; hint: string; labe
   return { phase: 'error', hint: 'Camera failed to start. Mouse controls are active.', label: 'Mouse only' }
 }
 
-export function HandTracker({ explode, onPhase, onLabel }: HandTrackerProps) {
+export function HandTracker({ explode, settings, onPhase, onLabel, onChip }: HandTrackerProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const explodeRef = useRef(explode)
+  const settingsRef = useRef(settings)
+  const calibrationRef = useRef(loadGestureCalibration())
   const [hint, setHint] = useState('Starting camera…')
   const [failed, setFailed] = useState(false)
   const [retry, setRetry] = useState(0)
@@ -65,6 +70,10 @@ export function HandTracker({ explode, onPhase, onLabel }: HandTrackerProps) {
   useEffect(() => {
     explodeRef.current = explode
   }, [explode])
+
+  useEffect(() => {
+    settingsRef.current = settings
+  }, [settings])
 
   useEffect(() => {
     const video = videoRef.current
@@ -75,6 +84,7 @@ export function HandTracker({ explode, onPhase, onLabel }: HandTrackerProps) {
     let frame = 0
     let landmarker: HandLandmarkerType | null = null
     const memory = createGestureMemory()
+    if (calibrationRef.current) memory.calibrated = true
     const context = canvas.getContext('2d')
 
     const setPhase = (phase: CameraPhase, message: string) => {
@@ -88,7 +98,6 @@ export function HandTracker({ explode, onPhase, onLabel }: HandTrackerProps) {
       if (!context) return
       const width = canvas.width
       const height = canvas.height
-      context.clearRect(0, 0, width, height)
       context.lineWidth = 2
       context.strokeStyle = 'rgba(61, 206, 180, 0.9)'
       context.fillStyle = '#f3e6d4'
@@ -117,17 +126,50 @@ export function HandTracker({ explode, onPhase, onLabel }: HandTrackerProps) {
         canvas.height = video.videoHeight
       }
       const result = landmarker.detectForVideo(video, performance.now())
-      const landmarks = (result.landmarks[0] as Landmark[] | undefined) ?? null
-      if (landmarks && context) drawHand(landmarks)
-      else context?.clearRect(0, 0, canvas.width, canvas.height)
-      const step = stepGesture(landmarks, memory, performance.now(), explodeRef.current)
+      const hands: HandSample[] = result.landmarks.map((landmarks, index) => {
+        const category = result.handedness[index]?.[0]
+        const name = category?.categoryName
+        return {
+          landmarks: landmarks as Landmark[],
+          handedness: name === 'Left' || name === 'Right' ? name : null,
+          confidence: category?.score ?? 0,
+        }
+      })
+      if (context) {
+        context.clearRect(0, 0, canvas.width, canvas.height)
+        for (const hand of hands) {
+          if (hand.confidence >= 0.5) drawHand(hand.landmarks)
+        }
+      }
+      const options = settingsRef.current
+      const step = stepGesture(hands, memory, performance.now(), explodeRef.current, {
+        sensitivity: options.sensitivity,
+        enabled: options.enabled,
+        calibration: calibrationRef.current,
+        calibrate: calibrationRef.current == null,
+      })
+      if (step.calibration) {
+        calibrationRef.current = step.calibration
+        memory.calibrated = true
+        saveGestureCalibration(step.calibration)
+        setHint('Hand tracking on')
+      }
       if (step.orbitX || step.orbitY) bridge.orbit?.(step.orbitX, step.orbitY)
       if (step.zoom) bridge.zoom?.(step.zoom)
+      if (step.twist) bridge.twist?.(step.twist)
+      if (step.dolly) bridge.dolly?.(step.dolly)
       if (step.explode != null) bridge.explode?.(step.explode)
       if (step.select) bridge.select?.()
       if (step.reset) bridge.reset?.()
       if (step.peel) bridge.peel?.(step.peel)
-      onLabel(landmarks ? step.label : 'Show your hand')
+      if (step.labels) onChip(bridge.labels?.() ?? 'Labels')
+      else if (step.isolate) onChip(bridge.isolate?.() ?? 'Isolate')
+      else if (step.details) onChip(bridge.details?.() ?? 'Details')
+      else if (step.cyclePack) onChip(bridge.cyclePack?.() ?? 'Next pack')
+      else if (step.structure) onChip(bridge.structure?.(step.structure) ?? step.chip ?? 'Next structure')
+      else if (step.quiz) onChip(bridge.quiz?.(step.quiz) ?? step.chip ?? 'Quiz')
+      else if (step.chip) onChip(step.chip)
+      onLabel(hands.length ? step.label : 'Show your hand')
     }
 
     const start = async () => {
@@ -161,13 +203,13 @@ export function HandTracker({ explode, onPhase, onLabel }: HandTrackerProps) {
           landmarker = await HandLandmarker.createFromOptions(vision, {
             baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'GPU' },
             runningMode: 'VIDEO',
-            numHands: 1,
+            numHands: 2,
           })
         } catch {
           landmarker = await HandLandmarker.createFromOptions(vision, {
             baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'CPU' },
             runningMode: 'VIDEO',
-            numHands: 1,
+            numHands: 2,
           })
         }
         if (stopped) {
@@ -175,7 +217,7 @@ export function HandTracker({ explode, onPhase, onLabel }: HandTrackerProps) {
           landmarker = null
           return
         }
-        setPhase('live', 'Hand tracking on')
+        setPhase('live', calibrationRef.current ? 'Hand tracking on' : 'Show an open palm to calibrate')
         onLabel('Show your hand')
         frame = requestAnimationFrame(loop)
       } catch (error) {
@@ -197,7 +239,7 @@ export function HandTracker({ explode, onPhase, onLabel }: HandTrackerProps) {
       }
       video.srcObject = null
     }
-  }, [onLabel, onPhase, retry])
+  }, [onChip, onLabel, onPhase, retry])
 
   return (
     <div className="hand-pip">
