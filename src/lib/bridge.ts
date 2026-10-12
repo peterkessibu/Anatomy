@@ -1,8 +1,16 @@
 export const bridge = {
   orbit: null as ((dx: number, dy: number) => void) | null,
   zoom: null as ((delta: number) => void) | null,
+  twist: null as ((delta: number) => void) | null,
+  dolly: null as ((delta: number) => void) | null,
   explode: null as ((value: number) => void) | null,
   select: null as (() => void) | null,
   reset: null as (() => void) | null,
   peel: null as ((direction: -1 | 1) => void) | null,
+  labels: null as (() => string) | null,
+  cyclePack: null as (() => string) | null,
+  structure: null as ((direction: -1 | 1) => string) | null,
+  details: null as (() => string) | null,
+  isolate: null as (() => string) | null,
+  quiz: null as ((action: 'confirm' | 'skip') => string) | null,
 }

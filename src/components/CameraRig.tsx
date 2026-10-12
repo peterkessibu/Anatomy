@@ -58,9 +58,22 @@ export function CameraRig({ controlsRef, resetToken, frame }: CameraRigProps) {
         spherical.radius = radius * Math.exp(-delta * 1.6)
       })
     }
+    bridge.dolly = (delta) => {
+      apply((radius) => {
+        spherical.radius = radius * Math.exp(delta * 1.5)
+      })
+    }
+    bridge.twist = (delta) => {
+      apply((_radius, theta, phi) => {
+        spherical.theta = theta + delta
+        spherical.phi = phi
+      })
+    }
     return () => {
       bridge.orbit = null
       bridge.zoom = null
+      bridge.dolly = null
+      bridge.twist = null
     }
   }, [camera, controlsRef, frame.maxDistance, frame.minDistance])
 
