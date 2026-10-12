@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
 import type { FunctionCall, LiveConnectConfig } from '@google/genai'
+import { bridge } from '../lib/bridge.ts'
 import { downsample, floatToPcm16 } from '../lib/pcm.ts'
 import { createPcmPlayer, type PcmPlayer } from '../lib/pcmPlayer.ts'
 import { openLiveSession, type LiveSession, type LiveToolResult, type VoiceSpeaker } from '../lib/liveSession.ts'
@@ -38,6 +39,9 @@ export function VoiceMic({ systemInstruction, tools, onTool, onCommand }: VoiceM
   const playerRef = useRef<PcmPlayer | null>(null)
   const holdingRef = useRef(false)
   const pressedAt = useRef(0)
+  const owner = useRef<'button' | 'gesture' | null>(null)
+  const beginRef = useRef<(from: 'button' | 'gesture') => void>(() => undefined)
+  const endRef = useRef<(from: 'button' | 'gesture') => void>(() => undefined)
   const streamRef = useRef<MediaStream | null>(null)
   const audioRef = useRef<AudioContext | null>(null)
 
@@ -81,24 +85,7 @@ export function VoiceMic({ systemInstruction, tools, onTool, onCommand }: VoiceM
     audioRef.current = null
   }
 
-  const stop = () => {
-    if (!holdingRef.current) return
-    const brief = performance.now() - pressedAt.current < 350
-    holdingRef.current = false
-    releaseMic()
-    setState('idle')
-    if (brief) setTextMode(true)
-    void sessionRef.current?.then((session) => session.endSpeech()).catch(() => undefined)
-  }
-
-  const start = (event: PointerEvent<HTMLButtonElement>) => {
-    holdingRef.current = true
-    pressedAt.current = performance.now()
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId)
-    } catch {
-      /* A synthetic event cannot capture the pointer. */
-    }
+  const openMic = () => {
     void (async () => {
       try {
         const session = await ensureSession()
@@ -139,6 +126,7 @@ export function VoiceMic({ systemInstruction, tools, onTool, onCommand }: VoiceM
         session.beginSpeech()
         setState('listening')
       } catch (error) {
+        owner.current = null
         holdingRef.current = false
         releaseMic()
         setState('idle')
@@ -146,6 +134,38 @@ export function VoiceMic({ systemInstruction, tools, onTool, onCommand }: VoiceM
         remember('gemini', micMessage(error))
       }
     })()
+  }
+
+  const begin = (from: 'button' | 'gesture') => {
+    if (owner.current) return
+    owner.current = from
+    holdingRef.current = true
+    pressedAt.current = performance.now()
+    openMic()
+  }
+
+  const end = (from: 'button' | 'gesture') => {
+    if (owner.current !== from) return
+    const brief = from === 'button' && performance.now() - pressedAt.current < 350
+    owner.current = null
+    holdingRef.current = false
+    releaseMic()
+    setState('idle')
+    if (brief) setTextMode(true)
+    void sessionRef.current?.then((session) => session.endSpeech()).catch(() => undefined)
+  }
+  beginRef.current = begin
+  endRef.current = end
+
+  const stop = () => end('button')
+
+  const start = (event: PointerEvent<HTMLButtonElement>) => {
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId)
+    } catch {
+      /* A synthetic event cannot capture the pointer. */
+    }
+    begin('button')
   }
 
   const submitText = (event: FormEvent) => {
@@ -163,8 +183,14 @@ export function VoiceMic({ systemInstruction, tools, onTool, onCommand }: VoiceM
   }
 
   useEffect(() => {
+    bridge.listen = (active) => {
+      if (active) beginRef.current('gesture')
+      else endRef.current('gesture')
+    }
     return () => {
       holdingRef.current = false
+      owner.current = null
+      bridge.listen = null
       releaseMic()
       void sessionRef.current?.then((session) => session.close()).catch(() => undefined)
       playerRef.current?.close()
