@@ -151,6 +151,7 @@ export function App() {
   const anatomyParts = useMemo(() => voiceParts(), [])
   const voiceInstructionText = useMemo(() => voiceInstruction(anatomyParts), [anatomyParts])
   const voiceTools = useMemo(() => [{ functionDeclarations: voiceDeclarations(anatomyParts) }], [anatomyParts])
+  const pointedAt = useRef(0)
   const voiceRef = useRef<VoiceContext>({
     parts: anatomyParts,
     packId,
@@ -169,6 +170,15 @@ export function App() {
     explode,
     noteFor: structureNote,
   }
+
+  const onAim = useCallback((id: string | null) => {
+    if (id) {
+      voiceRef.current.pointedId = id
+      pointedAt.current = performance.now()
+      return
+    }
+    if (performance.now() - pointedAt.current > 1600) voiceRef.current.pointedId = null
+  }, [])
 
   const runVoice = useCallback((name: string, args: Record<string, unknown>) => {
     const plan = planTool(name, args, voiceRef.current)
@@ -974,7 +984,7 @@ export function App() {
           </div>
         </section>
         <div className="immersive-left">
-          <HandTracker explode={explode} settings={gestureSettings} onPhase={onPhase} onLabel={onLabel} onChip={onChip} />
+          <HandTracker explode={explode} settings={gestureSettings} onPhase={onPhase} onLabel={onLabel} onChip={onChip} onAim={onAim} />
           {left}
         </div>
         {right}
