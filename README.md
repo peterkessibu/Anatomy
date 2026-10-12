@@ -139,7 +139,9 @@ Hold the small mic on the control bar to talk. Speech goes to the Gemini Live AP
 
 `POST /api/live-token` mints a one-use ephemeral token with the server key and the native-audio model `gemini-3.8-live`. The key never goes to the browser. If the microphone is missing or blocked, a one-line text box takes the same turn.
 
-Restart the dev server after adding `GEMINI_API_KEY`. Without the key the caption says it is not set. Typed commands that the bench already understands, such as “dissect the heart”, “go deeper”, “what’s this”, and “put it back”, still run. The model says so when a part has no mesh.
+Hold the thumb and pinky out to talk without the button. Point at the model and say “dissect this”; the finger wins over the current selection for about a second and a half after you put the hand down. One hand can point while the other holds the sign.
+
+Restart the dev server after adding `GEMINI_API_KEY`. Without the key the caption says it is not set. Typed commands that the bench already understands, such as “dissect the heart”, “go deeper”, “what’s this”, and “put it back”, still run. The model says so when a part has no mesh. When a tool runs, Gemini is told to speak its short narration, and that line is also the caption.
 
 The explain prompt asks for location, function, brief clinical relevance, and neighboring structures, in an educational tone grounded on the catalog name and note.
 
