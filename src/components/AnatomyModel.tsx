@@ -24,6 +24,7 @@ type AnatomyModelProps = {
   onSelect: (id: string) => void
   concealSystems?: readonly SystemName[]
   bodySex?: BodySex
+  soloId?: string | null
 }
 
 type LabelAnchor = {
@@ -50,6 +51,7 @@ export function AnatomyModel({
   onSelect,
   concealSystems = [],
   bodySex = 'male',
+  soloId = null,
 }: AnatomyModelProps) {
   const { scene } = useGLTF(modelUrl)
   const cloned = useMemo(() => {
@@ -92,7 +94,7 @@ export function AnatomyModel({
         object.userData.selectable = false
         return
       }
-      const visible = structureVisible(entry.system, peel) && matchesSex(entry.sex, bodySex)
+      const visible = (soloId == null || id === soloId) && structureVisible(entry.system, peel) && matchesSex(entry.sex, bodySex)
       const diseased = Boolean(pathology && pathology.structureId === id && visible)
       // A loaded reference mesh owns this system. The schematic copy stays out of the way unless exploded or diseased.
       const yielded = concealSystems.includes(entry.system) && visible && !diseased
@@ -154,7 +156,7 @@ export function AnatomyModel({
       }
       return next
     })
-  }, [bodySex, byId, cloned, concealSystems, explode, highlightColor, highlightId, hoverId, labelFor, pathology, peel, relatedColor, relatedIds])
+  }, [bodySex, byId, cloned, concealSystems, explode, highlightColor, highlightId, hoverId, labelFor, pathology, peel, relatedColor, relatedIds, soloId])
 
   return (
     <>

@@ -32,6 +32,7 @@ type ViewportProps = {
   hdModels?: HdSpec[]
   crisp?: boolean
   bodySex?: BodySex
+  soloId?: string | null
 }
 
 export function Viewport({
@@ -53,6 +54,7 @@ export function Viewport({
   hdModels = [],
   crisp = true,
   bodySex = 'male',
+  soloId = null,
 }: ViewportProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null)
   const [skeletonReady, setSkeletonReady] = useState(false)
@@ -115,6 +117,7 @@ export function Viewport({
         onReady={onSkeletonReady}
         onFailure={onSkeletonFailure}
         explode={explode}
+        soloId={soloId}
       />
       <AnatomyModel
         modelUrl={modelUrl}
@@ -131,6 +134,7 @@ export function Viewport({
         onSelect={onSelect}
         concealSystems={concealSystems}
         bodySex={bodySex}
+        soloId={soloId}
       />
       {hdModels.map((spec) => {
         const key = `${spec.url}:${(spec.groups ?? []).join('|')}`
@@ -150,6 +154,7 @@ export function Viewport({
             onReady={(systems) => onHdReady(key, systems)}
             onFailure={onHdFailure}
             bodySex={bodySex}
+            soloId={soloId}
           />
         )
       })}

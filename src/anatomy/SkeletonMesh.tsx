@@ -19,6 +19,7 @@ type SkeletonMeshProps = {
   onReady: () => void
   onFailure: (message: string) => void
   explode: number
+  soloId?: string | null
 }
 
 const bounds = new Box3()
@@ -43,6 +44,7 @@ export function SkeletonMesh({
   onReady,
   onFailure,
   explode,
+  soloId = null,
 }: SkeletonMeshProps) {
   const [skeleton, setSkeleton] = useState<Group | null>(null)
   const [hoverId, setHoverId] = useState<string | null>(null)
@@ -110,6 +112,14 @@ export function SkeletonMesh({
     if (!skeleton) return
     applyExplode(skeleton, explode)
   }, [explode, skeleton])
+
+  useLayoutEffect(() => {
+    if (!registry) return
+    for (const part of registry.parts) {
+      if (!part.mesh) continue
+      part.mesh.visible = soloId == null || part.catalogId === soloId
+    }
+  }, [registry, soloId])
 
   useLayoutEffect(() => {
     if (!registry) return
