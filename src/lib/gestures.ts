@@ -595,6 +595,11 @@ export function stepGesture(
   return finish(memory, cues, now, sensitivity, step, false)
 }
 
+/** Mirrored camera point, mapped into the view as normalized device coordinates. */
+export function aimOf(tip: Landmark): { x: number; y: number } {
+  return { x: (1 - tip.x) * 2 - 1, y: -(tip.y * 2 - 1) }
+}
+
 function labelFor(pose: GesturePose): string {
   if (pose === 'open') return 'Open palm'
   if (pose === 'pinch') return 'Pinch'
@@ -680,6 +685,7 @@ function applyPoint(
 ) {
   const tipX = 1 - cues.indexTip.x
   const tipY = cues.indexTip.y
+  if (!memory.pointFired) step.aim = aimOf(cues.indexTip)
   if (memory.firedKey !== 'point-track') {
     memory.pointStartX = tipX
     memory.pointStartY = tipY
