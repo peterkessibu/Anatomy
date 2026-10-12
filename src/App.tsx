@@ -922,21 +922,6 @@ export function App() {
           <div className="stage-hud">
             <LayerHud peel={peel} layers={layers} onChange={setPeel} />
             <div className="stage-controls">
-              <VoiceMic
-                systemInstruction={voiceInstructionText}
-                tools={voiceTools}
-                onTool={async (calls) =>
-                  calls.map((call) => {
-                    const plan = runVoice(call.name ?? '', call.args ?? {})
-                    return { id: call.id, name: call.name ?? 'tool', response: { ok: plan.ok, speech: plan.speech } }
-                  })
-                }
-                onCommand={(text) => {
-                  const call = commandToTool(text)
-                  if (!call) return null
-                  return runVoice(call.name, call.args).speech
-                }}
-              />
               <label>
                 Explode
                 <input
@@ -964,6 +949,21 @@ export function App() {
                 </span>
               ) : null}
               <span className="keycap">R</span>
+              <VoiceMic
+                systemInstruction={voiceInstructionText}
+                tools={voiceTools}
+                onTool={async (calls) =>
+                  calls.map((call) => {
+                    const plan = runVoice(call.name ?? '', call.args ?? {})
+                    return { id: call.id, name: call.name ?? 'tool', response: { ok: plan.ok, speech: plan.speech } }
+                  })
+                }
+                onCommand={(text) => {
+                  const call = commandToTool(text)
+                  if (!call) return null
+                  return runVoice(call.name, call.args).speech
+                }}
+              />
             </div>
             <GestureHud
               live={phase === 'live' || phase === 'starting'}
