@@ -133,6 +133,14 @@ Select a structure and click **Explain**, or open Socratic and click **Ask a que
 
 If the key is missing, the panel shows that `GEMINI_API_KEY` is not set. Restart the dev server after changing `.env.local`. `.env.local` is gitignored.
 
+## Voice
+
+Hold the small mic on the control bar to talk. Speech goes to the Gemini Live API as 16 kHz PCM and the reply is spoken audio, with a caption under the bar. The browser does not use `SpeechRecognition` or `speechSynthesis`.
+
+`POST /api/live-token` mints a one-use ephemeral token with the server key and the native-audio model `gemini-3.8-live`. The key never goes to the browser. If the microphone is missing or blocked, a one-line text box takes the same turn.
+
+Restart the dev server after adding `GEMINI_API_KEY`. Without the key the caption says it is not set.
+
 The explain prompt asks for location, function, brief clinical relevance, and neighboring structures, in an educational tone grounded on the catalog name and note.
 
 ## 3D models
