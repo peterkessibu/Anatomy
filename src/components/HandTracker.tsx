@@ -12,6 +12,7 @@ type HandTrackerProps = {
   onPhase: (phase: CameraPhase) => void
   onLabel: (label: string) => void
   onChip: (label: string) => void
+  onAim?: (id: string | null) => void
 }
 
 const WASM_BASE = '/mediapipe'
@@ -57,11 +58,13 @@ function cameraMessage(error: unknown): { phase: CameraPhase; hint: string; labe
   return { phase: 'error', hint: 'Camera failed to start. Mouse controls are active.', label: 'Mouse only' }
 }
 
-export function HandTracker({ explode, settings, onPhase, onLabel, onChip }: HandTrackerProps) {
+export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim }: HandTrackerProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const explodeRef = useRef(explode)
   const settingsRef = useRef(settings)
+  const aimRef = useRef(onAim)
+  aimRef.current = onAim
   const calibrationRef = useRef(loadGestureCalibration())
   const [hint, setHint] = useState('Starting camera…')
   const [failed, setFailed] = useState(false)
@@ -85,6 +88,7 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip }: Han
     let landmarker: HandLandmarkerType | null = null
     const memory = createGestureMemory()
     if (calibrationRef.current) memory.calibrated = true
+    let listening = false
     const context = canvas.getContext('2d')
 
     const setPhase = (phase: CameraPhase, message: string) => {
@@ -159,6 +163,16 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip }: Han
       if (step.twist) bridge.twist?.(step.twist)
       if (step.dolly) bridge.dolly?.(step.dolly)
       if (step.explode != null) bridge.explode?.(step.explode)
+      if (step.listen !== listening) {
+        listening = step.listen
+        bridge.listen?.(step.listen)
+      }
+      if (step.aim) {
+        const id = bridge.aim?.(step.aim.x, step.aim.y) ?? null
+        if (id) aimRef.current?.(id)
+      } else {
+        aimRef.current?.(null)
+      }
       if (step.select) bridge.select?.()
       if (step.reset) bridge.reset?.()
       if (step.peel) bridge.peel?.(step.peel)
@@ -231,6 +245,7 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip }: Han
 
     return () => {
       stopped = true
+      if (listening) bridge.listen?.(false)
       cancelAnimationFrame(frame)
       landmarker?.close()
       const stream = video.srcObject
