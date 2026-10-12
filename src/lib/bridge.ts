@@ -13,4 +13,5 @@ export const bridge = {
   details: null as (() => string) | null,
   isolate: null as (() => string) | null,
   quiz: null as ((action: 'confirm' | 'skip') => string) | null,
+  focus: null as ((id: string) => void) | null,
 }
