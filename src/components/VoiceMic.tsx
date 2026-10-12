@@ -126,6 +126,7 @@ export function VoiceMic() {
     const text = draft.trim()
     if (!text) return
     setDraft('')
+    remember('you', text)
     void ensureSession()
       .then((session) => session.sendText(text))
       .catch((error: unknown) => remember('gemini', micMessage(error)))
