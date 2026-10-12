@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createGestureMemory, measureHand, stepGesture, type GestureOptions, type HandSample, type Landmark } from './gestures.ts'
+import { aimOf, createGestureMemory, measureHand, stepGesture, type GestureOptions, type HandSample, type Landmark } from './gestures.ts'
 
 type PoseName = 'open' | 'spread' | 'fist' | 'pinch' | 'point' | 'peace' | 'three' | 'ok' | 'thumb-up' | 'thumb-down' | 'shaka'
 
@@ -238,6 +238,19 @@ test('spread explodes, a held fist resets once, and a point flick peels or chang
     if (step.structure) structure = step.structure
   }
   assert.equal(structure, 1)
+})
+
+test('a still point aims at the fingertip and does not peel', () => {
+  const steps = frames(12, () => [hand('point', { x: 0.25, y: 0.4, z: 0 })])
+  const aimed = steps.filter((step) => step.aim)
+  assert.ok(aimed.length > 0)
+  assert.ok(aimed.every((step) => step.peel === 0 && step.structure === 0))
+  const tip = poseLandmarks('point', { x: 0.25, y: 0.4, z: 0 })[8]!
+  const expected = aimOf(tip)
+  const last = aimed.at(-1)!.aim!
+  assert.ok(Math.abs(last.x - expected.x) < 0.02)
+  assert.ok(Math.abs(last.y - expected.y) < 0.02)
+  assert.ok(last.x > aimOf(poseLandmarks('point', { x: 0.7, y: 0.4, z: 0 })[8]!).x)
 })
 
 test('thumb and pinky listens without resetting, peeling, or answering the quiz', () => {
