@@ -243,6 +243,59 @@ button { cursor: pointer; }
 .sex-toggle { display: inline-flex; gap: 4px; }
 .sex-toggle button[aria-pressed='true'] { background: rgba(61, 206, 180, 0.35); color: #f4fffb; }
 .stage-controls input[type="range"] { width: 140px; accent-color: var(--teal); }
+.stage-controls .mic-button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.mic-button svg { width: 14px; height: 14px; fill: #d5e2ec; stroke: #d5e2ec; stroke-width: 1.2; }
+.mic-button[data-state='listening'] { background: rgba(61, 206, 180, 0.45); color: #f4fffb; }
+.mic-button[data-state='listening'] svg { fill: #f4fffb; stroke: #f4fffb; }
+.mic-button[data-state='connecting'] { opacity: 0.65; }
+.voice-captions {
+  position: fixed;
+  left: 50%;
+  bottom: 78px;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: grid;
+  gap: 6px;
+  width: min(520px, calc(100% - 32px));
+  pointer-events: none;
+}
+.voice-caption {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(18, 92, 80, 0.94);
+  border: 1px solid rgba(61, 206, 180, 0.6);
+  color: #f4fffb;
+  font-size: 13px;
+  text-align: center;
+}
+.voice-caption.you {
+  background: rgba(10, 16, 22, 0.9);
+  border-color: var(--line);
+  color: #d5e2ec;
+}
+.voice-text {
+  position: fixed;
+  left: 50%;
+  bottom: 118px;
+  transform: translateX(-50%);
+  z-index: 6;
+  margin: 0;
+}
+.voice-text input {
+  width: min(320px, calc(100vw - 32px));
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(10, 16, 22, 0.92);
+  padding: 7px 12px;
+  font-size: 13px;
+}
 .keycap {
   border: 1px solid var(--line);
   border-radius: 6px;
