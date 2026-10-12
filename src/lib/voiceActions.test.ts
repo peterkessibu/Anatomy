@@ -52,6 +52,17 @@ test('an unknown part and the labyrinth stay honest', () => {
   assert.equal(ear.actions.length, 0)
 })
 
+test('dissect this follows the finger', () => {
+  const call = commandToTool('dissect this')
+  assert.equal(call?.name, 'dissect')
+  assert.equal(call?.args.part, 'this')
+  const plan = planTool(call!.name, call!.args, context({ pointedId: 'heart', selectedId: 'skull' }))
+  assert.equal(plan.actions.some((action) => action.type === 'select' && action.id === 'heart'), true)
+  const phrase = commandToTool('dissect this part')
+  const followed = planTool(phrase!.name, phrase!.args, context({ pointedId: 'spleen', selectedId: 'skull' }))
+  assert.equal(followed.actions.some((action) => action.type === 'select' && action.id === 'spleen'), true)
+})
+
 test('this uses the pointer, then the selection', () => {
   const pointed = planTool('explain', { part: 'this' }, context({ pointedId: 'heart', selectedId: 'skull' }))
   assert.equal(pointed.actions.some((action) => action.type === 'explain' && action.id === 'heart'), true)
