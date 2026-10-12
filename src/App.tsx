@@ -18,6 +18,7 @@ import { SocraticPanel } from './components/SocraticPanel.tsx'
 import { StructureList } from './components/StructureList.tsx'
 import { StudyPanel } from './components/StudyPanel.tsx'
 import { Viewport } from './components/Viewport.tsx'
+import { VoiceMic } from './components/VoiceMic.tsx'
 import { hdModelsForPack } from './anatomy/hdManifest.ts'
 import { matchesSex, type BodySex } from './catalog.ts'
 import { caseById, labCases } from './lib/cases.ts'
@@ -862,6 +863,7 @@ export function App() {
           <div className="stage-hud">
             <LayerHud peel={peel} layers={layers} onChange={setPeel} />
             <div className="stage-controls">
+              <VoiceMic />
               <label>
                 Explode
                 <input
