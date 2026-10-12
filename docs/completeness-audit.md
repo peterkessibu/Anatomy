@@ -168,7 +168,7 @@ These are Full body regions, not packs.
 - [x] Other cases (`surgical-neck`, `retrosternal`, `pleural-space`, `thumb-numbness`, `leaving-the-ventricle`) target meshes that exist
 - [x] Compare — seven schematic scale and tint overlays. They keep the schematic solid visible for the diseased structure, so a capsule can sit beside the real mesh
 - [x] Socratic — panel calls `/api/socratic` for the selected catalog structure. It does not know mesh-only parts
-- [x] Gestures — mouse orbit, click, peel, and explode are in the app. Hand tracking needs a camera. This environment has none, so the status line stays on the no-camera message
+- [x] Gestures — mouse orbit, click, peel, and explode stay in the app. Hand tracking adds a One Euro filter, hysteresis, hand-size normalisation, joint-angle poses, two-hand zoom and twist, and the extra signs in the **?** legend. A chip names each recognised action. Per-gesture toggles and a sensitivity slider persist in this browser. This environment has no camera, so recognition is covered by simulated landmark tests in `src/lib/gestures.test.ts` and `src/lib/oneEuro.test.ts`, and the status line stays on the no-camera message
 
 ## Sources still unused
 

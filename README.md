@@ -87,7 +87,7 @@ Both generation and grading use `@google/genai` on the server. This app does not
 
 ## Gestures
 
-MediaPipe HandLandmarker tracks one hand from the webcam. A large mirrored preview sits at the top left and draws the landmarks over the video. The 3D bench fills the space under the header, and the structure lists float over it as frosted glass.
+MediaPipe HandLandmarker tracks up to two hands from the webcam. A compact mirrored thumbnail sits at the top left and draws the landmarks over the video. Landmarks and the derived cursor are smoothed with a One Euro filter. Distances are divided by hand size (wrist to middle-finger MCP), fingers are scored from joint angles, and low-confidence frames are ignored. Poses use separate enter and exit thresholds, a short hold before a discrete action, and a cooldown so one pose does not fire twice. Orbit and zoom use a dead zone, a speed clamp, and a brief coast after you release. The first stable open palm stores a hand-size baseline in `localStorage` (`anatomy-gesture-calibration`). Until then the thumbnail says “Show an open palm to calibrate”; tracking still runs on the default thresholds. The hint bar under the header stays one line. **?** opens the gesture list, a sensitivity slider, and a checkbox for each gesture (`anatomy-gesture-settings`). A short chip names the action when a gesture is recognised.
 
 | Gesture | Result |
 | --- | --- |
@@ -98,6 +98,16 @@ MediaPipe HandLandmarker tracks one hand from the webcam. A large mirrored previ
 | Fist, brief hold | Reset camera and explode |
 | Index point, flick down | Peel to the next dissection layer |
 | Index point, flick up | Restore the previous dissection layer |
+| Index point, flick left or right | Previous or next visible structure |
+| Two-hand pinch, spread apart or together | Zoom |
+| Two open hands, rotate | Twist the model |
+| Thumbs up | Next quiz question after an answer is chosen. It does not pick the answer |
+| Thumbs down | Skip the quiz question |
+| Peace (index and middle) | Toggle labels in Study and Socratic |
+| Three fingers | Next region pack, unless a quiz or case has the pack locked |
+| OK sign | Show or hide the study details |
+| Pinch and hold | Isolate the selected part. Pinch again to restore the rest |
+| Palm push (open hand moving toward the camera) | Move the camera back |
 
 ## Camera
 
