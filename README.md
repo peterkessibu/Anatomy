@@ -19,6 +19,8 @@ npm run dev
 
 Open [http://localhost:4317](http://localhost:4317). The dev server is pinned to port 4317.
 
+The first visit asks for an email, then a name, role, institution, optional year or specialty, and a goal. That profile stays in `localStorage` (`anatomy-lab.profile.v1`). Later visits skip the form. **Hi, {name}** in the header edits it or signs out. Signing out only clears this browser. Explain and voice include the role when a profile is saved.
+
 ## Build
 
 ```bash
