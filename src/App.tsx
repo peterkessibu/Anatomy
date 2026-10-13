@@ -17,6 +17,7 @@ import {
 import { SocraticPanel } from './components/SocraticPanel.tsx'
 import { StructureList } from './components/StructureList.tsx'
 import { StudyPanel } from './components/StudyPanel.tsx'
+import { Onboarding } from './components/Onboarding.tsx'
 import { Viewport } from './components/Viewport.tsx'
 import { VoiceMic } from './components/VoiceMic.tsx'
 import { hdModelsForPack } from './anatomy/hdManifest.ts'
@@ -40,6 +41,7 @@ import { voiceDeclarations, voiceInstruction } from './lib/voiceTools.ts'
 import { loadGestureSettings, saveGestureSettings, type GestureSettings } from './lib/gestureSettings.ts'
 import { layersIn, stepPeel, structureVisible, type Peel } from './lib/layers.ts'
 import { loadNotes, saveNotes } from './lib/notes.ts'
+import { useUserProfile } from './lib/userProfileContext.ts'
 import { defaultStructureId, isPackId, packById, packs, type PackId } from './lib/packs.ts'
 import { buildQuiz, questionFor, type QuizQuestion } from './lib/quiz.ts'
 import {
@@ -86,6 +88,8 @@ export function App() {
   const [gestureSettings, setGestureSettings] = useState<GestureSettings>(loadGestureSettings)
   const chipTimer = useRef(0)
   const [deck, setDeck] = useState<Record<string, SrsCard>>(loadDeck)
+  const { profile, save } = useUserProfile()
+  const [editingProfile, setEditingProfile] = useState(false)
 
   const [questions, setQuestions] = useState<QuizQuestion[]>([])
   const [quizIndex, setQuizIndex] = useState(0)
@@ -846,6 +850,19 @@ export function App() {
         key={`${packId}:${selected.id}`}
         structure={selected}
         onGraded={(grade) => remember(pack.id, selected.id, grade)}
+      />
+    )
+  }
+
+  if (!profile || editingProfile) {
+    return (
+      <Onboarding
+        initial={profile}
+        onSave={(next) => {
+          save(next)
+          setEditingProfile(false)
+        }}
+        onCancel={profile ? () => setEditingProfile(false) : undefined}
       />
     )
   }
