@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { loadEnv, type Connect, type Plugin } from 'vite'
 import { handleLiveToken } from './live-token.ts'
+import { learnerContext } from '../src/lib/userProfile.ts'
 
 type ExplainConfig = {
   apiKey: string
@@ -28,6 +29,7 @@ Ground the answer on the catalog name and catalog note. You may add standard tex
 Do not invent patient history, measurements, or citations. Do not diagnose.
 If a teaching vignette is included, connect the anatomy to that vignette and do not add a diagnosis beyond what it already states.
 If the student notes conflict with the catalog note, follow the catalog and mention the conflict briefly.
+If a learner role is included, match the depth to that role and stay on the catalog note.
 Use exactly these section labels, each followed by a short paragraph:
 Location
 Function
@@ -83,8 +85,9 @@ function errorText(error: unknown): string {
   return 'Gemini request failed.'
 }
 
-function buildPrompt(name: string, note: string, notes: string, vignette: string): string {
+function buildPrompt(name: string, note: string, notes: string, vignette: string, role: string): string {
   return [
+    role,
     vignette ? `Teaching vignette: ${vignette}` : '',
     `Structure: ${name}`,
     `Catalog note: ${note || '(none provided)'}`,
@@ -162,6 +165,7 @@ async function handleExplain(req: IncomingMessage, res: ServerResponse, config: 
   let note = ''
   let notes = ''
   let vignette = ''
+  let role = ''
   try {
     const parsed: unknown = JSON.parse(await readBody(req))
     if (!parsed || typeof parsed !== 'object') throw new Error('Expected a JSON object.')
@@ -170,6 +174,7 @@ async function handleExplain(req: IncomingMessage, res: ServerResponse, config: 
     note = clip(body.note, 1200)
     notes = clip(body.notes, 2000)
     vignette = clip(body.vignette, 2000)
+    role = learnerContext(clip(body.role, 40))
   } catch (error) {
     sendJson(res, 400, { error: errorText(error) || 'Invalid JSON body.' })
     return
@@ -185,7 +190,7 @@ async function handleExplain(req: IncomingMessage, res: ServerResponse, config: 
   try {
     const stream = await ai.models.generateContentStream({
       model: config.model,
-      contents: buildPrompt(name, note, notes, vignette),
+      contents: buildPrompt(name, note, notes, vignette, role),
       config: {
         systemInstruction: EXPLAIN_SYSTEM,
         temperature: 0.4,
