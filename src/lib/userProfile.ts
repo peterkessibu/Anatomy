@@ -47,6 +47,11 @@ export function validateEmail(value: string): string | null {
   return null
 }
 
+export function validatePassword(value: string): string | null {
+  if (value.length < 8) return 'Use at least 8 characters.'
+  return null
+}
+
 export type ProfileInput = {
   email: string
   name: string
@@ -100,6 +105,51 @@ export function greetingName(name: string): string {
 export function learnerContext(role: string | undefined): string {
   if (!role || !isRole(role)) return ''
   return `The learner is a ${role}.`
+}
+
+export type RemoteProfile = {
+  email: string
+  fullName: string
+  role: string
+  institution: string
+  yearOrSpecialty: string | null
+  goal: string
+}
+
+export type RemoteAccount = {
+  email: string
+  profile: RemoteProfile | null
+}
+
+export function profileFromRemote(account: RemoteAccount): UserProfile | null {
+  const row = account.profile
+  if (!row) return null
+  const parsed = validateProfile({
+    email: row.email || account.email,
+    name: row.fullName,
+    role: row.role,
+    institution: row.institution,
+    yearOrSpecialty: row.yearOrSpecialty ?? '',
+    goal: row.goal,
+  })
+  return parsed.ok ? parsed.profile : null
+}
+
+export function profileArgs(profile: UserProfile): {
+  fullName: string
+  role: Role
+  institution: string
+  goal: Goal
+  yearOrSpecialty?: string
+} {
+  const yearOrSpecialty = profile.yearOrSpecialty.trim()
+  return {
+    fullName: profile.name,
+    role: profile.role,
+    institution: profile.institution,
+    goal: profile.goal,
+    ...(yearOrSpecialty ? { yearOrSpecialty } : {}),
+  }
 }
 
 type StoredProfile = {

@@ -9,8 +9,11 @@ import {
   greetingName,
   learnerContext,
   loadProfile,
+  profileArgs,
+  profileFromRemote,
   saveProfile,
   validateEmail,
+  validatePassword,
   validateProfile,
   type UserProfile,
 } from './userProfile.ts'
@@ -23,6 +26,9 @@ test('an email is required and must look like an address', () => {
   assert.equal(validateEmail('ada lab@school.edu'), 'That email does not look valid.')
   assert.equal(validateEmail('ada@school.edu'), null)
   assert.equal(validateEmail('  Ada@School.edu  '), null)
+  assert.equal(validatePassword(''), 'Use at least 8 characters.')
+  assert.equal(validatePassword('short'), 'Use at least 8 characters.')
+  assert.equal(validatePassword('long-enough'), null)
 })
 
 const complete = {
@@ -127,6 +133,28 @@ test('the provider shows a saved profile and skips a blank store', () => {
   saveProfile(sampleProfile(), storage)
   const filled = renderToString(createElement(UserProfileProvider, { storage }, createElement(ProfileEmail)))
   assert.match(filled, /ada@school.edu/)
+})
+
+test('a remote account maps onto the local profile shape', () => {
+  assert.equal(profileFromRemote({ email: 'ada@school.edu', profile: null }), null)
+  const mapped = profileFromRemote({
+    email: 'ada@school.edu',
+    profile: {
+      email: 'ada@school.edu',
+      fullName: 'Ada Lovelace',
+      role: 'medical student',
+      institution: 'St. Elsewhere',
+      yearOrSpecialty: null,
+      goal: 'exam prep',
+    },
+  })
+  assert.deepEqual(mapped, { ...complete, email: 'ada@school.edu', name: 'Ada Lovelace', yearOrSpecialty: '' })
+  assert.deepEqual(profileArgs(sampleProfile()), {
+    fullName: 'Ada Lovelace',
+    role: 'medical student',
+    institution: 'St. Elsewhere',
+    goal: 'exam prep',
+  })
 })
 
 test('useUserProfile requires the provider', () => {
