@@ -17,7 +17,7 @@ import {
 import { SocraticPanel } from './components/SocraticPanel.tsx'
 import { StructureList } from './components/StructureList.tsx'
 import { StudyPanel } from './components/StudyPanel.tsx'
-import { Onboarding } from './components/Onboarding.tsx'
+import { LabOpening, Onboarding } from './components/Onboarding.tsx'
 import { ProfileMenu } from './components/ProfileMenu.tsx'
 import { Viewport } from './components/Viewport.tsx'
 import { VoiceMic } from './components/VoiceMic.tsx'
@@ -89,7 +89,7 @@ export function App() {
   const [gestureSettings, setGestureSettings] = useState<GestureSettings>(loadGestureSettings)
   const chipTimer = useRef(0)
   const [deck, setDeck] = useState<Record<string, SrsCard>>(loadDeck)
-  const { profile, save, clear } = useUserProfile()
+  const { profile, save, clear, status, accountEmail, cachedProfile, signInWithPassword } = useUserProfile()
   const [editingProfile, setEditingProfile] = useState(false)
 
   const [questions, setQuestions] = useState<QuizQuestion[]>([])
@@ -855,13 +855,22 @@ export function App() {
     )
   }
 
-  if (!profile || editingProfile) {
+  if (status === 'loading') {
+    return <LabOpening />
+  }
+
+  if (status === 'signedOut' || !profile || editingProfile) {
     return (
       <Onboarding
-        initial={profile}
-        onSave={(next) => {
-          save(next)
-          setEditingProfile(false)
+        initial={profile ?? cachedProfile}
+        email={accountEmail}
+        stored={status === 'local' ? 'device' : 'account'}
+        account={status === 'signedOut' ? signInWithPassword : null}
+        detailsOnly={status === 'signedIn'}
+        onSave={async (next) => {
+          const ok = await save(next)
+          if (ok) setEditingProfile(false)
+          return ok
         }}
         onCancel={profile ? () => setEditingProfile(false) : undefined}
       />
