@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createElement } from 'react'
+import { renderToString } from 'react-dom/server'
+import { UserProfileProvider, useUserProfile } from './userProfileContext.ts'
 import {
   PROFILE_STORAGE_KEY,
   clearProfile,
@@ -110,4 +113,22 @@ test('missing storage does not throw', () => {
   assert.equal(loadProfile(null), null)
   assert.equal(saveProfile(sampleProfile(), null), false)
   clearProfile(null)
+})
+
+function ProfileEmail() {
+  const { profile } = useUserProfile()
+  return createElement('p', null, profile?.email ?? 'none')
+}
+
+test('the provider shows a saved profile and skips a blank store', () => {
+  const storage = new MemoryStorage()
+  const empty = renderToString(createElement(UserProfileProvider, { storage }, createElement(ProfileEmail)))
+  assert.match(empty, /none/)
+  saveProfile(sampleProfile(), storage)
+  const filled = renderToString(createElement(UserProfileProvider, { storage }, createElement(ProfileEmail)))
+  assert.match(filled, /ada@school.edu/)
+})
+
+test('useUserProfile requires the provider', () => {
+  assert.throws(() => renderToString(createElement(ProfileEmail)), /UserProfileProvider/)
 })
