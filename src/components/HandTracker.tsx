@@ -1,4 +1,3 @@
-import { FilesetResolver, HandLandmarker, type HandLandmarker as HandLandmarkerType } from '@mediapipe/tasks-vision'
 import { useEffect, useRef, useState } from 'react'
 import { bridge } from '../lib/bridge.ts'
 import { loadGestureCalibration, saveGestureCalibration, type GestureSettings } from '../lib/gestureSettings.ts'
@@ -13,6 +12,14 @@ type HandTrackerProps = {
   onLabel: (label: string) => void
   onChip: (label: string) => void
   onAim?: (id: string | null) => void
+}
+
+type RunningLandmarker = {
+  detectForVideo: (video: HTMLVideoElement, now: number) => {
+    landmarks: Landmark[][]
+    handedness: { categoryName?: string; score?: number }[][]
+  }
+  close: () => void
 }
 
 const WASM_BASE = '/mediapipe'
@@ -85,7 +92,8 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
 
     let stopped = false
     let frame = 0
-    let landmarker: HandLandmarkerType | null = null
+    let connections: ReadonlyArray<{ start: number; end: number }> = []
+    let landmarker: RunningLandmarker | null = null
     const memory = createGestureMemory()
     if (calibrationRef.current) memory.calibrated = true
     let listening = false
@@ -106,7 +114,7 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
       context.strokeStyle = 'rgba(61, 206, 180, 0.9)'
       context.fillStyle = '#f3e6d4'
       context.beginPath()
-      for (const connection of HandLandmarker.HAND_CONNECTIONS) {
+      for (const connection of connections) {
         const start = landmarks[connection.start]
         const end = landmarks[connection.end]
         if (!start || !end) continue
@@ -212,6 +220,8 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
       canvas.width = video.videoWidth || 640
       canvas.height = video.videoHeight || 480
       try {
+        const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision')
+        connections = HandLandmarker.HAND_CONNECTIONS
         const vision = await FilesetResolver.forVisionTasks(WASM_BASE)
         try {
           landmarker = await HandLandmarker.createFromOptions(vision, {
