@@ -263,6 +263,11 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
         <canvas ref={canvasRef} />
       </div>
       <p>{hint}</p>
+      {attempt === 0 ? (
+        <button type="button" onClick={() => setAttempt(1)}>
+          Turn camera on
+        </button>
+      ) : null}
       {failed ? (
         <button type="button" onClick={() => setAttempt((value) => value + 1)}>
           Try camera again
