@@ -37,3 +37,12 @@ export function isRole(value: string): value is Role {
 export function isGoal(value: string): value is Goal {
   return (GOALS as readonly string[]).includes(value)
 }
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+export function validateEmail(value: string): string | null {
+  const email = value.trim()
+  if (!email) return 'Enter an email address.'
+  if (email.length > 254 || !EMAIL_PATTERN.test(email)) return 'That email does not look valid.'
+  return null
+}
