@@ -1,4 +1,5 @@
 import { Type, type FunctionDeclaration } from '@google/genai'
+import { learnerContext } from './userProfile.ts'
 import { partNames, type VoicePart } from './voiceParts.ts'
 
 const partField = {
@@ -77,12 +78,15 @@ export function voiceDeclarations(parts: VoicePart[]): FunctionDeclaration[] {
   ]
 }
 
-export function voiceInstruction(parts: VoicePart[]): string {
+export function voiceInstruction(parts: VoicePart[], role?: string): string {
   return [
     'You are Anatomy Lab\'s voice tutor for first-year medical students.',
+    learnerContext(role),
     'Call a tool for any request to move, peel, dissect, label, zoom, rotate, or explain. Then speak the tool result\'s speech field in one or two sentences.',
     'Pass part as "this" when the student says this, here, or that.',
     'If the tool says there is no model, say that. Do not invent a structure, a measurement, or a diagnosis.',
     `Parts you can name: ${partNames(parts)}.`,
-  ].join('\n')
+  ]
+    .filter((line) => line !== '')
+    .join('\n')
 }

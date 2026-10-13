@@ -154,7 +154,7 @@ export function App() {
   }, [])
 
   const anatomyParts = useMemo(() => voiceParts(), [])
-  const voiceInstructionText = useMemo(() => voiceInstruction(anatomyParts), [anatomyParts])
+  const voiceInstructionText = useMemo(() => voiceInstruction(anatomyParts, profile?.role), [anatomyParts, profile?.role])
   const voiceTools = useMemo(() => [{ functionDeclarations: voiceDeclarations(anatomyParts) }], [anatomyParts])
   const pointedAt = useRef(0)
   const voiceRef = useRef<VoiceContext>({
