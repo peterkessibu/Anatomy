@@ -111,7 +111,7 @@ MediaPipe HandLandmarker tracks up to two hands from the webcam. A compact mirro
 
 ## Camera
 
-The page asks for the webcam on load. Localhost is a secure context, so Chrome and Firefox can allow it without HTTPS. Another host needs HTTPS.
+The webcam stays off until **Turn camera on** in the thumbnail. Mouse and voice work with no camera, and the hand-tracking script, wasm, and model are not downloaded until the camera is on. The thumbnail says “Loading hand tracking…” while those files arrive. Localhost is a secure context, so Chrome and Firefox can allow the camera without HTTPS. Another host needs HTTPS.
 
 If permission is denied, or the hand model fails to load, use the mouse: drag to orbit, scroll to zoom, click to select, and use the layer HUD to peel. **Try camera again** retries `getUserMedia`.
 
