@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { greetingName, learnerContext, validateEmail, validateProfile } from './userProfile.ts'
+import {
+  PROFILE_STORAGE_KEY,
+  clearProfile,
+  greetingName,
+  learnerContext,
+  loadProfile,
+  saveProfile,
+  validateEmail,
+  validateProfile,
+  type UserProfile,
+} from './userProfile.ts'
 
 test('an email is required and must look like an address', () => {
   assert.equal(validateEmail(''), 'Enter an email address.')
@@ -41,4 +51,63 @@ test('year or specialty can be left blank', () => {
   assert.equal(greetingName(saved.profile.name), 'Ada')
   assert.equal(learnerContext(saved.profile.role), 'The learner is a medical student.')
   assert.equal(learnerContext('surgeon'), '')
+})
+
+class MemoryStorage implements Storage {
+  private readonly items = new Map<string, string>()
+  get length() {
+    return this.items.size
+  }
+  clear() {
+    this.items.clear()
+  }
+  getItem(key: string) {
+    return this.items.get(key) ?? null
+  }
+  key(index: number) {
+    return [...this.items.keys()][index] ?? null
+  }
+  removeItem(key: string) {
+    this.items.delete(key)
+  }
+  setItem(key: string, value: string) {
+    this.items.set(key, value)
+  }
+}
+
+function sampleProfile(): UserProfile {
+  const parsed = validateProfile(complete)
+  if (!parsed.ok) throw new Error('sample profile')
+  return parsed.profile
+}
+
+test('a profile round-trips through storage and can be cleared', () => {
+  const storage = new MemoryStorage()
+  const profile = sampleProfile()
+  assert.equal(saveProfile(profile, storage), true)
+  assert.deepEqual(loadProfile(storage), profile)
+  const raw = storage.getItem(PROFILE_STORAGE_KEY)
+  assert.equal(raw?.includes('"version":1'), true)
+  clearProfile(storage)
+  assert.equal(loadProfile(storage), null)
+  assert.equal(storage.getItem(PROFILE_STORAGE_KEY), null)
+})
+
+test('corrupt JSON, the wrong version, and a bad role are ignored', () => {
+  const storage = new MemoryStorage()
+  storage.setItem(PROFILE_STORAGE_KEY, '{')
+  assert.equal(loadProfile(storage), null)
+  storage.setItem(PROFILE_STORAGE_KEY, JSON.stringify({ version: 2, profile: sampleProfile() }))
+  assert.equal(loadProfile(storage), null)
+  storage.setItem(
+    PROFILE_STORAGE_KEY,
+    JSON.stringify({ version: 1, profile: { ...sampleProfile(), role: 'surgeon' } }),
+  )
+  assert.equal(loadProfile(storage), null)
+})
+
+test('missing storage does not throw', () => {
+  assert.equal(loadProfile(null), null)
+  assert.equal(saveProfile(sampleProfile(), null), false)
+  clearProfile(null)
 })
