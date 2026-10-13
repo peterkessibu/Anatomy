@@ -12,7 +12,7 @@
     "prebuild": "node scripts/build-anatomy-glb.mjs && node scripts/copy-mediapipe.mjs && node scripts/copy-draco.mjs",
     "dev": "vite --host --port 4317 --strictPort",
     "convex:dev": "convex dev",
-    "test": "node --experimental-strip-types --test src/lib/oneEuro.test.ts src/lib/gestures.test.ts src/lib/liveModel.test.ts src/lib/pcm.test.ts src/lib/liveToken.test.ts src/lib/voiceParts.test.ts src/lib/voiceActions.test.ts server/mediapipe-assets.test.ts src/lib/userProfile.test.ts",
+    "test": "node --experimental-strip-types --test src/lib/oneEuro.test.ts src/lib/gestures.test.ts src/lib/liveModel.test.ts src/lib/pcm.test.ts src/lib/liveToken.test.ts src/lib/voiceParts.test.ts src/lib/voiceActions.test.ts server/mediapipe-assets.test.ts src/lib/userProfile.test.ts && vitest run",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host --port 4317 --strictPort"
   },
@@ -29,6 +29,7 @@
     "three": "^0.180.0"
   },
   "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",
@@ -36,9 +37,11 @@
     "@types/react": "^19.1.13",
     "@types/react-dom": "^19.1.9",
     "@vitejs/plugin-react": "^5.0.2",
+    "convex-test": "^0.0.61",
     "draco3dgltf": "^1.5.7",
     "meshoptimizer": "^1.3.0",
     "typescript": "^5.9.2",
-    "vite": "^7.1.5"
+    "vite": "^7.1.5",
+    "vitest": "^5.0.4"
   }
 }
