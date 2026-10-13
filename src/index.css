@@ -734,6 +734,38 @@ main:has(.details-toggle) .layer-hud { right: 16px; }
   font-weight: 600;
 }
 
+.profile-menu { position: relative; margin-top: 8px; }
+.profile-chip {
+  border: 1px solid var(--line);
+  background: transparent;
+  border-radius: 999px;
+  padding: 5px 10px;
+  color: var(--text);
+  font-size: 13px;
+}
+.profile-pop {
+  position: absolute;
+  z-index: 8;
+  top: calc(100% + 6px);
+  left: 0;
+  display: grid;
+  min-width: 148px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(10, 16, 22, 0.96);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+.profile-pop button {
+  text-align: left;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.profile-pop button:hover,
+.profile-pop button:focus-visible { background: rgba(61, 206, 180, 0.16); }
+
 @media (max-width: 640px) {
   .onboarding { padding: 16px 12px 24px; place-items: start center; }
   .onboarding-card { padding: 22px 16px 16px; }
