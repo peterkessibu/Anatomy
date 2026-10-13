@@ -1,8 +1,10 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import type { PasswordSignIn } from '../lib/userProfileContext.ts'
 import {
   GOAL_CHOICES,
   ROLE_CHOICES,
   validateEmail,
+  validatePassword,
   validateProfile,
   type FieldErrors,
   type UserProfile,
@@ -10,15 +12,43 @@ import {
 
 type OnboardingProps = {
   initial?: UserProfile | null
-  onSave: (profile: UserProfile) => void
+  email?: string
+  onSave: (profile: UserProfile) => void | Promise<boolean | void>
   onCancel?: () => void
+  account?: ((input: PasswordSignIn) => Promise<string | null>) | null
+  detailsOnly?: boolean
+  stored?: 'device' | 'account'
+}
+
+export function LabOpening() {
+  return (
+    <main className="onboarding">
+      <div className="onboarding-card">
+        <p className="mark">Anatomy</p>
+        <h1>Opening the lab…</h1>
+      </div>
+    </main>
+  )
 }
 
 type Choice = { value: string; label: string }
 
-export function Onboarding({ initial = null, onSave, onCancel }: OnboardingProps) {
-  const [step, setStep] = useState<1 | 2>(1)
-  const [email, setEmail] = useState(initial?.email ?? '')
+export function Onboarding({
+  initial = null,
+  email: emailProp = '',
+  onSave,
+  onCancel,
+  account = null,
+  detailsOnly = false,
+  stored = 'device',
+}: OnboardingProps) {
+  const [step, setStep] = useState<1 | 2>(detailsOnly ? 2 : 1)
+  const [flow, setFlow] = useState<'signIn' | 'signUp'>('signUp')
+  const [email, setEmail] = useState(initial?.email || emailProp)
+  const [password, setPassword] = useState('')
+  const [passwordError, setPasswordError] = useState<string | null>(null)
+  const [formError, setFormError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
   const [name, setName] = useState(initial?.name ?? '')
   const [role, setRole] = useState(initial?.role ?? '')
   const [institution, setInstitution] = useState(initial?.institution ?? '')
@@ -26,26 +56,49 @@ export function Onboarding({ initial = null, onSave, onCancel }: OnboardingProps
   const [goal, setGoal] = useState(initial?.goal ?? '')
   const [errors, setErrors] = useState<FieldErrors>({})
 
-  const continueEmail = (event: FormEvent) => {
+  useEffect(() => {
+    if (detailsOnly) setStep(2)
+  }, [detailsOnly])
+
+  useEffect(() => {
+    if (!email && (initial?.email || emailProp)) setEmail(initial?.email || emailProp)
+  }, [email, emailProp, initial])
+
+  const continueEmail = async (event: FormEvent) => {
     event.preventDefault()
     const emailError = validateEmail(email)
-    if (emailError) {
-      setErrors({ email: emailError })
+    const nextPasswordError = account ? validatePassword(password) : null
+    if (emailError || nextPasswordError) {
+      setErrors({ email: emailError ?? undefined })
+      setPasswordError(nextPasswordError)
       return
     }
     setErrors({})
-    setStep(2)
+    setPasswordError(null)
+    setFormError(null)
+    if (!account) {
+      setStep(2)
+      return
+    }
+    setBusy(true)
+    const message = await account({ email, password, flow })
+    setBusy(false)
+    if (message) setFormError(message)
   }
 
-  const finish = (event: FormEvent) => {
+  const finish = async (event: FormEvent) => {
     event.preventDefault()
     const result = validateProfile({ email, name, role, institution, yearOrSpecialty, goal })
     if (!result.ok) {
       setErrors(result.errors)
-      if (result.errors.email) setStep(1)
+      if (result.errors.email && !detailsOnly) setStep(1)
+      if (result.errors.email && detailsOnly) setFormError(result.errors.email)
       return
     }
-    onSave(result.profile)
+    setBusy(true)
+    const saved = await onSave(result.profile)
+    setBusy(false)
+    if (saved === false) setFormError('Could not save your profile. Try again.')
   }
 
   return (
@@ -56,22 +109,42 @@ export function Onboarding({ initial = null, onSave, onCancel }: OnboardingProps
         <h1>{step === 1 ? 'Welcome' : 'About you'}</h1>
         <p className="lead">
           {step === 1
-            ? 'Your details stay in this browser. Nothing is sent to a server.'
-            : 'This stays on this device. You can change it later.'}
+            ? account
+              ? flow === 'signIn'
+                ? 'Sign in with the email and password for your lab.'
+                : 'Create an account with your email. Your profile is saved with it.'
+              : 'Your details stay in this browser. Nothing is sent to a server.'
+            : stored === 'account'
+              ? 'This is saved with your account. You can change it later.'
+              : 'This stays on this device. You can change it later.'}
         </p>
         {step === 1 ? (
-          <Field label="Email" error={errors.email}>
-            <input
-              type="email"
-              name="email"
-              autoComplete="email"
-              inputMode="email"
-              autoFocus
-              value={email}
-              aria-invalid={errors.email ? true : undefined}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </Field>
+          <>
+            <Field label="Email" error={errors.email}>
+              <input
+                type="email"
+                name="email"
+                autoComplete="email"
+                inputMode="email"
+                autoFocus
+                value={email}
+                aria-invalid={errors.email ? true : undefined}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </Field>
+            {account ? (
+              <Field label="Password" error={passwordError ?? undefined}>
+                <input
+                  type="password"
+                  name="password"
+                  autoComplete={flow === 'signUp' ? 'new-password' : 'current-password'}
+                  value={password}
+                  aria-invalid={passwordError ? true : undefined}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </Field>
+            ) : null}
+          </>
         ) : (
           <>
             <Field label="Full name" error={errors.name}>
@@ -106,19 +179,36 @@ export function Onboarding({ initial = null, onSave, onCancel }: OnboardingProps
             <ChoiceGroup label="Primary goal" name="goal" value={goal} choices={GOAL_CHOICES} error={errors.goal} onChange={setGoal} />
           </>
         )}
+        {formError ? (
+          <p className="field-error" role="alert">
+            {formError}
+          </p>
+        ) : null}
         <div className="onboarding-actions">
-          {step === 2 ? (
-            <button type="button" onClick={() => setStep(1)}>
+          {step === 2 && !detailsOnly ? (
+            <button type="button" onClick={() => setStep(1)} disabled={busy}>
               Back
             </button>
           ) : null}
+          {step === 1 && account ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setFlow((current) => (current === 'signUp' ? 'signIn' : 'signUp'))
+                setFormError(null)
+              }}
+            >
+              {flow === 'signUp' ? 'Already have an account? Sign in' : 'New here? Create an account'}
+            </button>
+          ) : null}
           {onCancel ? (
-            <button type="button" onClick={onCancel}>
+            <button type="button" onClick={onCancel} disabled={busy}>
               Back to the lab
             </button>
           ) : null}
-          <button type="submit" className="primary">
-            {step === 1 ? 'Continue' : 'Enter the lab'}
+          <button type="submit" className="primary" disabled={busy}>
+            {step === 1 ? (account && flow === 'signIn' ? 'Sign in' : 'Continue') : 'Enter the lab'}
           </button>
         </div>
       </form>
