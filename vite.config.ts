@@ -18,4 +18,18 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['@mediapipe/tasks-vision'],
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('@mediapipe/tasks-vision')) return 'mediapipe-tasks'
+        },
+      },
+    },
+    modulePreload: {
+      resolveDependencies(_filename, deps) {
+        return deps.filter((dep) => !dep.includes('mediapipe-tasks'))
+      },
+    },
+  },
 })
