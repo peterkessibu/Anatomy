@@ -66,9 +66,9 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
   const aimRef = useRef(onAim)
   aimRef.current = onAim
   const calibrationRef = useRef(loadGestureCalibration())
-  const [hint, setHint] = useState('Starting camera…')
+  const [hint, setHint] = useState('Camera off')
   const [failed, setFailed] = useState(false)
-  const [retry, setRetry] = useState(0)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     explodeRef.current = explode
@@ -81,7 +81,7 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
   useEffect(() => {
     const video = videoRef.current
     const canvas = canvasRef.current
-    if (!video || !canvas) return
+    if (!video || !canvas || attempt === 0) return
 
     let stopped = false
     let frame = 0
@@ -254,7 +254,7 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
       }
       video.srcObject = null
     }
-  }, [onChip, onLabel, onPhase, retry])
+  }, [attempt, onChip, onLabel, onPhase])
 
   return (
     <div className="hand-pip">
@@ -264,7 +264,7 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
       </div>
       <p>{hint}</p>
       {failed ? (
-        <button type="button" onClick={() => setRetry((value) => value + 1)}>
+        <button type="button" onClick={() => setAttempt((value) => value + 1)}>
           Try camera again
         </button>
       ) : null}
