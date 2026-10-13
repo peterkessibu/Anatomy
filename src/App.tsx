@@ -18,6 +18,7 @@ import { SocraticPanel } from './components/SocraticPanel.tsx'
 import { StructureList } from './components/StructureList.tsx'
 import { StudyPanel } from './components/StudyPanel.tsx'
 import { Onboarding } from './components/Onboarding.tsx'
+import { ProfileMenu } from './components/ProfileMenu.tsx'
 import { Viewport } from './components/Viewport.tsx'
 import { VoiceMic } from './components/VoiceMic.tsx'
 import { hdModelsForPack } from './anatomy/hdManifest.ts'
@@ -88,7 +89,7 @@ export function App() {
   const [gestureSettings, setGestureSettings] = useState<GestureSettings>(loadGestureSettings)
   const chipTimer = useRef(0)
   const [deck, setDeck] = useState<Record<string, SrsCard>>(loadDeck)
-  const { profile, save } = useUserProfile()
+  const { profile, save, clear } = useUserProfile()
   const [editingProfile, setEditingProfile] = useState(false)
 
   const [questions, setQuestions] = useState<QuizQuestion[]>([])
@@ -876,6 +877,7 @@ export function App() {
           <p className="model-credit">
             <a href="https://anatomytool.org/open3dmodel-credit">Open3Dmodel</a>, Z-Anatomy, BodyParts3D · CC BY-SA
           </p>
+          <ProfileMenu name={profile.name} onEdit={() => setEditingProfile(true)} onSignOut={clear} />
         </div>
         <div className="modes" role="tablist" aria-label="Mode">
           <button type="button" role="tab" aria-selected={mode === 'study'} onClick={() => setMode('study')}>
