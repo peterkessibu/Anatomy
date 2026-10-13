@@ -4,7 +4,7 @@ import { bridge } from '../lib/bridge.ts'
 import { loadGestureCalibration, saveGestureCalibration, type GestureSettings } from '../lib/gestureSettings.ts'
 import { createGestureMemory, stepGesture, type HandSample, type Landmark } from '../lib/gestures.ts'
 
-export type CameraPhase = 'starting' | 'live' | 'denied' | 'error'
+export type CameraPhase = 'off' | 'starting' | 'live' | 'denied' | 'error'
 
 type HandTrackerProps = {
   explode: number
