@@ -101,3 +101,70 @@ export function learnerContext(role: string | undefined): string {
   if (!role || !isRole(role)) return ''
   return `The learner is a ${role}.`
 }
+
+type StoredProfile = {
+  version: number
+  profile: unknown
+}
+
+export function browserStorage(): Storage | null {
+  try {
+    if (typeof localStorage === 'undefined') return null
+    const probe = 'anatomy-lab.profile.probe'
+    localStorage.setItem(probe, '1')
+    localStorage.removeItem(probe)
+    return localStorage
+  } catch {
+    return null
+  }
+}
+
+function readProfile(value: unknown): UserProfile | null {
+  if (!value || typeof value !== 'object') return null
+  const record = value as Record<string, unknown>
+  const input: ProfileInput = {
+    email: typeof record.email === 'string' ? record.email : '',
+    name: typeof record.name === 'string' ? record.name : '',
+    role: typeof record.role === 'string' ? record.role : '',
+    institution: typeof record.institution === 'string' ? record.institution : '',
+    yearOrSpecialty: typeof record.yearOrSpecialty === 'string' ? record.yearOrSpecialty : '',
+    goal: typeof record.goal === 'string' ? record.goal : '',
+  }
+  const parsed = validateProfile(input)
+  return parsed.ok ? parsed.profile : null
+}
+
+export function loadProfile(storage: Storage | null = browserStorage()): UserProfile | null {
+  if (!storage) return null
+  try {
+    const raw = storage.getItem(PROFILE_STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object') return null
+    const stored = parsed as StoredProfile
+    if (stored.version !== PROFILE_VERSION) return null
+    return readProfile(stored.profile)
+  } catch {
+    return null
+  }
+}
+
+export function saveProfile(profile: UserProfile, storage: Storage | null = browserStorage()): boolean {
+  if (!storage) return false
+  try {
+    const envelope: StoredProfile = { version: PROFILE_VERSION, profile }
+    storage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(envelope))
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function clearProfile(storage: Storage | null = browserStorage()): void {
+  if (!storage) return
+  try {
+    storage.removeItem(PROFILE_STORAGE_KEY)
+  } catch {
+    // Storage can throw in private mode. Signing out still clears memory.
+  }
+}
