@@ -195,7 +195,7 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
     }
 
     const start = async () => {
-      setPhase('starting', 'Starting camera…')
+      setPhase('starting', 'Opening camera…')
       let stream: MediaStream
       try {
         stream = await openCamera(() => stopped)
@@ -220,6 +220,7 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
       canvas.width = video.videoWidth || 640
       canvas.height = video.videoHeight || 480
       try {
+        if (!stopped) setHint('Loading hand tracking…')
         const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision')
         connections = HandLandmarker.HAND_CONNECTIONS
         const vision = await FilesetResolver.forVisionTasks(WASM_BASE)
@@ -267,7 +268,7 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
   }, [attempt, onChip, onLabel, onPhase])
 
   return (
-    <div className="hand-pip">
+    <div className="hand-pip" aria-busy={attempt > 0 && !failed && hint === 'Loading hand tracking…'}>
       <div className="hand-stage">
         <video ref={videoRef} muted playsInline autoPlay />
         <canvas ref={canvasRef} />
