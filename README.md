@@ -17,7 +17,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open [http://localhost:4317](http://localhost:4317). The dev server is pinned to port 4317.
+Open [http://localhost:4317](http://localhost:4317). The dev server is pinned to port 4317. Connecting your own Convex account is in [docs/convex-setup.md](docs/convex-setup.md).
 
 The first visit asks for an email and a password, then a name, role, institution, optional year or specialty, and a goal. The account and profile are stored in Convex. This browser keeps a copy in `localStorage` (`anatomy-lab.profile.v1`) for the first paint and as a fallback. An existing local profile is copied into Convex after the first sign-in. **Hi, {name}** in the header edits the profile or signs out. Sign out ends the Convex Auth session and clears the local copy. Explain and voice include the role when a profile is saved.
 
@@ -25,37 +25,11 @@ Without `VITE_CONVEX_URL`, the same form stays on this device only, so the bench
 
 ## Convex
 
-This app already has a `convex/` folder. Do not run `npm create convex`.
+Accounts and profiles are stored in Convex. Step-by-step setup for your own account, locally and on Vercel, is in [docs/convex-setup.md](docs/convex-setup.md).
 
-```bash
-npx convex dev
-```
+This app already has a `convex/` folder. Skip `npm create convex`. Locally, `npx convex dev` writes `VITE_CONVEX_URL` to `.env.local`, then `npx @convex-dev/auth --web-server-url http://localhost:4317` sets `JWT_PRIVATE_KEY`, `JWKS`, and `SITE_URL` on that dev deployment. Run `npm run dev` in a second terminal.
 
-Log in with your own Convex account when the CLI asks. That writes `CONVEX_DEPLOYMENT` and `VITE_CONVEX_URL` to `.env.local` (gitignored) and pushes the functions. `npm run convex:dev` is the same command.
-
-Then generate the auth keys and set `SITE_URL` (the URL of this app, such as `http://localhost:4317`):
-
-```bash
-npx @convex-dev/auth
-```
-
-The wizard sets `JWT_PRIVATE_KEY`, `JWKS`, and `SITE_URL` on the deployment. Do not commit those values, a deploy key, or `.auth-keys.json`.
-
-Password sign-in is the default. It does not send email, so no Resend account is required. Passwords must be at least 8 characters.
-
-### Email codes later (Resend)
-
-To require an email code on sign-up, install `resend` and `@oslojs/crypto`, set `AUTH_RESEND_KEY` with `npx convex env set AUTH_RESEND_KEY <key>`, and change `convex/auth.ts` to `Password({ verify: ResendOTP })` using a Resend OTP provider. Password reset uses `Password({ reset: ResendOTPPasswordReset })`. A code-only sign-in (no password) is the `Email` provider from `@convex-dev/auth/providers/Email` with `signIn("resend-otp", formData)`. See [Passwords](https://labs.convex.dev/auth/config/passwords) and [OTPs](https://labs.convex.dev/auth/config/otps).
-
-### Vercel
-
-Set the build command to:
-
-```bash
-npx convex deploy --cmd 'npm run build'
-```
-
-Add `CONVEX_DEPLOY_KEY` in the Vercel project environment (Convex dashboard → production deployment → deploy key). The deploy command injects `VITE_CONVEX_URL` for the build. Also set `SITE_URL` on the production deployment to the Vercel URL, and run `npx @convex-dev/auth` against that deployment so `JWT_PRIVATE_KEY` and `JWKS` exist there. Keep `GEMINI_API_KEY` in Vercel as well. Never put `CONVEX_DEPLOY_KEY`, `JWT_PRIVATE_KEY`, or `JWKS` in the repo.
+On Vercel the build command is `npx convex deploy --cmd 'npm run build'`, with `CONVEX_DEPLOY_KEY` set from the Convex dashboard production deploy key. Production needs its own `SITE_URL` and auth keys. Password sign-in is the default. Resend OTP is optional and is described in the setup guide.
 
 ## Build
 
