@@ -8,3 +8,4 @@ tmp/
 .DS_Store
 node_modules/.tmp
 public/mediapipe/
+.auth-keys.json
