@@ -1,10 +1,22 @@
 import { createContext, createElement, useContext, useMemo, useState, type ReactNode } from 'react'
 import { browserStorage, clearProfile, loadProfile, saveProfile, type UserProfile } from './userProfile.ts'
 
+export type ProfileStatus = 'local' | 'loading' | 'signedOut' | 'signedIn'
+
+export type PasswordSignIn = {
+  email: string
+  password: string
+  flow: 'signIn' | 'signUp'
+}
+
 export type UserProfileContextValue = {
   profile: UserProfile | null
-  save: (profile: UserProfile) => boolean
-  clear: () => void
+  cachedProfile: UserProfile | null
+  status: ProfileStatus
+  accountEmail: string
+  save: (profile: UserProfile) => boolean | Promise<boolean>
+  clear: () => void | Promise<void>
+  signInWithPassword: ((input: PasswordSignIn) => Promise<string | null>) | null
 }
 
 const UserProfileContext = createContext<UserProfileContextValue | null>(null)
@@ -20,6 +32,9 @@ export function UserProfileProvider({ children, storage }: ProviderProps) {
   const value = useMemo<UserProfileContextValue>(
     () => ({
       profile,
+      cachedProfile: profile,
+      status: 'local',
+      accountEmail: profile?.email ?? '',
       save(next) {
         const stored = saveProfile(next, resolved)
         setProfile(next)
@@ -29,9 +44,14 @@ export function UserProfileProvider({ children, storage }: ProviderProps) {
         clearProfile(resolved)
         setProfile(null)
       },
+      signInWithPassword: null,
     }),
     [profile, resolved],
   )
+  return createElement(UserProfileContext.Provider, { value }, children)
+}
+
+export function UserProfileState({ value, children }: { value: UserProfileContextValue; children: ReactNode }) {
   return createElement(UserProfileContext.Provider, { value }, children)
 }
 
