@@ -3,6 +3,7 @@ export type ExplainRequest = {
   note: string
   notes: string
   vignette?: string
+  role?: string
 }
 
 export async function streamExplanation(

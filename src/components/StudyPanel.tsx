@@ -1,5 +1,6 @@
 import type { Structure } from '../catalog.ts'
 import { useExplain } from '../lib/useExplain.ts'
+import { useUserProfile } from '../lib/userProfileContext.ts'
 
 type StudyPanelProps = {
   structure: Structure
@@ -13,6 +14,7 @@ type StudyPanelProps = {
 
 export function StudyPanel({ structure, byId, notes, onNotes, onSelect, open, onOpenChange }: StudyPanelProps) {
   const explain = useExplain()
+  const { profile } = useUserProfile()
 
   if (!open) {
     return (
@@ -54,7 +56,7 @@ export function StudyPanel({ structure, byId, notes, onNotes, onSelect, open, on
       <button
         type="button"
         className="explain"
-        onClick={() => void explain.run({ name: structure.name, note: structure.note, notes })}
+        onClick={() => void explain.run({ name: structure.name, note: structure.note, notes, role: profile?.role })}
         disabled={explain.phase === 'loading'}
       >
         {explain.phase === 'loading' ? 'Asking Gemini…' : 'Explain'}
@@ -62,7 +64,7 @@ export function StudyPanel({ structure, byId, notes, onNotes, onSelect, open, on
       {explain.error ? <p className="banner error">{explain.error}</p> : null}
       {explain.text ? <article className="explanation">{explain.text}</article> : null}
       {explain.phase === 'idle' ? (
-        <p className="fine-print">Explain runs only when you click. It sends the catalog name, catalog note, and your notes.</p>
+        <p className="fine-print">Explain runs only when you click. It sends the catalog name, catalog note, your notes, and your role.</p>
       ) : null}
     </aside>
   )

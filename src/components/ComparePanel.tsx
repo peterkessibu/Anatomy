@@ -1,6 +1,7 @@
 import type { Comparison, LateralityQuestion, PathologyQuestion } from '../lib/compare.ts'
 import { packById } from '../lib/packs.ts'
 import { useExplain } from '../lib/useExplain.ts'
+import { useUserProfile } from '../lib/userProfileContext.ts'
 
 type CompareKind = 'laterality' | 'pathology'
 
@@ -53,6 +54,7 @@ type PathologyBrowseProps = {
 
 export function PathologyBrowse({ comparison, showPathology, onToggle, onDrill }: PathologyBrowseProps) {
   const explain = useExplain()
+  const { profile } = useUserProfile()
   return (
     <aside className="panel detail-panel">
       <p className="eyebrow">Healthy vs pathology</p>
@@ -77,6 +79,7 @@ export function PathologyBrowse({ comparison, showPathology, onToggle, onDrill }
               note: comparison.note,
               notes: '',
               vignette: `Compare the healthy ${comparison.structureId.replaceAll('_', ' ')} with this schematic finding: ${comparison.title}. ${comparison.note}`,
+              role: profile?.role,
             })
           }
         >

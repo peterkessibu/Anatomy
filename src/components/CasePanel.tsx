@@ -2,6 +2,7 @@ import type { Structure } from '../catalog.ts'
 import type { LabCase } from '../lib/cases.ts'
 import { packById } from '../lib/packs.ts'
 import { useExplain } from '../lib/useExplain.ts'
+import { useUserProfile } from '../lib/userProfileContext.ts'
 
 type CaseListProps = {
   cases: LabCase[]
@@ -36,6 +37,7 @@ type CasePanelProps = {
 
 export function CasePanel({ item, focus, related }: CasePanelProps) {
   const explain = useExplain()
+  const { profile } = useUserProfile()
 
   return (
     <aside className="panel detail-panel">
@@ -61,6 +63,7 @@ export function CasePanel({ item, focus, related }: CasePanelProps) {
             note: focus.note,
             notes: item.teaching,
             vignette: item.vignette,
+            role: profile?.role,
           })
         }
       >
@@ -69,7 +72,7 @@ export function CasePanel({ item, focus, related }: CasePanelProps) {
       {explain.error ? <p className="banner error">{explain.error}</p> : null}
       {explain.text ? <article className="explanation">{explain.text}</article> : null}
       {explain.phase === 'idle' ? (
-        <p className="fine-print">Explain sends the vignette, the catalog note, and the teaching line. It does not run until you click.</p>
+        <p className="fine-print">Explain sends the vignette, the catalog note, the teaching line, and your role. It does not run until you click.</p>
       ) : null}
     </aside>
   )
