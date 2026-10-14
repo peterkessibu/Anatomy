@@ -111,6 +111,8 @@ CONVEX_DEPLOY_KEY=<production deploy key>
 
 Also add `GEMINI_API_KEY` there, still without a `VITE_` prefix.
 
+In the Vercel project, open the Analytics tab and enable Web Analytics. The app renders `<Analytics />` once at the root. `vercel.json` only sets MediaPipe cache headers and does not rewrite `/_vercel/insights`, which is where the production script is served.
+
 ### Production site URL and auth keys
 
 After the Vercel project has a URL (for example `https://anatomy-lab.vercel.app`), point the production Convex deployment at it and give that deployment its own auth keys:

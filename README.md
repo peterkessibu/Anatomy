@@ -29,7 +29,7 @@ Accounts and profiles are stored in Convex. Step-by-step setup for your own acco
 
 This app already has a `convex/` folder. Skip `npm create convex`. Locally, `npx convex dev` writes `VITE_CONVEX_URL` to `.env.local`, then `npx @convex-dev/auth --web-server-url http://localhost:4317` sets `JWT_PRIVATE_KEY`, `JWKS`, and `SITE_URL` on that dev deployment. Run `npm run dev` in a second terminal.
 
-On Vercel the build command is `npx convex deploy --cmd 'npm run build'`, with `CONVEX_DEPLOY_KEY` set from the Convex dashboard production deploy key. Production needs its own `SITE_URL` and auth keys. Password sign-in is the default. Resend OTP is optional and is described in the setup guide.
+On Vercel the build command is `npx convex deploy --cmd 'npm run build'`, with `CONVEX_DEPLOY_KEY` set from the Convex dashboard production deploy key. Production needs its own `SITE_URL` and auth keys. Enable Web Analytics in the project’s Analytics tab. Password sign-in is the default. Resend OTP is optional and is described in the setup guide.
 
 ## Build
 
