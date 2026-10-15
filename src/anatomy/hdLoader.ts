@@ -115,7 +115,7 @@ function underRightGroup(object: Object3D): boolean {
   return false
 }
 
-/** Open3Dmodel ships one side. Mirror right-side groups, then any remaining ".r" mesh. */
+/** Some regions ship one side. Mirror right-side groups, then any remaining ".r" mesh. */
 function mirrorRight(root: Object3D) {
   const groupClones: Object3D[] = []
   for (const child of root.children) {
