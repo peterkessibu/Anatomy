@@ -3,7 +3,7 @@ import { ConvexAuthProvider } from '@convex-dev/auth/react'
 import { ConvexReactClient } from 'convex/react'
 import { createRoot } from 'react-dom/client'
 import type { ReactNode } from 'react'
-import { App } from './App.tsx'
+import { Shell } from './Shell.tsx'
 import { ConvexUserProfileProvider } from './lib/convexProfile.tsx'
 import { UserProfileProvider } from './lib/userProfileContext.ts'
 import './index.css'
@@ -28,7 +28,7 @@ if (convexUrl) {
     <ConvexAuthProvider client={convex}>
       <Root>
         <ConvexUserProfileProvider>
-          <App />
+          <Shell />
         </ConvexUserProfileProvider>
       </Root>
     </ConvexAuthProvider>,
@@ -37,7 +37,7 @@ if (convexUrl) {
   createRoot(root).render(
     <UserProfileProvider>
       <Root>
-        <App />
+        <Shell />
       </Root>
     </UserProfileProvider>,
   )

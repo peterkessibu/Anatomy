@@ -16,5 +16,9 @@
         { "key": "Vary", "value": "Accept-Encoding" }
       ]
     }
+  ],
+  "rewrites": [
+    { "source": "/lab", "destination": "/index.html" },
+    { "source": "/lab/:path*", "destination": "/index.html" }
   ]
 }
