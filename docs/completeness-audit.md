@@ -6,13 +6,13 @@ Checklist of every pack, layer, and study feature as of the full-body organ merg
 - **Mesh** — reference mesh is on screen, hover name and explode work, but it is not a catalog id, so search, quiz, and cases cannot target it.
 - **Schematic** — smooth teaching solid. Hidden on All / Muscle / Bone when a real mesh of that system has loaded.
 - **Missing** — named in the catalog or in a case, and no mesh is drawn.
-- **Blocked** — no commercial-use mesh in Open3Dmodel, BodyParts3D 99%, or BodyParts3D 3.0 95%.
+- **Blocked** — no licensable mesh for this structure.
 
 There is no separate thorax, abdomen, or pelvis pack. Those regions are layers of Full body. The pack bar stays as it is.
 
 ## Full body
 
-Model: Open3Dmodel skeleton, Open3Dmodel torso and limb muscles, BodyParts3D 99% organs in the skeleton frame. Crisp/Fast switches muscle LODs. Organs use one file for both.
+Model: reference skeleton, torso and limb muscles, and organ meshes in the skeleton frame. Crisp/Fast switches muscle LODs. Organs use one file for both.
 
 ### Bone
 
@@ -27,13 +27,13 @@ Model: Open3Dmodel skeleton, Open3Dmodel torso and limb muscles, BodyParts3D 99%
 - [x] Deltoid, pectoralis major, biceps, rectus abdominis, quadriceps, gastrocnemius — real and catalogued
 - [ ] Mesh only: rotator cuff, teres, intercostals, serratus, abdominal obliques, transversus, iliacus, erector spinae, trapezius, rhomboids, splenius — hover and explode, not search or quiz
 - [x] Head and neck muscles — real 95% meshes, catalogued: sternocleidomastoid, temporalis, masseter, platysma, digastric, suprahyoid, infrahyoid, semispinalis capitis. The “Turning the face” case uses sternocleidomastoid
-- [x] Skin — BodyParts3D `FMA7163` on the Skin layer, one surface cut into head, torso, arms, and legs. Inward sheets in that file are dropped. Schematic skin is hidden while this mesh is loaded
+- [x] Skin — whole-body skin (`FMA7163`) on the Skin layer, one surface cut into head, torso, arms, and legs. Inward sheets in that file are dropped. Schematic skin is hidden while this mesh is loaded
 - [ ] Fascia — still schematic on the Fascia peel. No real fascia sheet aligned to this body
 
 ### Vessels and nerves
 
 - [ ] None on Full body. Limb vessel and nerve groups are not loaded here
-- [x] Lymph nodes, thymus, and palatine tonsils — Z-Anatomy `LymphoidOrgans100.fbx` (CC BY-SA 4.0), on the Lymph layer. The file has no lymphatic vessels, so vessels are not shown. The spleen in that file is skipped because the full-body spleen is already loaded
+- [x] Lymph nodes, thymus, and palatine tonsils — on the Lymph layer (CC BY-SA 4.0). The file has no lymphatic vessels, so vessels are not shown. The spleen in that file is skipped because the full-body spleen is already loaded
 
 ### Organs
 
@@ -42,13 +42,13 @@ Model: Open3Dmodel skeleton, Open3Dmodel torso and limb muscles, BodyParts3D 99%
 - [x] Gallbladder, pancreas, large intestine — real meshes, now catalogued
 - [x] Trachea and esophagus — real meshes, catalogued, and the “tube in front of the food pipe” case
 - [x] Pelvic organs — real meshes from the 95% archive: bladder, prostate, testes, epididymides, seminal vesicles. Catalogued, with the “Below the bladder” case. A Male/Female control on Full body hides the male organs
-- [x] Female reproductive organs — uterus, ovaries, uterine tubes, and vagina from the Human Reference Atlas united female v1.5 set (CC BY 4.0). Registered to this pelvis from the shared hip bones, sacrum, and coccyx. The Female control also swaps in that model's bladder so it sits in front of the uterus
-- [x] Eyeballs and external ears — real 95% meshes, split into left and right, catalogued. The labyrinth is not loaded. Z-Anatomy's inner ear is CC BY-NC-SA. BodyParts3D has no cochlea or ossicles. OpenEar is CC BY 4.0, but each specimen is a 4–14 GB temporal bone in its own frame, with no landmark shared with this pinna, so it is not placed. Eyelids are not in the 95% zip
-- [x] Spinal cord — derived approximation (`FMA7647`) along the canal, with cervical and lumbar enlargements and a conus. The Open3Dmodel thoracic segment registers to T6–T8 (scale 0.125) and guides that part of the tube. Catalogued and quiz-on. It is labelled as an approximation because neither archive has a cord surface
+- [x] Female reproductive organs — uterus, ovaries, uterine tubes, and vagina (CC BY 4.0). Registered to this pelvis from the shared hip bones, sacrum, and coccyx. The Female control also swaps in that model's bladder so it sits in front of the uterus
+- [x] Eyeballs and external ears — real meshes, split into left and right, catalogued. The labyrinth is not loaded: no licensable inner-ear mesh shares this pinna's frame. Eyelids are not a separate surface in that file
+- [x] Spinal cord — derived approximation (`FMA7647`) along the canal, with cervical and lumbar enlargements and a conus. A thoracic segment registers to T6–T8 (scale 0.125) and guides that part of the tube. Catalogued and quiz-on. It is labelled as an approximation because no cord surface was available
 
 ## Upper limb
 
-Open3Dmodel upper limb, right side mirrored, Crisp/Fast LOD. The file is detailed. The catalog is a short teaching list.
+Upper limb, right side mirrored, Crisp/Fast LOD. The file is detailed. The catalog is a short teaching list.
 
 ### Bone
 
@@ -74,7 +74,7 @@ Open3Dmodel upper limb, right side mirrored, Crisp/Fast LOD. The file is detaile
 
 ## Lower limb
 
-Open3Dmodel lower limb, mirrored, Crisp/Fast LOD. Hip to ankle in the pack blurb. The mesh includes the foot.
+Lower limb, mirrored, Crisp/Fast LOD. Hip to ankle in the pack blurb. The mesh includes the foot.
 
 ### Bone
 
@@ -98,18 +98,18 @@ Open3Dmodel lower limb, mirrored, Crisp/Fast LOD. Hip to ankle in the pack blurb
 
 ## Skull
 
-Open3Dmodel coloured skull, Crisp/Fast LOD. Bone only.
+Coloured skull, Crisp/Fast LOD. Bone only.
 
 - [x] Frontal, parietals, temporals, occipital, sphenoid, nasal, zygomatics, maxilla, mandible — catalogued
 - [ ] Mesh only: ethmoid, vomer, inferior nasal concha, lacrimal, palatine, teeth
 - [x] Temporalis, masseter, sternocleidomastoid, platysma, digastric, suprahyoid, infrahyoid, and semispinalis capitis — real 95% meshes on this pack, aligned to the coloured skull
 - [ ] Scalp skin and epicranial fascia — schematic
-- [x] Eyeballs and external ears — real 95% meshes on this pack, in the orbits and beside the temporal bones. Eyelids are missing. The labyrinth is not loaded: Z-Anatomy's is CC BY-NC-SA, and OpenEar's CC BY temporal bones cannot be registered to this pinna
+- [x] Eyeballs and external ears — real meshes on this pack, in the orbits and beside the temporal bones. Eyelids are missing. The labyrinth is not loaded: no licensable inner-ear mesh shares this pinna's frame
 - [x] Hyoid and thyroid cartilage — real 95% meshes below the mandible
 
 ## Heart
 
-BodyParts3D 99% heart. Same file for Crisp and Fast.
+Heart. Same file for Crisp and Fast.
 
 - [x] Chambers, aorta, pulmonary trunk, venae cavae, coronary trunks — catalogued
 - [ ] Mesh only: valve leaflets and cusps (mapping returns no catalog id on purpose so they are not a second “chamber”)
@@ -120,7 +120,7 @@ BodyParts3D 99% heart. Same file for Crisp and Fast.
 
 ## Neuro
 
-BodyParts3D 99% brain. Same file for Crisp and Fast.
+Brain. Same file for Crisp and Fast.
 
 - [x] Cerebrum (gyri, lobes, insula, white matter, thalamus, hypothalamus), cerebellum, brainstem, corpus callosum, optic nerves — catalogued. Ventricles are real meshes grouped under the brain and have hover names
 - [x] Spinal cord — a short derived continuation below the medulla, labelled as an approximation, catalogued, quiz-on, and related on “Sudden weakness and the cerebrum”. The full canal cord is on Full body
@@ -150,7 +150,7 @@ These are Full body regions, not packs.
 
 - [x] Bony pelvis — real, one catalog id covering hip bones, sacrum, coccyx, and lumbar vertebrae
 - [x] Bladder, prostate, testes, epididymides, seminal vesicles — real 95% meshes, catalogued
-- [x] Uterus, ovaries, uterine tubes, and vagina — real Human Reference Atlas meshes, shown by the Female control. The male bladder is replaced by the female bladder in that mode
+- [x] Uterus, ovaries, uterine tubes, and vagina — real meshes, shown by the Female control. The male bladder is replaced by the female bladder in that mode
 - [ ] Whole penis and scrotum — blocked (`FMA9707`, `FMA18252` have no 95% mesh)
 - [ ] Rectum is only the large-intestine mesh, not a separate structure
 
@@ -170,21 +170,21 @@ These are Full body regions, not packs.
 - [x] Socratic — panel calls `/api/socratic` for the selected catalog structure. It does not know mesh-only parts
 - [x] Gestures — mouse orbit, click, peel, and explode stay in the app. Hand tracking adds a One Euro filter, hysteresis, hand-size normalisation, joint-angle poses, two-hand zoom and twist, and the extra signs in the **?** legend. A chip names each recognised action. Per-gesture toggles and a sensitivity slider persist in this browser. This environment has no camera, so recognition is covered by simulated landmark tests in `src/lib/gestures.test.ts` and `src/lib/oneEuro.test.ts`, and the status line stays on the no-camera message
 
-## Sources still unused
+## Gaps
 
-Checked against Open3Dmodel (anatomytool.org / caskanatomy.info), BodyParts3D 4.0 99% (ISA and PART-OF), and BodyParts3D 3.0 95% (`BodyParts3D_3.0_obj_95.zip`, 935 meshes). Non-commercial files are skipped (Z-Anatomy inner ear CC BY-NC-SA, Z-Anatomy kidney CC BY-NC, UBC muscle textures CC BY-NC-SA).
+Non-commercial files are not shipped. License terms for what is shipped are in `ATTRIBUTIONS.md`.
 
-| Gap | Commercial mesh | Notes |
+| Gap | What is on screen | Notes |
 | --- | --- | --- |
-| Spleen | BodyParts3D 95% `FMA7196` | Same frame as the torso organs. 99% has none |
-| Bladder, prostate, testes, epididymides, seminal vesicles | 95% ids listed above | Male model |
-| Eyeball, external ear | 95% `FMA12513`, `FMA52780` | Labyrinth not placed. OpenEar is CC BY 4.0 but unregistered to this ear. Dundee/Z-Anatomy inner ear is CC BY-NC-SA |
-| Head and neck muscles, hyoid, thyroid cartilage | 95% ids listed above | Also loaded on the Skull pack, using the coloured skull's fit |
+| Spleen | `FMA7196` | Same frame as the torso organs |
+| Bladder, prostate, testes, epididymides, seminal vesicles | Male pelvic meshes | Male model |
+| Eyeball, external ear | `FMA12513`, `FMA52780` | Labyrinth not placed. No licensable inner-ear mesh shares this ear's frame |
+| Head and neck muscles, hyoid, thyroid cartilage | Meshes listed above | Also loaded on the Skull pack, using the coloured skull's fit |
 | Hand and foot | Already inside the limb GLBs | Needs catalog ids, not new files |
-| Spinal cord | Open3Dmodel `spinal-cord.glb` guides the thorax; the rest is derived | T6–T8 match the overview skeleton at scale 0.125. The segment is only ~12 cm, so the canal tube is labelled an approximation |
-| Lymph nodes, thymus, tonsils | Z-Anatomy `LymphoidOrgans100.fbx`, CC BY-SA 4.0 | Centimetre BodyParts3D frame, divided by 100. No vessel meshes in the file |
-| Uterus, ovaries, uterine tubes, vagina | Human Reference Atlas united female v1.5, CC BY 4.0 | Registered to the overview pelvis. Whole penis and scrotum are still absent |
-| Real skin | BodyParts3D 95% `FMA7163` | Placed with the organ transform. Outer shell only, cut into the six Skin-layer parts. Limb and skull packs stay schematic |
+| Spinal cord | A thoracic segment guides the tube; the rest is derived | T6–T8 match the overview skeleton at scale 0.125. The segment is only ~12 cm, so the canal tube is labelled an approximation |
+| Lymph nodes, thymus, tonsils | Lymph layer, CC BY-SA 4.0 | Scaled into the skeleton frame. No vessel meshes in the file |
+| Uterus, ovaries, uterine tubes, vagina | Female pelvic meshes, CC BY 4.0 | Registered to the overview pelvis. Whole penis and scrotum are still absent |
+| Real skin | `FMA7163` | Placed with the organ transform. Outer shell only, cut into the six Skin-layer parts. Limb and skull packs stay schematic |
 | Dura, pericardium, pleura | derived from the heart, lung, and brain meshes | Hulls and a lung offset. Labelled derived. Not scanned membranes |
 
 ## Fill order
@@ -198,7 +198,7 @@ One pull request per section, after this audit:
 5. Eyes and ears — done. Eyeballs and external ears. Inner ear skipped: no commercial-OK labyrinth shares this ear's frame
 6. Hand — done. Carpus, metacarpals, and phalanges on the Upper limb pack
 7. Foot — done. Tarsus, metatarsals, and phalanges on the Lower limb pack
-8. Spinal cord — done. Canal approximation, thoracic centerline from the registered Open3Dmodel segment. Case and quiz target it again
+8. Spinal cord — done. Canal approximation, thoracic centerline from the registered thoracic segment. Case and quiz target it again
 9. Female pelvis — done. Uterus, ovaries, uterine tubes, and vagina, with a Male/Female control
 10. Lymph — done. Nodes, thymus, and tonsils on a Lymph layer. Vessels were not in the licensable file
-11. Skin — done. BodyParts3D `FMA7163` on the Full body Skin layer. Limb, skull, and neuro packs keep the schematic skin
+11. Skin — done. Whole-body skin (`FMA7163`) on the Full body Skin layer. Limb, skull, and neuro packs keep the schematic skin
