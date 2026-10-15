@@ -1,6 +1,6 @@
 import type { SystemName } from '../catalog.ts'
 
-/** Open3Dmodel groups are named like "Forearm - arteries" or "Bones_right". */
+/** Groups are named like "Forearm - arteries" or "Bones_right". */
 export function systemFromGroup(groupName: string): SystemName {
   const name = groupName.toLowerCase()
   if (name.includes('arter') || name.includes('vein')) return 'vessel'
