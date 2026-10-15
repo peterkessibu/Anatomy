@@ -1,17 +1,15 @@
 /**
- * Whole-body skin from BodyParts3D 3.0 95% `FMA7163.obj`
- * (CC BY-SA 2.1 Japan). The OBJ is millimetres in the same frame as the torso
- * organs, so it uses that placement and stays in the overview skeleton's local
- * frame. The archive mesh is about 1.6 million triangles and mixes the outer
- * surface with internal sheets, so this keeps an outward shell and decimates it.
+ * Whole-body skin from a local `FMA7163.obj` (CC BY-SA 2.1 Japan).
+ * The OBJ is millimetres in the same frame as the torso organs, so it uses
+ * that placement and stays in the overview skeleton's local frame. The mesh
+ * is large and mixes the outer surface with internal sheets, so this keeps
+ * an outward shell and decimates it.
  *
  * The one surface is then cut into the existing catalog regions (head, torso,
  * left and right arm, left and right leg). Those cuts follow the gaps between
  * the trunk and the limbs in this file. They are not separately scanned organs.
  *
- * The OBJ is not committed. Extract `FMA7163.obj` from
- * https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/BodyParts3D_3.0_obj_95.zip
- * and pass its path:
+ * The OBJ is not committed. The upstream address is in ATTRIBUTIONS.md.
  *   node scripts/build-skin.mjs /tmp/skin/FMA7163.obj
  */
 import { createHash } from 'node:crypto'
