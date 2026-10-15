@@ -77,7 +77,7 @@ function mirrorGeometryAcrossX(geometry: BufferGeometry) {
   geometry.computeBoundingSphere()
 }
 
-/** Open3Dmodel ships midline bones plus the right side. Mirror across X, matching their viewer. */
+/** The skeleton ships midline bones plus the right side. Mirror that side across X. */
 function mirrorRightSide(root: Object3D) {
   const clones: Object3D[] = []
   for (const child of root.children) {
