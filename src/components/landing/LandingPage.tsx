@@ -54,7 +54,7 @@ const FAQS = [
   },
   {
     q: 'Are these clinical scans?',
-    a: 'No. They are teaching meshes. Schematic packs are original. The reference skeleton and several HD regions are CC BY-SA or CC BY, listed in the credits.',
+    a: 'No. They are teaching meshes. Schematic packs are original. Other meshes keep their license terms on the Licenses link.',
   },
   {
     q: 'Where does my account live?',
@@ -220,8 +220,7 @@ export function LandingPage({ onStart }: LandingPageProps) {
 
       <footer className="landing-foot">
         <p>
-          Teaching meshes include Open3Dmodel, Z-Anatomy, and BodyParts3D, under CC BY-SA and CC BY.{' '}
-          <a href="https://github.com/peterkessibu/Anatomy/blob/main/ATTRIBUTIONS.md">Credits in ATTRIBUTIONS.md</a>
+          <a href="https://github.com/peterkessibu/Anatomy/blob/main/ATTRIBUTIONS.md">Licenses</a>
         </p>
         <button type="button" className="landing-primary" onClick={() => onStart('signUp')}>
           Get started
