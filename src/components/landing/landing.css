@@ -183,14 +183,11 @@
 .heart-chambers path:last-child { fill: none; stroke: #06241f; stroke-width: 2; }
 .heart-layer { transition: transform 0.45s ease; }
 .heart-demo:hover .heart-peri,
-.heart-demo.is-open .heart-peri,
-.heart-demo:focus-within .heart-peri { transform: translate(-36px, -8px); }
+.heart-demo.is-open .heart-peri { transform: translate(-36px, -8px); }
 .heart-demo:hover .heart-myo,
-.heart-demo.is-open .heart-myo,
-.heart-demo:focus-within .heart-myo { transform: translate(8px, 6px); }
+.heart-demo.is-open .heart-myo { transform: translate(8px, 6px); }
 .heart-demo:hover .heart-chambers,
-.heart-demo.is-open .heart-chambers,
-.heart-demo:focus-within .heart-chambers { transform: translate(42px, -4px); }
+.heart-demo.is-open .heart-chambers { transform: translate(42px, -4px); }
 .heart-copy h2 { margin-top: 0; }
 .heart-copy p { color: var(--muted); line-height: 1.5; }
 
