@@ -1,4 +1,4 @@
-/** Stable ids and readable names for Open3Dmodel skeleton nodes. */
+/** Stable ids and readable names for skeleton mesh nodes. */
 
 export function slug(name: string): string {
   return name
@@ -8,7 +8,7 @@ export function slug(name: string): string {
     .replace(/^_+|_+$/g, '')
 }
 
-/** Open3Dmodel marks the right side with ".r" or " right". The mirrored copy uses the left form. */
+/** The right side is marked with ".r" or " right". The mirrored copy uses the left form. */
 export function leftFacingName(originalName: string): string {
   return originalName.replace(/\.r\.?$/i, '.l').replace(/ right$/i, ' left')
 }
@@ -91,7 +91,7 @@ function sided(base: string, side: 'left' | 'right' | 'mid'): string | null {
   return `${base}_${side}`
 }
 
-/** Map an Open3Dmodel mesh onto the catalog ids for the pack that is open. */
+/** Map a region mesh onto the catalog ids for the pack that is open. */
 export function catalogIdForRegion(
   sourceName: string,
   region: 'upper-limb' | 'lower-limb' | 'skull' | 'heart' | 'neuro' | 'full',
