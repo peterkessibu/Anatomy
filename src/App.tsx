@@ -884,7 +884,7 @@ export function App() {
           <p className="mark">Anatomy</p>
           <h1>Anatomy Lab</h1>
           <p className="model-credit">
-            <a href="https://anatomytool.org/open3dmodel-credit">Open3Dmodel</a>, Z-Anatomy, BodyParts3D · CC BY-SA
+            <a href="https://github.com/peterkessibu/Anatomy/blob/main/ATTRIBUTIONS.md">Licenses</a>
           </p>
           <ProfileMenu name={profile.name} onEdit={() => setEditingProfile(true)} onSignOut={clear} />
         </div>
