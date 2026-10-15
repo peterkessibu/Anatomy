@@ -17,7 +17,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open [http://localhost:4317](http://localhost:4317). The dev server is pinned to port 4317. Connecting your own Convex account is in [docs/convex-setup.md](docs/convex-setup.md).
+Open [http://localhost:4317](http://localhost:4317). The dev server is pinned to port 4317. Signed-out visitors see the Mambo landing page. **Get started** opens onboarding at `/lab`. Signed-in visitors go straight to the bench. Connecting your own Convex account is in [docs/convex-setup.md](docs/convex-setup.md).
 
 The first visit asks for an email and a password, then a name, role, institution, optional year or specialty, and a goal. The account and profile are stored in Convex. This browser keeps a copy in `localStorage` (`anatomy-lab.profile.v1`) for the first paint and as a fallback. An existing local profile is copied into Convex after the first sign-in. **Hi, {name}** in the header edits the profile or signs out. Sign out ends the Convex Auth session and clears the local copy. Explain and voice include the role when a profile is saved.
 
