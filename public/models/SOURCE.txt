@@ -1,7 +1,7 @@
 Schematic anatomy models
 
 Original geometry created for Anatomy Lab as teaching diagrams.
-They are not clinical scans and are not derived from BodyParts3D, Z-Anatomy, or other anatomy libraries.
+They are not clinical scans.
 Dedicated to the public domain under CC0 1.0 Universal.
 
 schematic-anatomy.glb       Full body mannequin. Mesh names match src/data/catalog.json.
@@ -12,5 +12,5 @@ schematic-neuro.glb         Brain, cord, and meninges. Mesh names match src/data
 
 Regenerate all of them with: npm run model
 
-skeleton.glb is not one of these schematics. It is the Open3Dmodel overview skeleton
-(CC BY-SA 4.0), vendored byte-for-byte and renamed. See ATTRIBUTIONS.md and manifest.json.
+skeleton.glb is not one of these schematics. It is the reference skeleton.
+See ATTRIBUTIONS.md.
