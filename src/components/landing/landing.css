@@ -119,12 +119,13 @@
 .mambo-cap { fill: #3dceb4; }
 .mambo-cap-band { fill: none; stroke: #0e3d36; stroke-width: 3; stroke-linecap: round; }
 .mambo-cheek { fill: #e7a08a; opacity: 0.85; }
-.mambo-eye ellipse { fill: #fff; }
+.mambo-eye > ellipse:not(.mambo-lid) { fill: #fff; }
 .mambo-pupil { fill: #14303a; }
-.mambo-lid {
+.mambo-eye .mambo-lid {
   fill: #f4e2cf;
   transform-box: fill-box;
-  transform-origin: center;
+  transform-origin: center top;
+  transform: scaleY(0);
   animation: mambo-blink 5s infinite;
 }
 .mambo-smile, .mambo-scope {
@@ -158,8 +159,8 @@
   50% { transform: translateY(-7px); }
 }
 @keyframes mambo-blink {
-  0%, 90%, 100% { transform: scaleY(0.06); }
-  95% { transform: scaleY(1); }
+  0%, 88%, 100% { transform: scaleY(0); }
+  93%, 96% { transform: scaleY(1); }
 }
 @keyframes mambo-wave {
   0%, 100% { transform: rotate(0deg); }
