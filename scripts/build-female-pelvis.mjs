@@ -1,6 +1,6 @@
 /**
- * Female pelvic organs from the Human Reference Atlas united-female v1.5 set
- * (CC BY 4.0), registered onto the overview skeleton by shared pelvic bones.
+ * Female pelvic organs (CC BY 4.0), registered onto the overview skeleton
+ * by shared pelvic bones. The upstream address is in ATTRIBUTIONS.md.
  *
  * Landmarks are the anterior superior iliac spines, iliac crests, ischial
  * tuberosities, pubic tubercles, sacral promontory, and coccygeal apex.
@@ -12,7 +12,7 @@
  *   node scripts/build-female-pelvis.mjs
  */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { Document, NodeIO } from '@gltf-transform/core'
 import { KHRDracoMeshCompression } from '@gltf-transform/extensions'
@@ -20,8 +20,7 @@ import { draco, prune } from '@gltf-transform/functions'
 import draco3d from 'draco3dgltf'
 
 const root = resolve(import.meta.dirname, '..')
-const SOURCE_URL = 'https://cdn.humanatlas.io/digital-objects/ref-organ/united-female/v1.5/assets/3d-vh-f-united.glb'
-const CACHE = '/tmp/hra/3d-vh-f-united.glb'
+const CACHE = '/tmp/female-pelvis/source.glb'
 
 const ORGANS = [
   {
@@ -65,13 +64,7 @@ const ORGANS = [
 
 async function sourcePath() {
   if (existsSync(CACHE)) return CACHE
-  mkdirSync('/tmp/hra', { recursive: true })
-  const response = await fetch(SOURCE_URL)
-  if (!response.ok) throw new Error(`Could not download united female model (${response.status})`)
-  const bytes = Buffer.from(await response.arrayBuffer())
-  const { writeFileSync } = await import('node:fs')
-  writeFileSync(CACHE, bytes)
-  return CACHE
+  throw new Error(`Missing ${CACHE}. The upstream address is in ATTRIBUTIONS.md.`)
 }
 
 function worldPoints(node, step = 1) {
