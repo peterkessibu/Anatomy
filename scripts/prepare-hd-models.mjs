@@ -1,11 +1,12 @@
 /**
- * Download Open3Dmodel region GLBs, join mesh names to BodyParts3D FMA ids,
- * and write Draco meshes plus a simpler LOD.
+ * Join mesh names to FMA ids and write Draco meshes plus a simpler LOD.
+ *
+ * Place each upstream archive in tmp/hd-source under the file name below,
+ * plus isa_parts_list.txt. Addresses are recorded in ATTRIBUTIONS.md.
  *
  *   npm run models:hd
  *
- * Upstream zips land in tmp/hd-source (gitignored). The files under
- * public/models/hd are the ones the app serves.
+ * The files under public/models/hd are the ones the app serves.
  */
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -27,43 +28,33 @@ const SOURCES = [
     id: 'upper-limb',
     outName: 'upper-limb.glb',
     zipName: 'upper-limb-glb.zip',
-    url: 'https://caskanatomy.info/open3dmodelfiles/upper-limb/upper-limb-glb.zip',
-    note: 'July 2025 upper limb selection model. Right side only; the app mirrors it.',
+    note: 'Upper limb selection model. Right side only; the app mirrors it.',
   },
   {
     id: 'skull',
     outName: 'skull.glb',
     zipName: 'overview-colored-skull-glb.zip',
-    url: 'https://caskanatomy.info/open3dmodelfiles/overview-colored-skull/overview-colored-skull-glb.zip',
-    note: '7 July 2025 coloured skull. Bones_right is mirrored at runtime.',
+    note: 'Coloured skull. Bones_right is mirrored at runtime.',
   },
   {
     id: 'lower-limb',
     outName: 'lower-limb.glb',
     zipName: 'lower-limb-glb.zip',
-    url: 'https://caskanatomy.info/open3dmodelfiles/lower-limb/lower-limb-glb.zip',
-    note: 'Open3Dmodel lower limb. Right side only; the app mirrors it. Same frame as the overview skeleton.',
+    note: 'Lower limb. Right side only; the app mirrors it. Same frame as the overview skeleton.',
   },
   {
     id: 'torso-muscles',
     outName: 'torso-muscles.glb',
     zipName: 'muscles-thorax-abdomen.glb',
-    url: 'https://caskanatomy.info/open3dviewer/3dmodels/muscles-thorax-abdomen/muscles-thorax-abdomen.glb',
     raw: true,
-    note: 'Open3Dmodel thorax, abdomen, and back muscles in the overview-skeleton frame. Paired muscles are mirrored at runtime.',
+    note: 'Thorax, abdomen, and back muscles in the overview-skeleton frame. Paired muscles are mirrored at runtime.',
   },
 ]
 
-const PARTS_URL = 'https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_parts_list.txt'
+const PARTS_FILE = resolve(cacheDir, 'isa_parts_list.txt')
 
 function sha256(buffer) {
   return createHash('sha256').update(buffer).digest('hex')
-}
-
-async function download(url) {
-  const response = await fetch(url)
-  if (!response.ok) throw new Error(`${response.status} for ${url}`)
-  return Buffer.from(await response.arrayBuffer())
 }
 
 function extractGlb(zipBuffer) {
@@ -144,7 +135,10 @@ async function main() {
   await MeshoptSimplifier.ready
   const io = await encoder()
 
-  const partsText = (await download(PARTS_URL)).toString('utf8')
+  if (!existsSync(PARTS_FILE)) {
+    throw new Error(`Missing ${PARTS_FILE}. The upstream address is in ATTRIBUTIONS.md.`)
+  }
+  const partsText = readFileSync(PARTS_FILE, 'utf8')
   const fmaByName = parseParts(partsText)
   const fmaIndex = {}
   const manifest = []
@@ -160,8 +154,10 @@ async function main() {
   for (const source of sources) {
     process.stdout.write(`Fetching ${source.id}… `)
     const cached = resolve(cacheDir, source.zipName)
-    const zipBytes = existsSync(cached) && statSync(cached).size > 1000 ? readFileSync(cached) : await download(source.url)
-    writeFileSync(cached, zipBytes)
+    if (!existsSync(cached) || statSync(cached).size <= 1000) {
+      throw new Error(`Missing ${cached}. The upstream address is in ATTRIBUTIONS.md.`)
+    }
+    const zipBytes = readFileSync(cached)
     const original = source.raw ? zipBytes : extractGlb(zipBytes)
     console.log(`${(original.length / 1e6).toFixed(1)} MB unpacked`)
 
@@ -199,7 +195,6 @@ async function main() {
       lodFile: `/models/hd/${lodName}`,
       license: 'CC BY-SA 4.0',
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-      sourceUrl: source.url,
       sha256: sha256(crisp),
       lodSha256: sha256(lod),
       bytes: crisp.length,
@@ -224,8 +219,7 @@ async function main() {
       {
         generatedBy: 'scripts/prepare-hd-models.mjs',
         license: 'CC BY-SA 4.0',
-        attribution:
-          'Open3Dmodel (CC BY-SA 4.0), based on Z-Anatomy (CC BY-SA 4.0) and BodyParts3D (Database Center for Life Science). FMA ids joined from isa_parts_list.txt.',
+        attribution: 'See ATTRIBUTIONS.md.',
         models: [...byId.values()],
       },
       null,
