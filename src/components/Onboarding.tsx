@@ -33,6 +33,14 @@ export function LabOpening() {
 
 type Choice = { value: string; label: string }
 
+function initialAuthFlow(): 'signIn' | 'signUp' {
+  try {
+    return sessionStorage.getItem('anatomy-lab.auth-flow') === 'signIn' ? 'signIn' : 'signUp'
+  } catch {
+    return 'signUp'
+  }
+}
+
 export function Onboarding({
   initial = null,
   email: emailProp = '',
@@ -43,7 +51,7 @@ export function Onboarding({
   stored = 'device',
 }: OnboardingProps) {
   const [step, setStep] = useState<1 | 2>(detailsOnly ? 2 : 1)
-  const [flow, setFlow] = useState<'signIn' | 'signUp'>('signUp')
+  const [flow, setFlow] = useState<'signIn' | 'signUp'>(initialAuthFlow)
   const [email, setEmail] = useState(initial?.email || emailProp)
   const [password, setPassword] = useState('')
   const [passwordError, setPasswordError] = useState<string | null>(null)
