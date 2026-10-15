@@ -164,7 +164,7 @@
     "name": "Left external ear",
     "system": "organ",
     "region": "Head",
-    "note": "The left auricle. No labyrinth is loaded: the Z-Anatomy model is non-commercial, and the CC BY OpenEar temporal bones do not share landmarks with this ear.",
+    "note": "The left auricle. No labyrinth is loaded: no licensable inner-ear mesh shares landmarks with this ear.",
     "neighbors": ["sk_ear_right", "sk_temporal_left"],
     "explode": [0.14, 0.02, -0.04],
     "quiz": false
@@ -174,7 +174,7 @@
     "name": "Right external ear",
     "system": "organ",
     "region": "Head",
-    "note": "The right auricle. No labyrinth is loaded: the Z-Anatomy model is non-commercial, and the CC BY OpenEar temporal bones do not share landmarks with this ear.",
+    "note": "The right auricle. No labyrinth is loaded: no licensable inner-ear mesh shares landmarks with this ear.",
     "neighbors": ["sk_ear_left", "sk_temporal_right"],
     "explode": [-0.14, 0.02, -0.04],
     "quiz": true
