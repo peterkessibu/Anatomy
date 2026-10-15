@@ -1,18 +1,18 @@
 /**
- * Lymph nodes, thymus, and palatine tonsils from Z-Anatomy LymphoidOrgans100.fbx
- * (CC BY-SA 4.0). The file is centimetres in the BodyParts3D frame. Dividing by
- * 100 puts it in the overview skeleton's local frame: the spleen, occiput, and
- * elbow already agree with this model. Spleen meshes are omitted because the
- * full-body spleen is already loaded. Flat helper curves (".j") are omitted.
- * This file has no lymphatic vessels.
+ * Lymph nodes, thymus, and palatine tonsils (CC BY-SA 4.0). The file is
+ * centimetres. Dividing by 100 puts it in the overview skeleton's local
+ * frame: the spleen, occiput, and elbow already agree with this model.
+ * Spleen meshes are omitted because the full-body spleen is already loaded.
+ * Flat helper curves (".j") are omitted. This file has no lymphatic vessels.
  *
- * Requires the `assimp` CLI.
+ * Requires the `assimp` CLI and a local FBX. The upstream address is in
+ * ATTRIBUTIONS.md.
  *
  *   node scripts/build-lymph.mjs
  */
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { Document, NodeIO } from '@gltf-transform/core'
 import { KHRDracoMeshCompression } from '@gltf-transform/extensions'
@@ -20,9 +20,8 @@ import { draco, prune } from '@gltf-transform/functions'
 import draco3d from 'draco3dgltf'
 
 const root = resolve(import.meta.dirname, '..')
-const SOURCE_URL = 'https://raw.githubusercontent.com/LluisV/Z-Anatomy/PC-Version/Resources/Models/FBX/LymphoidOrgans100.fbx'
-const FBX = '/tmp/zanat/LymphoidOrgans100.fbx'
-const CONVERTED = '/tmp/zanat/lymph-source.glb'
+const FBX = '/tmp/lymph-source/LymphoidOrgans100.fbx'
+const CONVERTED = '/tmp/lymph-source/lymph-source.glb'
 
 const NODE_COLOR = [0.78, 0.74, 0.38, 1]
 const THYMUS_COLOR = [0.8, 0.62, 0.58, 1]
@@ -30,12 +29,7 @@ const TONSIL_COLOR = [0.74, 0.46, 0.5, 1]
 
 async function sourceFbx() {
   if (existsSync(FBX)) return FBX
-  mkdirSync('/tmp/zanat', { recursive: true })
-  const response = await fetch(SOURCE_URL)
-  if (!response.ok) throw new Error(`Could not download lymphoid FBX (${response.status})`)
-  const { writeFileSync } = await import('node:fs')
-  writeFileSync(FBX, Buffer.from(await response.arrayBuffer()))
-  return FBX
+  throw new Error(`Missing ${FBX}. The upstream address is in ATTRIBUTIONS.md.`)
 }
 
 function colorFor(name) {
