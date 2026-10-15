@@ -1,7 +1,7 @@
 /**
  * Build the spinal cord meshes.
  *
- * The Open3Dmodel cord is a thoracic segment. Its T6–T8 vertebrae are the same
+ * The thoracic cord segment's T6–T8 vertebrae are the same
  * shapes as the overview skeleton. Each bone gets its own similarity
  * (scale about its centroid, then translate onto the skeleton bone). Those
  * three similarities agree, so the field is smooth, and the segment lands in
@@ -10,7 +10,7 @@
  *
  * The mesh students select is a tube along the vertebral-canal centerline,
  * with a cervical enlargement, a lumbar enlargement, and a conus. Where the
- * registered Open3D segment exists, the tube is pulled onto that centerline.
+ * registered thoracic segment exists, the tube is pulled onto that centerline.
  * The name says it is an approximation.
  *
  *   node scripts/build-spinal-cord.mjs /tmp/spinal-cord.glb
