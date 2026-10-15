@@ -1,12 +1,12 @@
 /**
- * Build a Draco GLB for one region from the BodyParts3D 99% OBJ archive.
+ * Build a Draco GLB for one region from a local OBJ archive.
  *
  * The zip stays in tmp/hd-source (gitignored). Pass its path:
- *   node scripts/build-bp3d-region.mjs heart /tmp/hd-src/isa_BP3D_4.0_obj_99.zip
+ *   node scripts/build-bp3d-region.mjs heart /tmp/hd-source/region.zip
  *
- * Torso can also merge BodyParts3D 3.0 95% OBJs that the 99% archive lacks.
+ * Torso can also merge extra OBJs that the main archive lacks.
  * Pass the directory of those files (default /tmp/bp95):
- *   node scripts/build-bp3d-region.mjs torso /tmp/hd-src/partof_BP3D_4.0_obj_99.zip /tmp/bp95
+ *   node scripts/build-bp3d-region.mjs torso /tmp/hd-source/region.zip /tmp/bp95
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -148,7 +148,7 @@ const REGIONS = {
       { name: 'Trachea', sources: ['trachea'] },
       { name: 'Esophagus', sources: ['esophagus'] },
     ],
-    // BodyParts3D 3.0 95% surfaces missing from the 99% PART-OF archive.
+    // Extra surfaces missing from the main archive.
     // `group` is the parent name the app uses to pick a system. It defaults to the mesh name.
     extras: [
       { name: 'Spleen', file: 'FMA7196.obj', fma: 'FMA7196' },
@@ -330,7 +330,7 @@ function slug(value) {
 }
 
 const ORGAN_PLACEMENT = {
-  // BodyParts3D millimeters (x, y anterior, z superior) onto the Open3Dmodel skeleton frame.
+  // Millimetres (x, y anterior, z superior) onto the overview skeleton frame.
   scale: 0.00102,
   translateY: 0.048774,
   translateZ: -0.100294,
@@ -527,7 +527,7 @@ async function main() {
     seenFiles.add(entry.fileId)
     files.push(entry)
   }
-  if (!files.length) throw new Error(`No BodyParts3D files matched ${regionId}`)
+  if (!files.length) throw new Error(`No OBJ files matched ${regionId}`)
 
   const io = new NodeIO()
     .registerExtensions([KHRDracoMeshCompression])
