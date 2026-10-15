@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/prepare-hd-models.mjs",
   "license": "CC BY-SA 4.0",
-  "attribution": "Open3Dmodel (CC BY-SA 4.0), based on Z-Anatomy (CC BY-SA 4.0) and BodyParts3D (Database Center for Life Science). FMA ids joined from isa_parts_list.txt.",
+  "attribution": "See ATTRIBUTIONS.md.",
   "models": [
     {
       "id": "upper-limb",
@@ -9,7 +9,6 @@
       "lodFile": "/models/hd/upper-limb.lod.glb",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "sourceUrl": "https://caskanatomy.info/open3dmodelfiles/upper-limb/upper-limb-glb.zip",
       "sha256": "ccbddd11a34a1d2eaa0c4249649bc3e8ff2b0f404f6677f61aec06b4d07a1f82",
       "lodSha256": "d6a08205c1987065d20807c9d6d4172fec08a23a8be7e039836fccf0843b4a42",
       "bytes": 6112760,
@@ -22,7 +21,6 @@
       "lodFile": "/models/hd/skull.lod.glb",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "sourceUrl": "https://caskanatomy.info/open3dmodelfiles/overview-colored-skull/overview-colored-skull-glb.zip",
       "sha256": "6f232711fdb5954340ac113c94ade2430305d7a7755b8a3e003140dd94cb8e7b",
       "lodSha256": "f4fb61133041c64b70bc19f684ddd8b0daf275c861d4bed6d5548c30d85b5bef",
       "bytes": 1136032,
@@ -35,10 +33,9 @@
       "lodFile": "/models/hd/heart.glb",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip",
       "sha256": "9c334adf48781e158efc55860d85ef46a23b20808d50c9d8c848be7126db23a6",
       "bytes": 709512,
-      "notes": "BodyParts3D 99% reduction. Chambers, valves, great vessels, and coronary trunks. Built by scripts/build-bp3d-region.mjs."
+      "notes": "Chambers, valves, great vessels, and coronary trunks. Built by scripts/build-bp3d-region.mjs."
     },
     {
       "id": "brain",
@@ -46,10 +43,9 @@
       "lodFile": "/models/hd/brain.glb",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip",
       "sha256": "5ce6470c3b40a7754574b9c2050a0e98ec2ec40b9f73e1f6f9e8780bec78ea53",
       "bytes": 1106532,
-      "notes": "BodyParts3D 99% reduction. Cerebral gyri and lobes, cerebellum, brainstem, ventricles, and optic nerves. A short derived cord continues from the medulla. Built by scripts/build-bp3d-region.mjs and scripts/build-spinal-cord.mjs."
+      "notes": "Cerebral gyri and lobes, cerebellum, brainstem, ventricles, and optic nerves. A short derived cord continues from the medulla. Built by scripts/build-bp3d-region.mjs and scripts/build-spinal-cord.mjs."
     },
     {
       "id": "lower-limb",
@@ -57,12 +53,11 @@
       "lodFile": "/models/hd/lower-limb.lod.glb",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "sourceUrl": "https://caskanatomy.info/open3dmodelfiles/lower-limb/lower-limb-glb.zip",
       "sha256": "89aabff283f814c1eed244af225b4f2913cb5bb8998319bea10fdd6ac4392baa",
       "lodSha256": "3ec88fb1458564bfdd4cc7da619dc156f312f2ab5d82630de23eed06bf896f96",
       "bytes": 5425008,
       "lodBytes": 3986404,
-      "notes": "Open3Dmodel lower limb. Right side only; the app mirrors it. Same frame as the overview skeleton."
+      "notes": "Lower limb. Right side only; the app mirrors it. Same frame as the overview skeleton."
     },
     {
       "id": "torso-muscles",
@@ -70,12 +65,11 @@
       "lodFile": "/models/hd/torso-muscles.lod.glb",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "sourceUrl": "https://caskanatomy.info/open3dviewer/3dmodels/muscles-thorax-abdomen/muscles-thorax-abdomen.glb",
       "sha256": "ece35da4cf9b28315b71f5077e010fac84baa50e792b9ba5277d972accb49f1b",
       "lodSha256": "799dc1153e2b8817b5fca7ce40ffd9a7e12756012f7e3b011c7df088204ba9d2",
       "bytes": 5158324,
       "lodBytes": 3771160,
-      "notes": "Open3Dmodel thorax, abdomen, and back muscles in the overview-skeleton frame. Paired muscles are mirrored at runtime."
+      "notes": "Thorax, abdomen, and back muscles in the overview-skeleton frame. Paired muscles are mirrored at runtime."
     },
     {
       "id": "torso-organs",
@@ -83,10 +77,9 @@
       "lodFile": "/models/hd/torso-organs.glb",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_BP3D_4.0_obj_99.zip",
       "sha256": "332a405b692beb33454d03aec0aae2dd427d7c57e33022166fcace23a774a5f0",
       "bytes": 3850884,
-      "notes": "BodyParts3D 99% organs plus 95% spleen, pelvic organs, head and neck muscles, hyoid, thyroid cartilage, eyeballs, and external ears, in the Open3Dmodel skeleton frame."
+      "notes": "Organs plus spleen, pelvic organs, head and neck muscles, hyoid, thyroid cartilage, eyeballs, and external ears, in the skeleton frame."
     },
     {
       "id": "spinal-cord",
@@ -94,10 +87,9 @@
       "lodFile": "/models/hd/spinal-cord.glb",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "sourceUrl": "https://caskanatomy.info/open3dviewer/3dmodels/spinal-cord/spinal-cord.glb",
       "sha256": "4743e1505734b362adf9ecb71b0813c13607f9d25655897743d182ee89ec9fa8",
       "bytes": 4908,
-      "notes": "Derived approximation along the overview-skeleton canal. Thoracic centerline is the registered Open3Dmodel cord. Cervical and lumbar enlargements and the conus are generated. Labelled as an approximation."
+      "notes": "Derived approximation along the overview-skeleton canal. The thoracic centerline follows a registered thoracic segment. Cervical and lumbar enlargements and the conus are generated. Labelled as an approximation."
     },
     {
       "id": "skull-soft",
@@ -105,10 +97,9 @@
       "lodFile": "/models/hd/skull-soft.glb",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/BodyParts3D_3.0_obj_95.zip",
       "sha256": "c90f367738a1382f4e9e37c7ee8f61e629d5c713817bc57b96550f6bd653c799",
       "bytes": 2470264,
-      "notes": "BodyParts3D 3.0 95% eyeballs, external ears, head and neck muscles, hyoid, and thyroid cartilage, copied from torso-organs.glb. Loaded with the coloured skull's fit so they stay in the orbits and neck."
+      "notes": "Eyeballs, external ears, head and neck muscles, hyoid, and thyroid cartilage, copied from torso-organs.glb. Loaded with the coloured skull's fit so they stay in the orbits and neck."
     },
     {
       "id": "heart-membranes",
@@ -116,7 +107,6 @@
       "lodFile": "/models/hd/heart-membranes.glb",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip",
       "sha256": "1d4493af40df1b77905a70811b42298a461d01d8fd3ad0f8e879d192888ec04e",
       "bytes": 9620,
       "notes": "Derived pericardium: a hull of the heart wall. Built by scripts/build-membranes.mjs. Not a scanned membrane."
@@ -127,7 +117,6 @@
       "lodFile": "/models/hd/dura.glb",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip",
       "sha256": "c54b697080364ce3749b0b4aca3b09f59e308b3b7d48d4789b6763a5567385f2",
       "bytes": 8964,
       "notes": "Derived dura: a hull of the outer brain. Built by scripts/build-membranes.mjs. Not a scanned membrane."
@@ -138,7 +127,6 @@
       "lodFile": "/models/hd/torso-membranes.glb",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_BP3D_4.0_obj_99.zip",
       "sha256": "eaadfd3b495445022829a422acbeba39f74328dd14cfd288a461c0339937c45a",
       "bytes": 397520,
       "notes": "Derived pericardium and visceral/parietal pleura from the full-body heart and lungs. Built by scripts/build-membranes.mjs."
@@ -149,10 +137,9 @@
       "lodFile": "/models/hd/female-pelvis.glb",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "sourceUrl": "https://cdn.humanatlas.io/digital-objects/ref-organ/united-female/v1.5/assets/3d-vh-f-united.glb",
       "sha256": "866fc7d00caeb5d155f8a56cca13cc7a429be2b9dbba9150a925b87a539aaadc",
       "bytes": 247048,
-      "notes": "Human Reference Atlas united female v1.5 (NIH 3D 3DPX-020992, CC BY 4.0). Uterus, ovaries, uterine tubes, vagina, and bladder registered to the overview pelvis. Built by scripts/build-female-pelvis.mjs."
+      "notes": "Uterus, ovaries, uterine tubes, vagina, and bladder registered to the overview pelvis. Built by scripts/build-female-pelvis.mjs."
     },
     {
       "id": "lymph",
@@ -160,10 +147,9 @@
       "lodFile": "/models/hd/lymph.glb",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "sourceUrl": "https://raw.githubusercontent.com/LluisV/Z-Anatomy/PC-Version/Resources/Models/FBX/LymphoidOrgans100.fbx",
       "sha256": "e02a1dd1b452173acee74a304b0f3473af0b488dd542751aca11014f2918c5d0",
       "bytes": 527380,
-      "notes": "Z-Anatomy lymphoid organs (CC BY-SA 4.0). Nodes, thymus, and palatine tonsils in the skeleton frame. No lymphatic vessels in the file. Spleen omitted because the full-body spleen is already loaded. Built by scripts/build-lymph.mjs."
+      "notes": "Nodes, thymus, and palatine tonsils in the skeleton frame. No lymphatic vessels in the file. Spleen omitted because the full-body spleen is already loaded. Built by scripts/build-lymph.mjs."
     },
     {
       "id": "skin",
@@ -171,10 +157,9 @@
       "lodFile": "/models/hd/skin.glb",
       "license": "CC BY-SA 2.1 Japan",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/",
-      "sourceUrl": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/BodyParts3D_3.0_obj_95.zip",
       "sha256": "1dfbb45291d0d66e8e0bb854057400092b9e6290a5c65f9acb1494f498f71369",
       "bytes": 388576,
-      "notes": "BodyParts3D FMA7163 whole-body skin, placed with the torso-organ transform and cut into head, torso, arms, and legs. Inward sheets dropped. Built by scripts/build-skin.mjs."
+      "notes": "Whole-body skin (FMA7163), placed with the torso-organ transform and cut into head, torso, arms, and legs. Inward sheets dropped. Built by scripts/build-skin.mjs."
     }
   ]
 }
