@@ -142,7 +142,7 @@ button { cursor: pointer; }
   top: 16px;
   left: 16px;
   bottom: 16px;
-  width: min(460px, 36vw);
+  width: 240px;
   display: flex;
   flex-direction: column;
   gap: 12px;
