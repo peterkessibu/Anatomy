@@ -302,7 +302,7 @@ export function App() {
     setPackId(id)
     gestureRef.current.solo = false
     setSolo(false)
-    setPeel(id === 'full' ? 'bone' : 'all')
+    setPeel('all')
     setResetToken((value) => value + 1)
     if (comparison) setPathologyId(comparison.id)
     if (packCase) setCaseId(packCase.id)
