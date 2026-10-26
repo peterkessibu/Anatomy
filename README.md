@@ -123,7 +123,7 @@ MediaPipe HandLandmarker tracks up to two hands from the webcam. A compact mirro
 
 ## Camera
 
-The webcam stays off until **Turn camera on** in the thumbnail. Mouse and voice work with no camera, and the hand-tracking script, wasm, and model are not downloaded until the camera is on. The thumbnail says “Loading hand tracking…” while those files arrive. Localhost is a secure context, so Chrome and Firefox can allow the camera without HTTPS. Another host needs HTTPS.
+The webcam stays off until **Turn camera on** in the thumbnail. Mouse and voice work with no camera. The hand-tracking library, wasm, and model download when the lab opens, so gestures are ready before the camera starts. The thumbnail says “Gestures ready” once that download finishes. It says “Loading hand tracking…” only if the camera is turned on before the download finishes. The signed-out landing page does not load those files. Localhost is a secure context, so Chrome and Firefox can allow the camera without HTTPS. Another host needs HTTPS.
 
 If permission is denied, or the hand model fails to load, use the mouse: drag to orbit, scroll to zoom, click to select, and use the layer HUD to peel. **Try camera again** retries `getUserMedia`.
 
@@ -161,6 +161,6 @@ The explain prompt asks for location, function, brief clinical relevance, and ne
 
 Schematic pack files (`public/models/schematic-*.glb`) are original teaching diagrams, not clinical scans. They are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Mesh names match the pack catalogs. Regenerate with `npm run model`. See `public/models/SOURCE.txt`.
 
-The full-body view loads a reference skeleton from `/models/skeleton.glb`. It is centered, scaled to 1.8 units, and stands on y = 0. Full body opens on the Bone layer so that mesh is visible. Draco decoding uses `/draco/`. If that file fails to load, a toast appears and the schematic mannequin stays usable.
+The full-body view loads a reference skeleton from `/models/skeleton.glb`. It is centered, scaled to 1.8 units, and stands on y = 0. Full body opens on the All layer so the high-definition muscles, organs, and skeleton are the first view. Draco decoding uses `/draco/`. If that file fails to load, a toast appears and the schematic mannequin stays usable.
 
 Full body, Upper limb, Lower limb, Skull, Heart, and Neuro lazy-load higher-definition meshes from `public/models/hd/`. Female pelvic organs are shown with the Male/Female control. **Crisp** uses the full mesh and a higher pixel ratio. **Fast** uses a simplified LOD where one exists, and a lower pixel ratio otherwise. Refresh those files with `npm run models:hd`. License terms are in `ATTRIBUTIONS.md`, linked from the app as Licenses.

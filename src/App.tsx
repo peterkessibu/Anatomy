@@ -79,7 +79,7 @@ export function App() {
   const [notes, setNotes] = useState<Record<string, string>>(loadNotes)
   const [phase, setPhase] = useState<CameraPhase>('off')
   const [gesture, setGesture] = useState('Show your hand')
-  const [peel, setPeel] = useState<Peel>('bone')
+  const [peel, setPeel] = useState<Peel>('all')
   const [bodySex, setBodySex] = useState<BodySex>('male')
   const [crisp, setCrisp] = useState(true)
   const [detailsOpen, setDetailsOpen] = useState(false)
@@ -302,7 +302,7 @@ export function App() {
     setPackId(id)
     gestureRef.current.solo = false
     setSolo(false)
-    setPeel(id === 'full' ? 'bone' : 'all')
+    setPeel('all')
     setResetToken((value) => value + 1)
     if (comparison) setPathologyId(comparison.id)
     if (packCase) setCaseId(packCase.id)

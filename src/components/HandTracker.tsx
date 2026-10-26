@@ -26,6 +26,41 @@ const WASM_BASE = '/mediapipe'
 const MODEL_PATH = '/mediapipe/hand_landmarker.task'
 const BUSY_RETRIES = 3
 
+type PreparedTracker = {
+  landmarker: RunningLandmarker
+  connections: ReadonlyArray<{ start: number; end: number }>
+}
+
+let preparedTracker: Promise<PreparedTracker> | null = null
+
+function loadHandTracker(): Promise<PreparedTracker> {
+  if (!preparedTracker) {
+    preparedTracker = (async () => {
+      const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision')
+      const vision = await FilesetResolver.forVisionTasks(WASM_BASE)
+      try {
+        const landmarker = await HandLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'GPU' },
+          runningMode: 'VIDEO',
+          numHands: 2,
+        })
+        return { landmarker, connections: HandLandmarker.HAND_CONNECTIONS }
+      } catch {
+        const landmarker = await HandLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'CPU' },
+          runningMode: 'VIDEO',
+          numHands: 2,
+        })
+        return { landmarker, connections: HandLandmarker.HAND_CONNECTIONS }
+      }
+    })().catch((error: unknown) => {
+      preparedTracker = null
+      throw error
+    })
+  }
+  return preparedTracker
+}
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 async function openCamera(isStopped: () => boolean): Promise<MediaStream> {
@@ -76,6 +111,24 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
   const [hint, setHint] = useState('Camera off')
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [trackerReady, setTrackerReady] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    loadHandTracker()
+      .then(() => {
+        if (cancelled) return
+        setTrackerReady(true)
+        setHint((current) => (current === 'Camera off' ? 'Gestures ready' : current))
+      })
+      .catch((error: unknown) => {
+        console.error('Hand tracking model failed to load', error)
+        if (!cancelled) setFailed(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     explodeRef.current = explode
@@ -220,28 +273,11 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
       canvas.width = video.videoWidth || 640
       canvas.height = video.videoHeight || 480
       try {
-        if (!stopped) setHint('Loading hand tracking…')
-        const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision')
-        connections = HandLandmarker.HAND_CONNECTIONS
-        const vision = await FilesetResolver.forVisionTasks(WASM_BASE)
-        try {
-          landmarker = await HandLandmarker.createFromOptions(vision, {
-            baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'GPU' },
-            runningMode: 'VIDEO',
-            numHands: 2,
-          })
-        } catch {
-          landmarker = await HandLandmarker.createFromOptions(vision, {
-            baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'CPU' },
-            runningMode: 'VIDEO',
-            numHands: 2,
-          })
-        }
-        if (stopped) {
-          landmarker.close()
-          landmarker = null
-          return
-        }
+        if (!trackerReady && !stopped) setHint('Loading hand tracking…')
+        const loaded = await loadHandTracker()
+        if (stopped) return
+        connections = loaded.connections
+        landmarker = loaded.landmarker
         setPhase('live', calibrationRef.current ? 'Hand tracking on' : 'Show an open palm to calibrate')
         onLabel('Show your hand')
         frame = requestAnimationFrame(loop)
@@ -258,14 +294,14 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
       stopped = true
       if (listening) bridge.listen?.(false)
       cancelAnimationFrame(frame)
-      landmarker?.close()
+      landmarker = null
       const stream = video.srcObject
       if (stream instanceof MediaStream) {
         for (const track of stream.getTracks()) track.stop()
       }
       video.srcObject = null
     }
-  }, [attempt, onChip, onLabel, onPhase])
+  }, [attempt, onChip, onLabel, onPhase, trackerReady])
 
   return (
     <div className="hand-pip" aria-busy={attempt > 0 && !failed && hint === 'Loading hand tracking…'}>
