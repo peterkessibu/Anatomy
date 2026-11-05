@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { base64ToPcm16, downsample, floatToPcm16, pcm16ToBase64 } from './pcm.ts'
+import { downsample, floatToPcm16, pcm16Chunker } from './pcm.ts'
 
 test('downsample averages pairs from 32 kHz to 16 kHz', () => {
   const input = new Float32Array([0.2, 0.4, -0.2, -0.4, 1, 1])
@@ -11,11 +11,17 @@ test('downsample averages pairs from 32 kHz to 16 kHz', () => {
   assert.equal(output[2], 1)
 })
 
-test('pcm16 round-trips through base64', () => {
-  const pcm = floatToPcm16(new Float32Array([0, 1, -1, 0.5]))
-  assert.equal(pcm[0], 0)
-  assert.equal(pcm[1], 32767)
-  assert.equal(pcm[2], -32768)
-  const decoded = base64ToPcm16(pcm16ToBase64(pcm))
-  assert.deepEqual([...decoded], [...pcm])
+test('floatToPcm16 clamps to the 16-bit range', () => {
+  const pcm = floatToPcm16(new Float32Array([0, 1, -1, 2]))
+  assert.deepEqual([...pcm], [0, 32767, -32768, 32767])
+})
+
+test('the chunker carries a split sample into the next frame', () => {
+  const source = new Int16Array([1, -2, 300, -32768])
+  const bytes = new Uint8Array(source.buffer)
+  const next = pcm16Chunker()
+  const first = next(bytes.slice(0, 3).buffer)
+  const second = next(bytes.slice(3).buffer)
+  assert.deepEqual([...first], [1])
+  assert.deepEqual([...second], [-2, 300, -32768])
 })

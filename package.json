@@ -12,14 +12,13 @@
     "prebuild": "node scripts/build-anatomy-glb.mjs && node scripts/copy-mediapipe.mjs && node scripts/copy-draco.mjs",
     "dev": "vite --host --port 4317 --strictPort",
     "convex:dev": "convex dev",
-    "test": "node --experimental-strip-types --test src/lib/oneEuro.test.ts src/lib/gestures.test.ts src/lib/liveModel.test.ts src/lib/pcm.test.ts src/lib/liveToken.test.ts src/lib/voiceParts.test.ts src/lib/voiceActions.test.ts server/mediapipe-assets.test.ts src/lib/userProfile.test.ts src/lib/labPath.test.ts src/lib/mamboReply.test.ts && vitest run",
+    "test": "node --experimental-strip-types --test src/lib/oneEuro.test.ts src/lib/gestures.test.ts src/lib/voiceModel.test.ts src/lib/pcm.test.ts src/lib/voiceToken.test.ts src/lib/agentSession.test.ts src/lib/voiceParts.test.ts src/lib/voiceActions.test.ts server/mediapipe-assets.test.ts server/together.test.ts src/lib/userProfile.test.ts src/lib/labPath.test.ts src/lib/mamboReply.test.ts && vitest run",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host --port 4317 --strictPort"
   },
   "dependencies": {
     "@auth/core": "^0.41.3",
     "@convex-dev/auth": "^0.0.96",
-    "@google/genai": "^1.22.0",
     "@mediapipe/tasks-vision": "^0.10.22",
     "@react-three/drei": "^10.7.6",
     "@react-three/fiber": "^9.3.0",

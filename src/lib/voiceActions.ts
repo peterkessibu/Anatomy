@@ -29,6 +29,8 @@ export type VoicePlan = {
   ok: boolean
   speech: string
   actions: VoiceAction[]
+  /** The full catalog note, for the tutor to teach from. */
+  note?: string
 }
 
 export type ToolCall = {
@@ -184,7 +186,7 @@ export function planTool(name: string, args: Record<string, unknown>, context: V
     const actions: VoiceAction[] = []
     if (part.packId !== context.packId) actions.push({ type: 'pack', packId: part.packId })
     actions.push({ type: 'select', id: part.id }, { type: 'focus', id: part.id }, { type: 'explain', id: part.id })
-    return { ok: true, speech, actions }
+    return { ok: true, speech, actions, ...(note ? { note } : {}) }
   }
   if (name === 'dissect') {
     const depth = args.depth === 'shallow' || args.depth === 'deep' ? args.depth : 'mid'

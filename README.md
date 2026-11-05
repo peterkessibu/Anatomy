@@ -1,6 +1,6 @@
 # Anatomy
 
-Anatomy Lab is a browser study bench for medical students. Schematic 3D models can be orbited, peeled by dissection layer, exploded, quizzed, and explained with Gemini. Hand gestures run on-device with MediaPipe. The mouse works when the camera is unavailable.
+Anatomy Lab is a browser study bench for medical students. Schematic 3D models can be orbited, peeled by dissection layer, exploded, quizzed, and explained by GLM on Together AI. Hand gestures run on-device with MediaPipe. The mouse works when the camera is unavailable.
 
 ## Install
 
@@ -82,20 +82,20 @@ Clear deck wipes only that local key.
 
 ## Clinical cases
 
-Open **Cases** and choose a vignette. The bench jumps to that pack, highlights the focus structure in teal, and marks neighbors in blue. **Explain** sends the vignette plus the catalog note to Gemini. It teaches the anatomy of the vignette and does not add a diagnosis.
+Open **Cases** and choose a vignette. The bench jumps to that pack, highlights the focus structure in teal, and marks neighbors in blue. **Explain** sends the vignette plus the catalog note to the model. It teaches the anatomy of the vignette and does not add a diagnosis.
 
 ## Compare
 
 **Compare** has two drills.
 
-- **Pathology** lists schematic findings (enlarged heart, smaller lung, shifted clavicle, dropped biceps, thick left ventricle, inward parietal bone, swollen cerebrum). Toggle Healthy / Pathology, or **Start drill** and say which one is on the bench. **Explain** asks Gemini to talk through the comparison.
+- **Pathology** lists schematic findings (enlarged heart, smaller lung, shifted clavicle, dropped biceps, thick left ventricle, inward parietal bone, swollen cerebrum). Toggle Healthy / Pathology, or **Start drill** and say which one is on the bench. **Explain** asks the model to talk through the comparison.
 - **Laterality** asks left or right for a highlighted pair in the current pack. Full body, Upper limb, Lower limb, Skull, and Neuro have pairs. Answers go into the review deck.
 
 ## Socratic quiz
 
-Open **Socratic**, select a structure, and click **Ask a question**. The server asks Gemini for one free-text question grounded on the catalog note. The expected answer stays on the server. Submit a few sentences and **Submit answer** grades it through `POST /api/socratic`. The score (0–5) updates the review deck. Pass is 4 or 5.
+Open **Socratic**, select a structure, and click **Ask a question**. The server asks the model for one free-text question grounded on the catalog note. The expected answer stays on the server. Submit a few sentences and **Submit answer** grades it through `POST /api/socratic`. The score (0–5) updates the review deck. Pass is 4 or 5.
 
-Both generation and grading use `@google/genai` on the server. This app does not use the Vercel AI SDK. The API key is never sent to the browser.
+Both generation and grading call Together AI from the server. The API key is never sent to the browser.
 
 ## Gestures
 
@@ -127,13 +127,13 @@ The webcam stays off until **Turn camera on** in the thumbnail. Mouse and voice 
 
 If permission is denied, or the hand model fails to load, use the mouse: drag to orbit, scroll to zoom, click to select, and use the layer HUD to peel. **Try camera again** retries `getUserMedia`.
 
-## Gemini
+## Together AI
 
-Explanations and Socratic grading use `@google/genai` on the server only (not the Vercel AI SDK). The default model is `gemini-2.5-flash`. Set `GEMINI_MODEL` in `.env.local` to override it.
+Explanations and Socratic grading call the [Together AI](https://docs.together.ai/reference/chat-completions-1) chat completions API from the server only. There is no SDK: `server/together.ts` uses `fetch`. The default model is `zai-org/GLM-5.3`, with thinking turned off so answers start streaming straight away. Set `TOGETHER_MODEL` in `.env.local` to use another model, such as the cheaper `zai-org/GLM-5.3-Flash`.
 
 ```bash
-GEMINI_API_KEY=your-key
-GEMINI_MODEL=gemini-2.5-flash
+TOGETHER_API_KEY=your-key
+TOGETHER_MODEL=zai-org/GLM-5.3
 ```
 
 Put the key in `.env.local`. Do not use a `VITE_` prefix. The Vite plugin in `server/explain-plugin.ts` reads the key for `npm run dev` and `npm run preview`.
@@ -143,17 +143,23 @@ Put the key in `.env.local`. Do not use a `VITE_` prefix. The Vite plugin in `se
 
 Select a structure and click **Explain**, or open Socratic and click **Ask a question**. Selecting a part does not call the API.
 
-If the key is missing, the panel shows that `GEMINI_API_KEY` is not set. Restart the dev server after changing `.env.local`. `.env.local` is gitignored.
+If the key is missing, the panel shows that `TOGETHER_API_KEY` is not set. Restart the dev server after changing `.env.local`. `.env.local` is gitignored.
 
 ## Voice
 
-Hold the small mic on the control bar to talk. Speech goes to the Gemini Live API as 16 kHz PCM and the reply is spoken audio, with a caption under the bar. The browser does not use `SpeechRecognition` or `speechSynthesis`.
+Tap the small mic on the control bar once to start talking. It keeps listening until you tap it again. Say what you want (“dissect the heart”, “peel to bone”, “zoom in”). The bench acts, Mambo confirms in a sentence, and it waits for the next instruction. Ask about a part (“what does this do?”, “what's it next to?”) and Mambo shows it, then explains from the catalog note. Ask for more to go further. Talking over Mambo cuts it off.
 
-`POST /api/live-token` mints a one-use ephemeral token with the server key and the native-audio model `gemini-3.8-live`. The key never goes to the browser. If the microphone is missing or blocked, a one-line text box takes the same turn.
+Voice runs on the [Deepgram Voice Agent](https://developers.deepgram.com/docs/voice-agent). One WebSocket carries 16 kHz PCM up and 24 kHz PCM back. Deepgram does the listening (`flux-general-en`, which detects the end of a turn), the thinking (`gpt-4o-mini` with the bench's tools), and the speaking (`aura-2-thalia-en`). Tools run in the browser, and the result goes back to the agent. The models are set in `src/lib/voiceModel.ts`. The browser does not use `SpeechRecognition` or `speechSynthesis`.
 
-Hold the thumb and pinky out to talk without the button. Point at the model and say “dissect this”; the finger wins over the current selection for about a second and a half after you put the hand down. One hand can point while the other holds the sign.
+```bash
+DEEPGRAM_API_KEY=your-key
+```
 
-Restart the dev server after adding `GEMINI_API_KEY`. Without the key the caption says it is not set. Typed commands that the bench already understands, such as “dissect the heart”, “go deeper”, “what’s this”, and “put it back”, still run. The model says so when a part has no mesh. When a tool runs, Gemini is told to speak its short narration, and that line is also the caption.
+`POST /api/voice-token` asks Deepgram for a 30-second token with the server key. The browser uses that token only to open the socket. The key never goes to the browser. If the microphone is missing or blocked, a one-line text box sends the same turn. A typed-only session closes after a minute without a new turn.
+
+Raise the thumb and pinky to start or stop listening without the button. Point at the model and say “dissect this”. The pointed part wins over the current selection for about a second and a half after you lower your hand. One hand can point while the other makes the sign.
+
+Restart the dev server after adding `DEEPGRAM_API_KEY`. Without the key the caption says it is not set. Typed commands that the bench already understands, such as “dissect the heart”, “go deeper”, “what’s this”, and “put it back”, still run. Mambo says so when a part has no mesh.
 
 The explain prompt asks for location, function, brief clinical relevance, and neighboring structures, in an educational tone grounded on the catalog name and note.
 

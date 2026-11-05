@@ -83,7 +83,7 @@ export function PathologyBrowse({ comparison, showPathology, onToggle, onDrill }
             })
           }
         >
-          {explain.phase === 'loading' ? 'Asking Gemini…' : 'Explain'}
+          {explain.phase === 'loading' ? 'Asking GLM…' : 'Explain'}
         </button>
         <button type="button" onClick={onDrill}>
           Start drill

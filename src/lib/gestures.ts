@@ -591,7 +591,7 @@ export function stepGesture(
   }
   if (pose === 'shaka') {
     step.listen = true
-    step.label = 'Hold to talk'
+    step.label = 'Talk on or off'
     if (!memory.listening) step.chip = 'Listening'
     memory.listening = true
     return step
@@ -630,7 +630,7 @@ function labelFor(pose: GesturePose): string {
   if (pose === 'ok') return 'OK'
   if (pose === 'thumb-up') return 'Thumbs up'
   if (pose === 'thumb-down') return 'Thumbs down'
-  if (pose === 'shaka') return 'Hold to talk'
+  if (pose === 'shaka') return 'Talk on or off'
   if (pose === 'push') return 'Palm push'
   if (pose === 'two-zoom') return 'Two-hand zoom'
   if (pose === 'two-twist') return 'Two-hand rotate'

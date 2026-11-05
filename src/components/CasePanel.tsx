@@ -14,7 +14,7 @@ export function CaseList({ cases, activeId, onSelect }: CaseListProps) {
   return (
     <aside className="panel list-panel">
       <h2>Clinical cases</h2>
-      <p className="catalog-note list-copy">Vignettes highlight a structure and its neighbors. Explain asks Gemini about the anatomy, not a diagnosis.</p>
+      <p className="catalog-note list-copy">Vignettes highlight a structure and its neighbors. Explain asks the tutor about the anatomy, not a diagnosis.</p>
       <ul className="schedule-list">
         {cases.map((item) => (
           <li key={item.id}>
@@ -67,7 +67,7 @@ export function CasePanel({ item, focus, related }: CasePanelProps) {
           })
         }
       >
-        {explain.phase === 'loading' ? 'Asking Gemini…' : 'Explain'}
+        {explain.phase === 'loading' ? 'Asking GLM…' : 'Explain'}
       </button>
       {explain.error ? <p className="banner error">{explain.error}</p> : null}
       {explain.text ? <article className="explanation">{explain.text}</article> : null}

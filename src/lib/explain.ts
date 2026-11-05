@@ -44,5 +44,5 @@ export async function streamExplanation(
   }
   accumulated += decoder.decode()
   onText(accumulated)
-  if (!accumulated.trim()) throw new Error('Gemini returned an empty explanation.')
+  if (!accumulated.trim()) throw new Error('The model returned an empty explanation.')
 }

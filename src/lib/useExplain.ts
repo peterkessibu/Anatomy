@@ -31,7 +31,7 @@ export function useExplain() {
     } catch (caught) {
       if (controller.signal.aborted) return
       setPhase('error')
-      setError(caught instanceof Error ? caught.message : 'Could not reach Gemini.')
+      setError(caught instanceof Error ? caught.message : 'Could not reach the model.')
     }
   }
 

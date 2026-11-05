@@ -47,7 +47,7 @@ export function SocraticPanel({ structure, onGraded }: SocraticPanelProps) {
     } catch (caught) {
       if (controller.signal.aborted) return
       setPhase('error')
-      setError(caught instanceof Error ? caught.message : 'Could not reach Gemini.')
+      setError(caught instanceof Error ? caught.message : 'Could not reach the model.')
     }
   }
 
@@ -76,7 +76,7 @@ export function SocraticPanel({ structure, onGraded }: SocraticPanelProps) {
       <p className="eyebrow">Socratic · {structure.region}</p>
       <h2>{structure.name}</h2>
       <p className="catalog-note">
-        Gemini writes a free-text question from the catalog note and grades your answer. The key stays on the server.
+        GLM writes a free-text question from the catalog note and grades your answer. The key stays on the server.
         The score is stored in the review deck.
       </p>
       {question ? <article className="explanation question-card">{question}</article> : null}

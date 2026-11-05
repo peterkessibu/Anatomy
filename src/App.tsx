@@ -38,7 +38,7 @@ import {
 import { bridge } from './lib/bridge.ts'
 import { commandToTool, planTool, type VoiceContext } from './lib/voiceActions.ts'
 import { structureNote, voiceParts } from './lib/voiceCatalog.ts'
-import { voiceDeclarations, voiceInstruction } from './lib/voiceTools.ts'
+import { voiceFunctions, voiceInstruction } from './lib/voiceTools.ts'
 import { loadGestureSettings, saveGestureSettings, type GestureSettings } from './lib/gestureSettings.ts'
 import { layersIn, stepPeel, structureVisible, type Peel } from './lib/layers.ts'
 import { loadNotes, saveNotes } from './lib/notes.ts'
@@ -155,7 +155,7 @@ export function App() {
 
   const anatomyParts = useMemo(() => voiceParts(), [])
   const voiceInstructionText = useMemo(() => voiceInstruction(anatomyParts, profile?.role), [anatomyParts, profile?.role])
-  const voiceTools = useMemo(() => [{ functionDeclarations: voiceDeclarations(anatomyParts) }], [anatomyParts])
+  const voiceTools = useMemo(() => voiceFunctions(), [])
   const pointedAt = useRef(0)
   const voiceRef = useRef<VoiceContext>({
     parts: anatomyParts,
@@ -988,12 +988,13 @@ export function App() {
               ) : null}
               <span className="keycap">R</span>
               <VoiceMic
-                systemInstruction={voiceInstructionText}
-                tools={voiceTools}
+                prompt={voiceInstructionText}
+                functions={voiceTools}
                 onTool={async (calls) =>
                   calls.map((call) => {
-                    const plan = runVoice(call.name ?? '', call.args ?? {})
-                    return { id: call.id, name: call.name ?? 'tool', response: { ok: plan.ok, speech: plan.speech } }
+                    const plan = runVoice(call.name, call.args)
+                    const response = { ok: plan.ok, speech: plan.speech, ...(plan.note ? { note: plan.note } : {}) }
+                    return { id: call.id, name: call.name, response }
                   })
                 }
                 onCommand={(text) => {

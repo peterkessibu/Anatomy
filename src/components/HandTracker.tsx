@@ -111,19 +111,19 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
   const [hint, setHint] = useState('Camera off')
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const [trackerReady, setTrackerReady] = useState(false)
+  // A ref, not state: the preload finishing must not restart a camera that is already on.
+  const trackerReady = useRef(false)
 
   useEffect(() => {
     let cancelled = false
     loadHandTracker()
       .then(() => {
-        if (cancelled) return
-        setTrackerReady(true)
-        setHint((current) => (current === 'Camera off' ? 'Gestures ready' : current))
+        trackerReady.current = true
+        if (!cancelled) setHint((current) => (current === 'Camera off' ? 'Gestures ready' : current))
       })
       .catch((error: unknown) => {
-        console.error('Hand tracking model failed to load', error)
-        if (!cancelled) setFailed(true)
+        // Turning the camera on retries the load and reports a failure there.
+        console.warn('Hand tracking preload failed', error)
       })
     return () => {
       cancelled = true
@@ -273,7 +273,7 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
       canvas.width = video.videoWidth || 640
       canvas.height = video.videoHeight || 480
       try {
-        if (!trackerReady && !stopped) setHint('Loading hand tracking…')
+        if (!trackerReady.current && !stopped) setHint('Loading hand tracking…')
         const loaded = await loadHandTracker()
         if (stopped) return
         connections = loaded.connections
@@ -301,7 +301,7 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
       }
       video.srcObject = null
     }
-  }, [attempt, onChip, onLabel, onPhase, trackerReady])
+  }, [attempt, onChip, onLabel, onPhase])
 
   return (
     <div className="hand-pip" aria-busy={attempt > 0 && !failed && hint === 'Loading hand tracking…'}>

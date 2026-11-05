@@ -1,13 +1,12 @@
-import { OUTPUT_SAMPLE_RATE } from './liveModel.ts'
-import { base64ToPcm16 } from './pcm.ts'
+import { OUTPUT_SAMPLE_RATE } from './voiceModel.ts'
 
 export type PcmPlayer = {
-  enqueue: (base64Pcm: string) => void
+  enqueue: (pcm: Int16Array) => void
   stop: () => void
   close: () => void
 }
 
-/** Plays 24 kHz 16-bit PCM from the Live API in order. */
+/** Plays 24 kHz 16-bit PCM from the voice agent in order. */
 export function createPcmPlayer(sampleRate = OUTPUT_SAMPLE_RATE): PcmPlayer {
   let context: AudioContext | null = null
   let next = 0
@@ -20,8 +19,7 @@ export function createPcmPlayer(sampleRate = OUTPUT_SAMPLE_RATE): PcmPlayer {
   }
 
   return {
-    enqueue(base64Pcm: string) {
-      const pcm = base64ToPcm16(base64Pcm)
+    enqueue(pcm: Int16Array) {
       if (!pcm.length) return
       const ctx = audio()
       const buffer = ctx.createBuffer(1, pcm.length, sampleRate)
