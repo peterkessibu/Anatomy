@@ -378,6 +378,8 @@ button { cursor: pointer; }
 }
 .gesture-chip ~ .gesture-panel { top: 96px; }
 .gesture-panel label { display: flex; align-items: center; gap: 8px; }
+.gesture-group { display: grid; gap: 6px; margin: 4px 0 0; padding: 8px 0 0; border: 0; border-top: 1px solid var(--line); }
+.gesture-group legend { padding: 0 0 4px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .gesture-panel small { margin-left: auto; color: var(--muted); }
 .gesture-sensitivity input[type='range'] { width: 120px; margin-left: auto; accent-color: var(--teal); }
 .skeleton-toast {

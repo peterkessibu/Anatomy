@@ -13,6 +13,7 @@ export const GESTURE_IDS = [
   'swipe',
   'two-zoom',
   'two-twist',
+  'two-explode',
   'thumb-up',
   'thumb-down',
   'peace',
@@ -59,6 +60,7 @@ export type GesturePose =
   | 'shaka'
   | 'two-zoom'
   | 'two-twist'
+  | 'two-explode'
 
 export type GestureMemory = {
   pose: GesturePose
@@ -99,6 +101,11 @@ export type GestureMemory = {
   filtersB: OneEuroFilter[] | null
   seenUntil: number
   calibrated: boolean
+  /** Pose of the support hand (the second hand in view), debounced on its own. */
+  supportPose: GesturePose
+  supportCandidate: GesturePose
+  supportSince: number
+  supportFired: GesturePose | null
 }
 
 export type GestureStep = {
@@ -116,7 +123,9 @@ export type GestureStep = {
   structure: -1 | 0 | 1
   details: boolean
   isolate: boolean
-  quiz: 'confirm' | 'skip' | null
+  focus: boolean
+  /** Hands in view that passed the confidence floor. */
+  hands: number
   chip: string | null
   label: string
   calibration: GestureCalibration | null
@@ -168,6 +177,10 @@ export function createGestureMemory(): GestureMemory {
     filtersB: null,
     seenUntil: 0,
     calibrated: false,
+    supportPose: 'none',
+    supportCandidate: 'none',
+    supportSince: 0,
+    supportFired: null,
   }
 }
 
@@ -187,7 +200,8 @@ function blank(label: string): GestureStep {
     structure: 0,
     details: false,
     isolate: false,
-    quiz: null,
+    focus: false,
+    hands: 0,
     chip: null,
     label,
     calibration: null,
@@ -436,6 +450,9 @@ function lost(memory: GestureMemory, now: number, sensitivity: number): GestureS
     memory.twoAngle = null
     memory.palmValue = null
     memory.listening = false
+    memory.supportPose = 'none'
+    memory.supportCandidate = 'none'
+    memory.supportFired = null
   }
   return step
 }
@@ -479,6 +496,9 @@ export function stepGesture(
     memory.filtersB = null
     memory.twoDist = null
     memory.twoAngle = null
+    memory.supportPose = 'none'
+    memory.supportCandidate = 'none'
+    memory.supportFired = null
   }
 
   const cues = measureHand(smoothedPrimary.points, primary.handedness)
@@ -512,6 +532,7 @@ export function stepGesture(
   if (pose !== previous) memory.poseSince = now
 
   const step = blank(labelFor(pose))
+  step.hands = secondPoints ? 2 : 1
   const isolateMs = 640
   if (wasPinching && !memory.pinchHeld && memory.pinchArmed) {
     releasePinch(memory, now, isolateMs, step, options)
@@ -528,18 +549,19 @@ export function stepGesture(
     memory.listening = false
   }
   if (other && pose !== 'point' && pointCue(other)) step.aim = aimOf(other.indexTip)
+  if (other) supportCommand(memory, other, limits, pose, now, sensitivity, step, options)
 
   if (other && (pose === 'open' || pose === 'pinch' || pose === 'none' || pose === 'spread')) {
     const otherPinch = other.pinch < limits.pinchEnter
-    const otherOpen = other.extended.filter(Boolean).length >= 3
+    const otherOpen = other.extended.slice(1).filter(Boolean).length >= 3
     const primaryPinch = memory.pinchHeld
-    const primaryOpen = fingers.filter(Boolean).length >= 3
+    const primaryOpen = fingers.slice(1).filter(Boolean).length >= 3
     if (primaryPinch && otherPinch && allow(options, 'two-zoom')) {
       memory.pinchZooming = true
       return twoHandZoom(memory, cues, other, now, sensitivity, step)
     }
-    if (primaryOpen && otherOpen && allow(options, 'two-twist') && !primaryPinch) {
-      return twoHandTwist(memory, cues, other, now, sensitivity, step)
+    if (primaryOpen && otherOpen && !primaryPinch && (allow(options, 'two-twist') || allow(options, 'two-explode'))) {
+      return twoHandTwist(memory, cues, other, now, sensitivity, step, explodeSeed, options)
     }
   }
 
@@ -582,12 +604,12 @@ export function stepGesture(
     step.chip = 'Details'
   }
   if (pose === 'thumb-up' && fire(memory, 'thumb-up', now, 500)) {
-    step.quiz = 'confirm'
-    step.chip = 'Confirm'
+    step.focus = true
+    step.chip = 'Focus'
   }
   if (pose === 'thumb-down' && fire(memory, 'thumb-down', now, 500)) {
-    step.quiz = 'skip'
-    step.chip = 'Skip'
+    step.isolate = true
+    step.chip = 'Isolate'
   }
   if (pose === 'shaka') {
     step.listen = true
@@ -634,6 +656,7 @@ function labelFor(pose: GesturePose): string {
   if (pose === 'push') return 'Palm push'
   if (pose === 'two-zoom') return 'Two-hand zoom'
   if (pose === 'two-twist') return 'Two-hand rotate'
+  if (pose === 'two-explode') return 'Two-hand pull'
   return 'Hand'
 }
 
@@ -762,19 +785,85 @@ function twoHandTwist(
   now: number,
   sensitivity: number,
   step: GestureStep,
+  explodeSeed: number,
+  options: GestureOptions | undefined,
 ): GestureStep {
   const angle = Math.atan2(other.wrist.y - primary.wrist.y, other.wrist.x - primary.wrist.x)
-  if (memory.twoAngle == null) memory.twoAngle = angle
-  let delta = angle - memory.twoAngle
-  if (delta > Math.PI) delta -= Math.PI * 2
-  if (delta < -Math.PI) delta += Math.PI * 2
+  const span = distance(primary.wrist, other.wrist) / Math.max((primary.palm + other.palm) / 2, 1e-4)
+  if (memory.twoAngle == null || memory.twoDist == null) {
+    memory.twoAngle = angle
+    memory.twoDist = span
+    memory.explode = explodeSeed
+  }
+  let turn = angle - memory.twoAngle
+  if (turn > Math.PI) turn -= Math.PI * 2
+  if (turn < -Math.PI) turn += Math.PI * 2
+  const stretch = span - memory.twoDist
   memory.twoAngle = angle
-  memory.twoDist = null
-  const dead = 0.02 / sensitivity
-  step.twist = Math.abs(delta) < dead ? 0 : clamp(delta, -0.12 * sensitivity, 0.12 * sensitivity)
-  step.label = 'Two-hand rotate'
+  memory.twoDist = span
   memory.orbitVX = 0
   memory.orbitVY = 0
+  step.label = 'Two hands'
+
+  // Each frame goes to whichever motion is larger, so pulling apart does not also spin the model.
+  const turning = Math.abs(turn) >= 0.02 / sensitivity && allow(options, 'two-twist')
+  const pulling = Math.abs(stretch) >= 0.03 / sensitivity && allow(options, 'two-explode')
+  if (turning && (!pulling || Math.abs(turn) * 4 >= Math.abs(stretch))) {
+    step.twist = clamp(turn, -0.12 * sensitivity, 0.12 * sensitivity)
+    step.label = 'Two-hand rotate'
+  } else if (pulling) {
+    memory.explode = clamp(memory.explode + clamp(stretch * 0.14 * sensitivity, -0.06, 0.06), 0, 1)
+    step.explode = memory.explode
+    step.label = 'Two-hand pull'
+  }
   void now
   return step
+}
+
+const SUPPORT_POSES: GesturePose[] = ['peace', 'three', 'ok', 'thumb-up', 'thumb-down']
+
+/**
+ * The support hand gives one-shot commands while the main hand keeps moving the model.
+ * Its pose is debounced apart from the main hand and fires once per hold.
+ */
+function supportCommand(
+  memory: GestureMemory,
+  other: HandCues,
+  limits: Thresholds,
+  mainPose: GesturePose,
+  now: number,
+  sensitivity: number,
+  step: GestureStep,
+  options: GestureOptions | undefined,
+) {
+  const raw = rawPose(other, other.extended, other.pinch < limits.pinchEnter, false, false)
+  const next = SUPPORT_POSES.includes(raw) ? raw : 'none'
+  if (next !== memory.supportCandidate) {
+    memory.supportCandidate = next
+    memory.supportSince = now
+  }
+  if (now - memory.supportSince >= 260 / sensitivity) memory.supportPose = next
+  const pose = memory.supportPose
+  if (pose === 'none') {
+    memory.supportFired = null
+    return
+  }
+  if (memory.supportFired === pose || pose === mainPose) return
+  memory.supportFired = pose
+  if (pose === 'peace' && allow(options, 'peace')) {
+    step.labels = true
+    step.chip = 'Labels'
+  } else if (pose === 'three' && allow(options, 'three')) {
+    step.cyclePack = true
+    step.chip = 'Next pack'
+  } else if (pose === 'ok' && allow(options, 'ok')) {
+    step.details = true
+    step.chip = 'Details'
+  } else if (pose === 'thumb-up' && allow(options, 'thumb-up')) {
+    step.focus = true
+    step.chip = 'Focus'
+  } else if (pose === 'thumb-down' && allow(options, 'thumb-down')) {
+    step.isolate = true
+    step.chip = 'Isolate'
+  }
 }

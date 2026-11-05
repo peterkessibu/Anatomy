@@ -110,7 +110,8 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
   const calibrationRef = useRef(loadGestureCalibration())
   const [hint, setHint] = useState('Camera off')
   const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
+  // Start looking for hands as soon as the lab mounts. 0 means the camera is off.
+  const [attempt, setAttempt] = useState(1)
   // A ref, not state: the preload finishing must not restart a camera that is already on.
   const trackerReady = useRef(false)
 
@@ -159,13 +160,13 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
       onPhase(phase)
     }
 
-    const drawHand = (landmarks: Landmark[]) => {
+    const drawHand = (landmarks: Landmark[], role: 'main' | 'support') => {
       if (!context) return
       const width = canvas.width
       const height = canvas.height
       context.lineWidth = 2
-      context.strokeStyle = 'rgba(61, 206, 180, 0.9)'
-      context.fillStyle = '#f3e6d4'
+      context.strokeStyle = role === 'main' ? 'rgba(61, 206, 180, 0.9)' : 'rgba(226, 182, 87, 0.9)'
+      context.fillStyle = role === 'main' ? '#f3e6d4' : '#fbe7b5'
       context.beginPath()
       for (const connection of connections) {
         const start = landmarks[connection.start]
@@ -202,9 +203,11 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
       })
       if (context) {
         context.clearRect(0, 0, canvas.width, canvas.height)
-        for (const hand of hands) {
-          if (hand.confidence >= 0.5) drawHand(hand.landmarks)
-        }
+        // Same ordering as the gesture engine: the hand on the user's right is the main hand.
+        const seen = hands
+          .filter((hand) => hand.confidence >= 0.5)
+          .sort((a, b) => (a.landmarks[0]?.x ?? 0) - (b.landmarks[0]?.x ?? 0))
+        seen.forEach((hand, index) => drawHand(hand.landmarks, index === 0 ? 'main' : 'support'))
       }
       const options = settingsRef.current
       const step = stepGesture(hands, memory, performance.now(), explodeRef.current, {
@@ -242,9 +245,11 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
       else if (step.details) onChip(bridge.details?.() ?? 'Details')
       else if (step.cyclePack) onChip(bridge.cyclePack?.() ?? 'Next pack')
       else if (step.structure) onChip(bridge.structure?.(step.structure) ?? step.chip ?? 'Next structure')
-      else if (step.quiz) onChip(bridge.quiz?.(step.quiz) ?? step.chip ?? 'Quiz')
+      else if (step.focus) onChip(bridge.focusSelected?.() ?? 'Focus')
       else if (step.chip) onChip(step.chip)
-      onLabel(hands.length ? step.label : 'Show your hand')
+      if (!hands.length) onLabel('Show your hands')
+      else if (step.hands >= 2 && !step.label.startsWith('Two')) onLabel(`Two hands · ${step.label}`)
+      else onLabel(step.label)
     }
 
     const start = async () => {
@@ -278,8 +283,8 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
         if (stopped) return
         connections = loaded.connections
         landmarker = loaded.landmarker
-        setPhase('live', calibrationRef.current ? 'Hand tracking on' : 'Show an open palm to calibrate')
-        onLabel('Show your hand')
+        setPhase('live', calibrationRef.current ? 'Hand tracking on · two hands' : 'Show an open palm to calibrate')
+        onLabel('Show your hands')
         frame = requestAnimationFrame(loop)
       } catch (error) {
         console.error('Hand tracking model failed to load', error)
@@ -300,8 +305,17 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
         for (const track of stream.getTracks()) track.stop()
       }
       video.srcObject = null
+      if (context) context.clearRect(0, 0, canvas.width, canvas.height)
     }
   }, [attempt, onChip, onLabel, onPhase])
+
+  const turnOff = () => {
+    setAttempt(0)
+    setFailed(false)
+    setHint('Camera off')
+    onPhase('off')
+    onLabel('Camera off')
+  }
 
   return (
     <div className="hand-pip" aria-busy={attempt > 0 && !failed && hint === 'Loading hand tracking…'}>
@@ -313,6 +327,10 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
       {attempt === 0 ? (
         <button type="button" onClick={() => setAttempt(1)}>
           Turn camera on
+        </button>
+      ) : !failed ? (
+        <button type="button" onClick={turnOff}>
+          Turn camera off
         </button>
       ) : null}
       {failed ? (

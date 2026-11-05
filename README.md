@@ -1,6 +1,6 @@
 # Anatomy
 
-Anatomy Lab is a browser study bench for medical students. Schematic 3D models can be orbited, peeled by dissection layer, exploded, quizzed, and explained by GLM on Together AI. Hand gestures run on-device with MediaPipe. The mouse works when the camera is unavailable.
+Anatomy Lab is a browser study bench for medical students. Schematic 3D models can be orbited, peeled by dissection layer, exploded, and explained by GLM on Together AI. Hand gestures run on-device with MediaPipe. The mouse works when the camera is unavailable.
 
 ## Install
 
@@ -64,66 +64,54 @@ The layer HUD on the right of the stage peels the model: **All → Skin → Fasc
 
 Reset view and the `R` key restore the camera and the explode amount. They leave the dissection layer where it is.
 
-## Study and quiz
+## Study
 
-- **Study** lists the structures on the current layer. Click the model or a list row. The catalog note is fixed; your notes are stored in `localStorage` under `anatomy-lab.notes.v1` (pack-scoped for the regional models).
-- **Explode** separates layers. The slider, a spread gesture, Reset view, and the `R` key control the bench. Reset also returns the camera. `R` is ignored while typing in a field.
-- **Quiz** asks up to eight name-the-part questions from the current pack. Each answer is written into the spaced-repetition deck.
-
-## Spaced repetition
-
-**Review** is an Anki-style SM-2 deck kept in `localStorage` under `anatomy-lab.srs.v1`.
-
-1. Take a Quiz, a laterality drill, a pathology drill, or a Socratic question.
-2. A miss stays **due now** and shows up under Due today. A correct answer is due tomorrow, then in six days, then by the ease factor.
-3. Open **Review**. The badge on the tab is the due count. **Review due** highlights each due structure and asks you to name it. The pack switches with the card.
-
-Clear deck wipes only that local key.
-
-## Clinical cases
-
-Open **Cases** and choose a vignette. The bench jumps to that pack, highlights the focus structure in teal, and marks neighbors in blue. **Explain** sends the vignette plus the catalog note to the model. It teaches the anatomy of the vignette and does not add a diagnosis.
-
-## Compare
-
-**Compare** has two drills.
-
-- **Pathology** lists schematic findings (enlarged heart, smaller lung, shifted clavicle, dropped biceps, thick left ventricle, inward parietal bone, swollen cerebrum). Toggle Healthy / Pathology, or **Start drill** and say which one is on the bench. **Explain** asks the model to talk through the comparison.
-- **Laterality** asks left or right for a highlighted pair in the current pack. Full body, Upper limb, Lower limb, Skull, and Neuro have pairs. Answers go into the review deck.
-
-## Socratic quiz
-
-Open **Socratic**, select a structure, and click **Ask a question**. The server asks the model for one free-text question grounded on the catalog note. The expected answer stays on the server. Submit a few sentences and **Submit answer** grades it through `POST /api/socratic`. The score (0–5) updates the review deck. Pass is 4 or 5.
-
-Both generation and grading call Together AI from the server. The API key is never sent to the browser.
+**Study** lists the structures on the current layer. Click the model or a list row. The catalog note is fixed; your notes are stored in `localStorage` under `anatomy-lab.notes.v1` (pack-scoped for the regional models). **Explode** separates layers. The slider, a spread or a two-hand pull, Reset view, and the `R` key control the bench. Reset also returns the camera. `R` is ignored while typing in a field.
 
 ## Gestures
 
 MediaPipe HandLandmarker tracks up to two hands from the webcam. A compact mirrored thumbnail sits at the top left and draws the landmarks over the video. Landmarks and the derived cursor are smoothed with a One Euro filter. Distances are divided by hand size (wrist to middle-finger MCP), fingers are scored from joint angles, and low-confidence frames are ignored. Poses use separate enter and exit thresholds, a short hold before a discrete action, and a cooldown so one pose does not fire twice. Orbit and zoom use a dead zone, a speed clamp, and a brief coast after you release. The first stable open palm stores a hand-size baseline in `localStorage` (`anatomy-gesture-calibration`). Until then the thumbnail says “Show an open palm to calibrate”; tracking still runs on the default thresholds. The hint bar under the header stays one line. **?** opens the gesture list, a sensitivity slider, and a checkbox for each gesture (`anatomy-gesture-settings`). A short chip names the action when a gesture is recognised.
 
+Both hands are tracked. The hand on your right is the **main hand** and moves the model. The other is the **support hand** and gives one-shot commands, so you can keep orbiting while you toggle labels or focus a part. With one hand in view, every gesture below works on that hand. In the thumbnail the main hand is drawn in teal and the support hand in gold.
+
+**Main hand**
+
 | Gesture | Result |
 | --- | --- |
 | Open palm, move | Orbit the camera |
 | Pinch (thumb and index, brief) | Select the structure under the mouse cursor |
-| Spread fingers | Explode layers. Relaxing the hand keeps the last amount |
 | Pinch and drag | Zoom |
+| Pinch and hold | Isolate the selected part. Pinch again to restore the rest |
+| Spread fingers | Explode layers. Relaxing the hand keeps the last amount |
 | Fist, brief hold | Reset camera and explode |
 | Index point, flick down | Peel to the next dissection layer |
 | Index point, flick up | Restore the previous dissection layer |
 | Index point, flick left or right | Previous or next visible structure |
-| Two-hand pinch, spread apart or together | Zoom |
-| Two open hands, rotate | Twist the model |
-| Thumbs up | Next quiz question after an answer is chosen. It does not pick the answer |
-| Thumbs down | Skip the quiz question |
-| Peace (index and middle) | Toggle labels in Study and Socratic |
-| Three fingers | Next region pack, unless a quiz or case has the pack locked |
-| OK sign | Show or hide the study details |
-| Pinch and hold | Isolate the selected part. Pinch again to restore the rest |
 | Palm push (open hand moving toward the camera) | Move the camera back |
+
+**Support hand**
+
+| Gesture | Result |
+| --- | --- |
+| Peace (index and middle) | Toggle labels |
+| Three fingers | Next region pack |
+| OK sign | Show or hide the study details |
+| Thumbs up | Frame the camera on the selected part |
+| Thumbs down | Isolate the selected part, or show all parts again |
+| Index point | Aim at a part, so voice can say “this” |
+| Thumb and pinky | Talk on or off |
+
+**Both hands**
+
+| Gesture | Result |
+| --- | --- |
+| Pinch with both, spread apart or together | Zoom |
+| Both open, turn like a wheel | Rotate the model |
+| Both open, pull apart or push together | Explode or close the model |
 
 ## Camera
 
-The webcam stays off until **Turn camera on** in the thumbnail. Mouse and voice work with no camera. The hand-tracking library, wasm, and model download when the lab opens, so gestures are ready before the camera starts. The thumbnail says “Gestures ready” once that download finishes. It says “Loading hand tracking…” only if the camera is turned on before the download finishes. The signed-out landing page does not load those files. Localhost is a secure context, so Chrome and Firefox can allow the camera without HTTPS. Another host needs HTTPS.
+The lab turns the camera on when it opens and starts looking for both hands. The browser asks for permission the first time. **Turn camera off** in the thumbnail stops the camera; **Turn camera on** starts it again. Mouse and voice work with no camera. The hand-tracking library, wasm, and model download when the lab opens. The thumbnail says “Loading hand tracking…” until that download finishes. The signed-out landing page does not load those files. Localhost is a secure context, so Chrome and Firefox can allow the camera without HTTPS. Another host needs HTTPS.
 
 If permission is denied, or the hand model fails to load, use the mouse: drag to orbit, scroll to zoom, click to select, and use the layer HUD to peel. **Try camera again** retries `getUserMedia`.
 
@@ -141,7 +129,7 @@ Put the key in `.env.local`. Do not use a `VITE_` prefix. The Vite plugin in `se
 - `POST /api/explain` streams a study or case explanation. The browser sends the catalog name, catalog note, your notes, and a vignette when you are in a case or comparison.
 - `POST /api/socratic` with `{ "action": "ask", "name", "note" }` returns a question id. `{ "action": "grade", "id", "answer" }` returns a score and feedback. The rubric never leaves the server.
 
-Select a structure and click **Explain**, or open Socratic and click **Ask a question**. Selecting a part does not call the API.
+Select a structure and click **Explain**. Selecting a part does not call the API. The `/api/socratic` route is still on the server, but the lab no longer has a screen that calls it.
 
 If the key is missing, the panel shows that `TOGETHER_API_KEY` is not set. Restart the dev server after changing `.env.local`. `.env.local` is gitignored.
 
