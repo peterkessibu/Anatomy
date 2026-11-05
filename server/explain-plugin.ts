@@ -3,6 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { loadEnv, type Connect, type Plugin } from 'vite'
 import { DEFAULT_MODEL, chat, chatStream } from './together.ts'
 import { handleVoiceToken } from './voice-token.ts'
+import { handleChat } from './chat.ts'
 import { learnerContext } from '../src/lib/userProfile.ts'
 
 type ExplainConfig = {
@@ -323,6 +324,9 @@ export function explainPlugin(): Plugin {
     })
     middlewares.use('/api/socratic', (req, res) => {
       void handleSocratic(req, res, config)
+    })
+    middlewares.use('/api/chat', (req, res) => {
+      void handleChat(req, res, config)
     })
     middlewares.use('/api/voice-token', (req, res) => {
       void handleVoiceToken(req, res, config.deepgramKey)

@@ -7,9 +7,14 @@ export type TogetherConfig = {
   model: string
 }
 
+export type ChatTurn = { role: 'user' | 'assistant'; content: string }
+
 export type ChatOptions = {
   system: string
-  prompt: string
+  /** One user message. Ignored when `history` is given. */
+  prompt?: string
+  /** A whole conversation, oldest first, ending with the user's latest turn. */
+  history?: ChatTurn[]
   temperature: number
   maxTokens: number
   json?: boolean
@@ -22,7 +27,7 @@ function requestBody(config: TogetherConfig, options: ChatOptions, stream: boole
     model: config.model,
     messages: [
       { role: 'system', content: options.system },
-      { role: 'user', content: options.prompt },
+      ...(options.history?.length ? options.history : [{ role: 'user', content: options.prompt ?? '' }]),
     ],
     temperature: options.temperature,
     max_tokens: options.maxTokens,
