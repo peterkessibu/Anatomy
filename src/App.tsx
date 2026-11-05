@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ChatPanel } from './components/ChatPanel.tsx'
 import { GestureHud } from './components/GestureHud.tsx'
 import { HandTracker, type CameraPhase } from './components/HandTracker.tsx'
 import { LayerHud } from './components/LayerHud.tsx'
@@ -12,6 +13,7 @@ import { VoiceMic } from './components/VoiceMic.tsx'
 import { hdModelsForPack } from './anatomy/hdManifest.ts'
 import { matchesSex, type BodySex } from './catalog.ts'
 import { bridge } from './lib/bridge.ts'
+import { HOVER_DWELL_MS, createHoverOffer, offerLine } from './lib/hoverOffer.ts'
 import { commandToTool, planTool, type VoiceContext } from './lib/voiceActions.ts'
 import { structureNote, voiceParts } from './lib/voiceCatalog.ts'
 import { voiceFunctions, voiceInstruction } from './lib/voiceTools.ts'
@@ -46,6 +48,7 @@ export function App() {
   const chipTimer = useRef(0)
   const { profile, save, clear, status, accountEmail, cachedProfile, signInWithPassword } = useUserProfile()
   const [editingProfile, setEditingProfile] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false)
 
   const pack = packById[packId]
   const hdModels = useMemo(() => hdModelsForPack(packId, crisp), [crisp, packId])
@@ -98,14 +101,62 @@ export function App() {
     noteFor: structureNote,
   }
 
-  const onAim = useCallback((id: string | null) => {
-    if (id) {
+  // Voice mode: resting the pointer (or a pointing finger) on a part makes Mambo offer to explain it.
+  const voiceLive = useRef(false)
+  const hoverOffer = useRef(createHoverOffer())
+  const hovered = useRef<string | null>(null)
+  const dwellTimer = useRef(0)
+
+  const onHover = useCallback((id: string | null) => {
+    if (id === hovered.current) return
+    hovered.current = id
+    window.clearTimeout(dwellTimer.current)
+    if (!id || !voiceLive.current) return
+    dwellTimer.current = window.setTimeout(() => {
+      if (hovered.current !== id || !voiceLive.current) return
+      const name = packs.find((item) => item.byId[id])?.byId[id]?.name
+      const now = performance.now()
+      if (!name || !hoverOffer.current.canOffer(id, now)) return
+      if (!bridge.voiceOffer?.(offerLine(name))) return
+      hoverOffer.current.record(id, now)
+      // Keep this part as "this" long enough for the student to answer yes.
       voiceRef.current.pointedId = id
-      pointedAt.current = performance.now()
-      return
-    }
-    if (performance.now() - pointedAt.current > 1600) voiceRef.current.pointedId = null
+      pointedAt.current = now + 20_000
+    }, HOVER_DWELL_MS)
   }, [])
+
+  const onListening = useCallback((listening: boolean) => {
+    voiceLive.current = listening
+    if (listening) hoverOffer.current.reset()
+    else window.clearTimeout(dwellTimer.current)
+  }, [])
+
+  useEffect(() => {
+    bridge.hover = onHover
+    return () => {
+      bridge.hover = null
+      window.clearTimeout(dwellTimer.current)
+    }
+  }, [onHover])
+
+  const aimed = useRef<string | null>(null)
+  const onAim = useCallback(
+    (id: string | null) => {
+      // The tracker reports null on every frame without a point. Only the end of a point clears
+      // hover, so it does not cancel a mouse hover.
+      if (id !== aimed.current) {
+        if (id || hovered.current === aimed.current) onHover(id)
+        aimed.current = id
+      }
+      if (id) {
+        voiceRef.current.pointedId = id
+        pointedAt.current = Math.max(pointedAt.current, performance.now())
+        return
+      }
+      if (performance.now() - pointedAt.current > 1600) voiceRef.current.pointedId = null
+    },
+    [onHover],
+  )
 
   const runVoice = useCallback((name: string, args: Record<string, unknown>) => {
     const plan = planTool(name, args, voiceRef.current)
@@ -373,6 +424,7 @@ export function App() {
               ) : null}
               <span className="keycap">R</span>
               <VoiceMic
+                onListening={onListening}
                 prompt={voiceInstructionText}
                 functions={voiceTools}
                 onTool={async (calls) =>
@@ -399,6 +451,18 @@ export function App() {
         </section>
         <div className="immersive-left">
           <HandTracker explode={explode} settings={gestureSettings} onPhase={onPhase} onLabel={onLabel} onChip={onChip} onAim={onAim} />
+          <button
+            type="button"
+            className="chat-toggle"
+            aria-expanded={chatOpen}
+            aria-controls="chat-panel"
+            onClick={() => setChatOpen((open) => !open)}
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3H4A1.5 1.5 0 0 1 2.5 13V6A1.5 1.5 0 0 1 4 4.5Z" />
+            </svg>
+            {chatOpen ? 'Close chat' : 'Ask Mambo'}
+          </button>
           <StructureList
             structures={pack.structures}
             selectedId={selectedId}
@@ -407,6 +471,12 @@ export function App() {
             onSelect={selectStructure}
           />
         </div>
+        {chatOpen ? (
+          <ChatPanel
+            context={{ structure: selected?.name, note: selected?.note, role: profile.role }}
+            onClose={() => setChatOpen(false)}
+          />
+        ) : null}
         {selected ? (
           <StudyPanel
             key={`${packId}:${selected.id}`}

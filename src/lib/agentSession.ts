@@ -30,6 +30,11 @@ export type AgentSessionOptions = {
 export type AgentSession = {
   sendAudio: (pcm: Int16Array) => void
   sendText: (text: string) => void
+  /**
+   * Makes Mambo say a line without the student asking, such as an offer to explain a part.
+   * Returns false, and sends nothing, while either side is talking.
+   */
+  offer: (text: string) => boolean
   close: () => void
 }
 
@@ -76,6 +81,9 @@ export async function openAgentSession(options: AgentSessionOptions): Promise<Ag
   const cancelled = new Set<string>()
   let ready = false
   let lastSent = Date.now()
+  // The agent refuses an injected message while anyone is talking, so offers wait for quiet.
+  let agentTalking = false
+  let userTalkingUntil = 0
 
   const send = (payload: unknown) => {
     if (socket.readyState !== WebSocket.OPEN) return
@@ -122,9 +130,16 @@ export async function openAgentSession(options: AgentSessionOptions): Promise<Ag
         ready = true
         resolve()
       } else if (message.type === 'ConversationText' && message.content) {
+        if (message.role === 'user') userTalkingUntil = 0
         options.onCaption(message.role === 'user' ? 'you' : 'tutor', message.content.trim())
       } else if (message.type === 'UserStartedSpeaking') {
+        agentTalking = false
+        userTalkingUntil = Date.now() + 6000
         options.onInterrupted()
+      } else if (message.type === 'AgentStartedSpeaking' || message.type === 'AgentThinking') {
+        agentTalking = true
+      } else if (message.type === 'AgentAudioDone' || message.type === 'InjectionRefused') {
+        agentTalking = false
       } else if (message.type === 'FunctionCallRequest') {
         const calls = clientCalls(message)
         if (calls.length) runTools(calls)
@@ -148,6 +163,14 @@ export async function openAgentSession(options: AgentSessionOptions): Promise<Ag
       if (!trimmed) return
       options.onCaption('you', trimmed)
       send({ type: 'InjectUserMessage', content: trimmed })
+    },
+    offer(text: string) {
+      const trimmed = text.trim()
+      if (!trimmed || !ready || socket.readyState !== WebSocket.OPEN) return false
+      if (agentTalking || Date.now() < userTalkingUntil) return false
+      agentTalking = true
+      send({ type: 'InjectAgentMessage', message: trimmed })
+      return true
     },
     close() {
       window.clearInterval(keepAlive)

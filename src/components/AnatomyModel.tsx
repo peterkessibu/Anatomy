@@ -77,6 +77,9 @@ export function AnatomyModel({
   }, [scene])
   const [hoverId, setHoverId] = useState<string | null>(null)
   const [label, setLabel] = useState<LabelAnchor | null>(null)
+  useEffect(() => {
+    bridge.hover?.(hoverId && byId[hoverId] ? hoverId : null)
+  }, [byId, hoverId])
 
   useLayoutEffect(() => {
     const nextLabels: LabelAnchor[] = []

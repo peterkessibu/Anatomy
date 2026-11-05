@@ -12,6 +12,8 @@ import {
 import type { AgentFunction } from '../lib/voiceModel.ts'
 
 type VoiceMicProps = {
+  /** Voice turned on (true) or off (false). */
+  onListening?: (listening: boolean) => void
   prompt: string
   functions: AgentFunction[]
   onTool: (calls: AgentToolCall[]) => Promise<AgentToolResult[]>
@@ -31,22 +33,23 @@ function micMessage(error: unknown): string {
   return 'Voice is unavailable. Type a command instead.'
 }
 
-function openMic(): Promise<MediaStream> {
+async function openMic(): Promise<MediaStream> {
   if (!navigator.mediaDevices?.getUserMedia) {
-    return Promise.reject(new DOMException('No microphone found.', 'NotFoundError'))
+    throw new DOMException('No microphone found.', 'NotFoundError')
   }
-  return Promise.race([
-    navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
-      video: false,
-    }),
-    new Promise<MediaStream>((_, reject) => {
-      window.setTimeout(() => reject(new DOMException('No microphone found.', 'NotFoundError')), 2500)
-    }),
-  ])
+  // Check for a device up front instead of racing a timer: a timer also fires while the
+  // permission prompt is still open, and reported "No microphone found" for a working mic.
+  const devices = await navigator.mediaDevices.enumerateDevices().catch(() => null)
+  if (devices && !devices.some((device) => device.kind === 'audioinput')) {
+    throw new DOMException('No microphone found.', 'NotFoundError')
+  }
+  return navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+    video: false,
+  })
 }
 
-export function VoiceMic({ prompt, functions, onTool, onCommand }: VoiceMicProps) {
+export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: VoiceMicProps) {
   const [state, setState] = useState<MicState>('idle')
   const [textMode, setTextMode] = useState(false)
   const [draft, setDraft] = useState('')
@@ -66,6 +69,9 @@ export function VoiceMic({ prompt, functions, onTool, onCommand }: VoiceMicProps
   const toggleRef = useRef<() => void>(() => undefined)
   const streamRef = useRef<MediaStream | null>(null)
   const audioRef = useRef<AudioContext | null>(null)
+  const liveRef = useRef<AgentSession | null>(null)
+  const listeningRef = useRef(onListening)
+  listeningRef.current = onListening
 
   const remember = (speaker: VoiceSpeaker, text: string) => {
     if (!text) return
@@ -96,6 +102,8 @@ export function VoiceMic({ prompt, functions, onTool, onCommand }: VoiceMicProps
 
   const stop = () => {
     micOn.current = false
+    if (liveRef.current) listeningRef.current?.(false)
+    liveRef.current = null
     releaseMic()
     closeSession()
     playerRef.current?.stop()
@@ -153,6 +161,8 @@ export function VoiceMic({ prompt, functions, onTool, onCommand }: VoiceMicProps
         source.connect(processor)
         processor.connect(silent)
         silent.connect(context.destination)
+        liveRef.current = session
+        listeningRef.current?.(true)
         setState('listening')
       } catch (error) {
         if (!micOn.current) return
@@ -194,9 +204,11 @@ export function VoiceMic({ prompt, functions, onTool, onCommand }: VoiceMicProps
     bridge.listen = (active) => {
       if (active) toggleRef.current()
     }
+    bridge.voiceOffer = (text) => (micOn.current && liveRef.current ? liveRef.current.offer(text) : false)
     return () => {
       micOn.current = false
       bridge.listen = null
+      bridge.voiceOffer = null
       releaseMic()
       closeSession()
       playerRef.current?.close()

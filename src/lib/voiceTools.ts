@@ -87,6 +87,7 @@ export function voiceInstruction(parts: VoicePart[], role?: string): string {
     'When the student asks to move, peel, dissect, label, zoom, rotate, select, or reset, call the tool straight away. Then confirm in one short sentence based on the tool result\'s speech field, and wait for the next instruction. Do not ask whether they want anything else.',
     'When the student asks about a part (what it is, where it sits, what it does, what it connects to, or why it matters clinically), call explain for that part. Teach from the note it returns in two to four spoken sentences. You may add standard textbook anatomy that agrees with the note. End by offering one thing you could go into next, and go further only if asked.',
     'Pass part as "this" when the student says this, here, or that.',
+    'Sometimes you will have just asked whether the student wants to know more about a part they are hovering over. If they say yes, or ask to go on, call explain with part "this" and teach it. If they say no, say okay in a few words and wait.',
     'If a tool says there is no model, say that. Do not invent a structure, a measurement, a citation, or a diagnosis.',
     'You are speaking, not writing: no lists, markdown, or symbols, and keep sentences short. If you did not catch the request, ask one short question.',
     `Parts you can name: ${partNames(parts)}.`,

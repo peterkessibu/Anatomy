@@ -54,6 +54,7 @@ export function Onboarding({
   const [flow, setFlow] = useState<'signIn' | 'signUp'>(initialAuthFlow)
   const [email, setEmail] = useState(initial?.email || emailProp)
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [passwordError, setPasswordError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -142,14 +143,34 @@ export function Onboarding({
             </Field>
             {account ? (
               <Field label="Password" error={passwordError ?? undefined}>
-                <input
-                  type="password"
-                  name="password"
-                  autoComplete={flow === 'signUp' ? 'new-password' : 'current-password'}
-                  value={password}
-                  aria-invalid={passwordError ? true : undefined}
-                  onChange={(event) => setPassword(event.target.value)}
-                />
+                <div className="password-field">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    name="password"
+                    autoComplete={flow === 'signUp' ? 'new-password' : 'current-password'}
+                    value={password}
+                    aria-invalid={passwordError ? true : undefined}
+                    onChange={(event) => setPassword(event.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
+                    title={showPassword ? 'Hide password' : 'Show password'}
+                    onClick={(event) => {
+                      // The field sits inside a label; keep the click from refocusing the input oddly.
+                      event.preventDefault()
+                      setShowPassword((value) => !value)
+                    }}
+                  >
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M1.8 10S4.8 4.5 10 4.5 18.2 10 18.2 10 15.2 15.5 10 15.5 1.8 10 1.8 10Z" />
+                      <circle cx="10" cy="10" r="2.6" />
+                      {showPassword ? <path d="M3.5 16.5 16.5 3.5" /> : null}
+                    </svg>
+                  </button>
+                </div>
               </Field>
             ) : null}
           </>

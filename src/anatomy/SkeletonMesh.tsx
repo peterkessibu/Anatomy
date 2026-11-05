@@ -2,6 +2,7 @@ import { Html } from '@react-three/drei'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Box3, Color, MeshStandardMaterial, type Group, type Object3D, Vector3 } from 'three'
+import { bridge } from '../lib/bridge.ts'
 import { applyExplode } from './explode.ts'
 import { SKELETON_MODEL_URL, loadSkeleton } from './loader.ts'
 import { skeletonPicking } from './picking.ts'
@@ -100,6 +101,11 @@ export function SkeletonMesh({
   useEffect(() => {
     if (!visible) setHoverId(null)
   }, [visible])
+
+  useEffect(() => {
+    // readRegistry is rebuilt from the same skeleton each render, so the skeleton is the dependency.
+    bridge.hover?.((hoverId && skeleton && readRegistry(skeleton)?.byId[hoverId]?.catalogId) || null)
+  }, [hoverId, skeleton])
 
   useEffect(() => {
     gl.domElement.style.cursor = hoverId && visible ? 'pointer' : ''

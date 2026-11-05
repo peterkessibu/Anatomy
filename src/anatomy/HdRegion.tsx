@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Box3, Color, MeshStandardMaterial, type Group, type Object3D, Vector3 } from 'three'
 import type { BodySex, SystemName } from '../catalog.ts'
 import { structureVisible, type Peel } from '../lib/layers.ts'
+import { bridge } from '../lib/bridge.ts'
 import { applyExplode } from './explode.ts'
 import type { HdPart } from './hdLoader.ts'
 import { loadHdModel } from './hdLoader.ts'
@@ -139,6 +140,10 @@ export function HdRegion({
       }
     }
   }, [bodySex, crisp, explode, focusId, gl, highlightColor, highlightId, hoverId, model, parts, peel, relatedColor, relatedIds, soloId])
+
+  useEffect(() => {
+    bridge.hover?.((hoverId && byId[hoverId]?.catalogId) || null)
+  }, [byId, hoverId])
 
   const label = useMemo(() => {
     const part = (hoverId && byId[hoverId]) || (focusId && byId[focusId]) || null
