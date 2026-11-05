@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { handleVoiceToken } from '../../server/voice-token.ts'
+import { grantVoiceToken, handleVoiceToken } from '../../server/voice-token.ts'
 
 function response() {
   const headers: Record<string, string> = {}
@@ -59,4 +59,25 @@ test('GET is not accepted', async () => {
   const res = response()
   await handleVoiceToken({ method: 'GET' }, res, 'secret-key')
   assert.equal(res.statusCode, 405)
+})
+
+test('a key without the Member role gets a message that says how to fix it', async () => {
+  const realFetch = globalThis.fetch
+  globalThis.fetch = (async () =>
+    new Response(JSON.stringify({ err_code: 'FORBIDDEN', err_msg: 'Insufficient permissions.' }), { status: 403 })) as typeof fetch
+  try {
+    await assert.rejects(grantVoiceToken('weak-key'), /Member role/)
+  } finally {
+    globalThis.fetch = realFetch
+  }
+})
+
+test('a rejected key names DEEPGRAM_API_KEY', async () => {
+  const realFetch = globalThis.fetch
+  globalThis.fetch = (async () => new Response('{}', { status: 401 })) as typeof fetch
+  try {
+    await assert.rejects(grantVoiceToken('bad-key'), /DEEPGRAM_API_KEY/)
+  } finally {
+    globalThis.fetch = realFetch
+  }
 })

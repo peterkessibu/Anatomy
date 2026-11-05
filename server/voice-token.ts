@@ -31,6 +31,15 @@ export async function grantVoiceToken(apiKey: string): Promise<VoiceGrant> {
     body: JSON.stringify({ ttl_seconds: TOKEN_TTL_SECONDS }),
   })
   const body = (await response.json().catch(() => ({}))) as VoiceGrant & { err_msg?: string; message?: string }
+  if (response.status === 401) {
+    throw new Error('Deepgram rejected DEEPGRAM_API_KEY. Check the key in .env.local and restart the dev server.')
+  }
+  if (response.status === 403) {
+    // The key is valid but its role cannot mint temporary tokens.
+    throw new Error(
+      'This Deepgram key cannot create voice tokens. Create a key with the Member role or higher, put it in DEEPGRAM_API_KEY, and restart the dev server.',
+    )
+  }
   if (!response.ok) throw new Error(body.err_msg || body.message || `Deepgram returned ${response.status}.`)
   return body
 }
