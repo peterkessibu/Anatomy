@@ -1,230 +1,297 @@
 import { useState, type FormEvent } from 'react'
 import { mamboReply } from '../../lib/mamboReply.ts'
 import { HeartDemo } from './HeartDemo.tsx'
-import { Mambo } from './Mambo.tsx'
 import './landing.css'
 
 const FEATURES = [
   {
-    title: 'Hand gestures',
-    body: 'Open palm orbits, pinch selects, spread explodes, and a flick peels a layer. The camera stays off until you turn it on.',
-  },
-  {
-    title: 'Voice with Mambo',
-    body: 'Hold the mic and ask the bench to dissect a part. Mambo is the guide. The wake phrase Hey Mambo comes later.',
-  },
-  {
-    title: 'HD teaching meshes',
-    body: 'Heart, brain, limbs, and the full body load real meshes when you are in the lab, with a faster simplified view.',
-  },
-  {
     title: 'Dissection layers',
-    body: 'All, skin, fascia, muscle, bone. Peel from the HUD or with a point and a flick.',
+    body: 'All, skin, fascia, muscle, bone. Peel from the layer bar, or point at a structure and flick.',
   },
   {
-    title: 'Cases and Socratic quiz',
-    body: 'A vignette highlights the anatomy. A free-text question is graded against the catalog note.',
+    title: 'High-definition meshes',
+    body: 'Heart, brain, limbs, and the full body load detailed teaching meshes, with a lighter view for slower machines.',
   },
   {
-    title: 'Spaced repetition',
-    body: 'Misses stay due today. Correct answers return tomorrow, then in six days.',
+    title: 'Two-hand gestures',
+    body: 'Your right hand orbits, pinches, and peels. Your left gives commands: labels, details, focus. Pull both hands apart to separate the model.',
+  },
+  {
+    title: 'Voice',
+    body: 'Tap the mic and talk to the bench hands-free. Mambo, the lab’s guide, answers and moves the model.',
+  },
+  {
+    title: 'Notes per structure',
+    body: 'Every part opens a study panel with its catalog note, its neighbours, and space for your own notes.',
+  },
+  {
+    title: 'Packs by region',
+    body: 'Full body, heart, brain, skull, and limbs. Switch packs from the bar, or hold up three fingers.',
   },
 ]
 
 const STEPS = [
-  { n: '1', title: 'Get started', body: 'Create an account, then tell the lab your role and what you are studying for.' },
-  { n: '2', title: 'Peel or ask', body: 'Point at a structure, peel a layer, or say “dissect the heart.”' },
-  { n: '3', title: 'Review', body: 'Quiz and cases write the misses into a deck you can open tomorrow.' },
+  { title: 'Set up', body: 'Create an account and tell the lab your role and what you are studying for.' },
+  { title: 'Take it apart', body: 'Point at a structure, peel a layer, or say “dissect the heart.”' },
+  { title: 'Read and note', body: 'Open the study panel for the part in front of you and write down what you want to remember.' },
 ]
 
 const AUDIENCES = [
-  { title: 'Students', body: 'Learn a region, then quiz the names before they fade.' },
-  { title: 'Doctors', body: 'Revisit a chamber, a nerve, or a vignette between cases.' },
+  { title: 'Students', body: 'Learn a region layer by layer, with the names on the model.' },
+  { title: 'Clinicians', body: 'Revisit a chamber, a nerve, or a vignette between cases.' },
   { title: 'Lecturers', body: 'Peel the same model on a projector. The mouse works with the camera off.' },
 ]
 
 const FAQS = [
   {
     q: 'Does “Hey Mambo” work yet?',
-    a: 'Not yet. That wake phrase is planned. Today you hold the mic, or type on this page. The typed answers here are scripted and are not sent to a server.',
+    a: 'Not yet. The wake phrase is planned. Today you tap the mic, or type. The typed replies on this page are scripted and are not sent to a server.',
   },
   {
-    q: 'Do I need the camera?',
-    a: 'No. Drag to orbit, scroll to zoom, and use the layer HUD. Hand tracking downloads only after you turn the camera on.',
+    q: 'Do I need a camera?',
+    a: 'No. The lab asks for the camera when it opens so it can look for your hands. Decline, or turn it off from the camera panel, and the mouse does everything: drag to orbit, scroll to zoom, use the layer bar.',
   },
   {
     q: 'Are these clinical scans?',
-    a: 'No. They are teaching meshes. Schematic packs are original. Other meshes keep their license terms on the Licenses link.',
+    a: 'No. They are teaching meshes. The schematic packs are original; other meshes keep their license terms, listed under Licenses.',
   },
   {
     q: 'Where does my account live?',
-    a: 'Email and password sign-in uses Convex. Your name, role, institution, and goal are stored with that account. This browser keeps a copy so the lab can paint quickly.',
+    a: 'Email and password sign-in uses Convex. Your name, role, institution, and goal are stored with that account. This browser keeps a copy so the lab opens quickly.',
   },
 ]
+
+const PROMPTS = ['Mambo, dissect the heart', 'Go deeper', 'Hey Mambo']
 
 type LandingPageProps = {
   onStart: (flow: 'signUp' | 'signIn') => void
 }
 
 export function LandingPage({ onStart }: LandingPageProps) {
-  const [draft, setDraft] = useState('Mambo, dissect the heart')
-  const [answer, setAnswer] = useState<string | null>(null)
+  const [draft, setDraft] = useState(PROMPTS[0])
+  const [asked, setAsked] = useState<{ q: string; a: string } | null>(null)
   const [faq, setFaq] = useState<number | null>(0)
 
-  const ask = (event?: FormEvent) => {
-    event?.preventDefault()
-    setAnswer(mamboReply(draft))
+  const ask = (line: string) => setAsked({ q: line, a: mamboReply(line) })
+  const onAsk = (event: FormEvent) => {
+    event.preventDefault()
+    if (draft.trim()) ask(draft.trim())
   }
 
   return (
     <div className="landing">
-      <a className="landing-skip" href="#features">
-        Skip to features
+      <a className="landing-skip" href="#main">
+        Skip to content
       </a>
-      <header className="landing-bar">
-        <p className="mark">Anatomy</p>
-        <nav aria-label="Page">
-          <a href="#demo">Demo</a>
-          <a href="#features">Features</a>
-          <a href="#faq">FAQ</a>
-        </nav>
-        <button type="button" className="landing-primary" onClick={() => onStart('signUp')}>
-          Get started
-        </button>
-      </header>
 
-      <section className="landing-hero">
-        <Mambo />
-        <div className="landing-hero-copy">
-          <p className="mark">Your anatomy guide</p>
-          <h1>Meet Mambo, your anatomy guide</h1>
-          <p className="landing-lead">
-            A study bench you can peel, point at, and talk to. Built for the hours between a lecture and a ward.
+      <header className="lp-bar">
+        <div className="lp-wrap lp-bar-inner">
+          <p className="lp-wordmark">
+            Anatomy<span>Lab</span>
           </p>
-          <div className="landing-cta">
-            <button type="button" className="landing-primary" onClick={() => onStart('signUp')}>
+          <nav aria-label="Page">
+            <a href="#plate">Plate</a>
+            <a href="#bench">The bench</a>
+            <a href="#faq">Questions</a>
+          </nav>
+          <div className="lp-bar-actions">
+            <button type="button" className="lp-link" onClick={() => onStart('signIn')}>
+              Sign in
+            </button>
+            <button type="button" className="lp-btn" onClick={() => onStart('signUp')}>
               Get started
             </button>
-            <a className="landing-ghost" href="#demo">
-              Watch demo
-            </a>
           </div>
-          <button type="button" className="landing-text" onClick={() => onStart('signIn')}>
-            I already have an account
-          </button>
         </div>
-      </section>
+      </header>
 
-      <section id="demo" className="landing-section">
-        <HeartDemo />
-      </section>
-
-      <section id="features" className="landing-section">
-        <p className="mark">In the lab</p>
-        <h2>What you can do with Mambo</h2>
-        <ul className="feature-grid">
-          {FEATURES.map((feature) => (
-            <li key={feature.title}>
-              <h3>{feature.title}</h3>
-              <p>{feature.body}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="landing-section" aria-labelledby="how-title">
-        <p className="mark">How it works</p>
-        <h2 id="how-title">Three steps into the bench</h2>
-        <ol className="step-grid">
-          {STEPS.map((step) => (
-            <li key={step.n}>
-              <span>{step.n}</span>
-              <h3>{step.title}</h3>
-              <p>{step.body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="landing-section landing-ask" aria-labelledby="ask-title">
-        <div>
-          <p className="mark">Try a line</p>
-          <h2 id="ask-title">Say: Mambo, dissect the heart</h2>
-          <p className="landing-lead">This reply is written ahead of time. It does not call Gemini.</p>
-          <form onSubmit={ask}>
-            <label>
-              <span className="visually-hidden">Ask Mambo</span>
-              <input
-                name="ask"
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                autoComplete="off"
-              />
-            </label>
-            <button type="submit" className="landing-primary">
-              Ask Mambo
-            </button>
-          </form>
-          <div className="ask-suggestions">
-            {['Mambo, dissect the heart', 'Go deeper', 'Hey Mambo'].map((suggestion) => (
-              <button
-                key={suggestion}
-                type="button"
-                onClick={() => {
-                  setDraft(suggestion)
-                  setAnswer(mamboReply(suggestion))
-                }}
-              >
-                {suggestion}
+      <main id="main">
+        <section className="lp-wrap lp-hero" id="plate" aria-labelledby="hero-title">
+          <div className="lp-hero-copy">
+            <h1 id="hero-title">Anatomy you can take apart.</h1>
+            <p className="lp-lead">
+              A 3D study bench for the hours between a lecture and a ward. Peel layers, work the model with both hands,
+              and ask out loud.
+            </p>
+            <div className="lp-cta">
+              <button type="button" className="lp-btn lp-btn-lg" onClick={() => onStart('signUp')}>
+                Open the lab
               </button>
-            ))}
-          </div>
-        </div>
-        <Mambo compact bubble={answer} label="Mambo answers the typed line" />
-      </section>
-
-      <section className="landing-section" aria-labelledby="who-title">
-        <p className="mark">Who it’s for</p>
-        <h2 id="who-title">Students, doctors, lecturers</h2>
-        <ul className="who-grid">
-          {AUDIENCES.map((audience) => (
-            <li key={audience.title}>
-              <h3>{audience.title}</h3>
-              <p>{audience.body}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section id="faq" className="landing-section">
-        <p className="mark">FAQ</p>
-        <h2>Before you open the lab</h2>
-        <div className="faq-list">
-          {FAQS.map((item, index) => {
-            const expanded = faq === index
-            return (
-              <div key={item.q}>
-                <button
-                  type="button"
-                  aria-expanded={expanded}
-                  onClick={() => setFaq(expanded ? null : index)}
-                >
-                  {item.q}
-                </button>
-                {expanded ? <p>{item.a}</p> : null}
+              <button type="button" className="lp-btn-quiet" onClick={() => onStart('signIn')}>
+                I have an account
+              </button>
+            </div>
+            <dl className="lp-facts">
+              <div>
+                <dt>Input</dt>
+                <dd>Mouse, hands, or voice</dd>
               </div>
-            )
-          })}
-        </div>
-      </section>
+              <div>
+                <dt>Layers</dt>
+                <dd>Skin to bone</dd>
+              </div>
+              <div>
+                <dt>Hands</dt>
+                <dd>Both, tracked on device</dd>
+              </div>
+            </dl>
+          </div>
+          <HeartDemo />
+        </section>
 
-      <footer className="landing-foot">
-        <p>
+        <section className="lp-section" id="bench" aria-labelledby="bench-title">
+          <div className="lp-wrap">
+            <h2 id="bench-title">What the bench does</h2>
+            <p className="lp-sub">One model, three ways in. Everything works with a mouse; hands and voice are optional.</p>
+            <ul className="lp-features">
+              {FEATURES.map((f) => (
+                <li key={f.title}>
+                  <h3>{f.title}</h3>
+                  <p>{f.body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="lp-section lp-tinted" aria-labelledby="method-title">
+          <div className="lp-wrap">
+            <h2 id="method-title">A session, start to finish</h2>
+            <ol className="lp-steps">
+              {STEPS.map((s, i) => (
+                <li key={s.title}>
+                  <span className="lp-step-n" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <h3>{s.title}</h3>
+                  <p>{s.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="lp-section" aria-labelledby="ask-title">
+          <div className="lp-wrap lp-ask">
+            <div>
+              <h2 id="ask-title">Talk to the bench</h2>
+              <p className="lp-sub">
+                In the lab, Mambo listens and moves the model. Here, try a line — the replies are written ahead of time
+                and do not call a model.
+              </p>
+              <div className="lp-prompts">
+                {PROMPTS.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => {
+                      setDraft(p)
+                      ask(p)
+                    }}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="lp-transcript">
+              <form onSubmit={onAsk}>
+                <label htmlFor="lp-ask-input" className="visually-hidden">
+                  Say something to Mambo
+                </label>
+                <input
+                  id="lp-ask-input"
+                  name="ask"
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                  autoComplete="off"
+                />
+                <button type="submit" className="lp-btn">
+                  Ask
+                </button>
+              </form>
+              <div className="lp-log" role="status" aria-live="polite">
+                {asked ? (
+                  <>
+                    <p className="lp-log-q">
+                      <span>You</span>
+                      {asked.q}
+                    </p>
+                    <p className="lp-log-a">
+                      <span>Mambo</span>
+                      {asked.a}
+                    </p>
+                  </>
+                ) : (
+                  <p className="lp-log-empty">The reply appears here.</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="lp-section lp-tinted" aria-labelledby="who-title">
+          <div className="lp-wrap">
+            <h2 id="who-title">Who it’s for</h2>
+            <ul className="lp-who">
+              {AUDIENCES.map((a) => (
+                <li key={a.title}>
+                  <h3>{a.title}</h3>
+                  <p>{a.body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="lp-section" id="faq" aria-labelledby="faq-title">
+          <div className="lp-wrap lp-faq-wrap">
+            <h2 id="faq-title">Before you open the lab</h2>
+            <div className="lp-faq">
+              {FAQS.map((item, index) => {
+                const expanded = faq === index
+                const panelId = `lp-faq-${index}`
+                return (
+                  <div key={item.q} className="lp-faq-item">
+                    <h3>
+                      <button
+                        type="button"
+                        aria-expanded={expanded}
+                        aria-controls={panelId}
+                        onClick={() => setFaq(expanded ? null : index)}
+                      >
+                        {item.q}
+                        <span className="lp-faq-mark" aria-hidden="true" />
+                      </button>
+                    </h3>
+                    <p id={panelId} hidden={!expanded}>
+                      {item.a}
+                    </p>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section className="lp-close" aria-labelledby="close-title">
+          <div className="lp-wrap lp-close-inner">
+            <h2 id="close-title">The model is on the bench.</h2>
+            <button type="button" className="lp-btn lp-btn-lg" onClick={() => onStart('signUp')}>
+              Open the lab
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <footer className="lp-foot">
+        <div className="lp-wrap lp-foot-inner">
+          <p className="lp-wordmark">
+            Anatomy<span>Lab</span>
+          </p>
+          <p>Teaching meshes, not clinical scans.</p>
           <a href="https://github.com/peterkessibu/Anatomy/blob/main/ATTRIBUTIONS.md">Licenses</a>
-        </p>
-        <button type="button" className="landing-primary" onClick={() => onStart('signUp')}>
-          Get started
-        </button>
+        </div>
       </footer>
     </div>
   )
