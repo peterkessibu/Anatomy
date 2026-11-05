@@ -1,6 +1,6 @@
 # Anatomy
 
-Anatomy Lab is a browser study bench for medical students. Schematic 3D models can be orbited, peeled by dissection layer, exploded, quizzed, and explained with Gemini. Hand gestures run on-device with MediaPipe. The mouse works when the camera is unavailable.
+Anatomy Lab is a browser study bench for medical students. Schematic 3D models can be orbited, peeled by dissection layer, exploded, and explained by GLM on Together AI. Hand gestures run on-device with MediaPipe. The mouse works when the camera is unavailable.
 
 ## Install
 
@@ -64,76 +64,64 @@ The layer HUD on the right of the stage peels the model: **All → Skin → Fasc
 
 Reset view and the `R` key restore the camera and the explode amount. They leave the dissection layer where it is.
 
-## Study and quiz
+## Study
 
-- **Study** lists the structures on the current layer. Click the model or a list row. The catalog note is fixed; your notes are stored in `localStorage` under `anatomy-lab.notes.v1` (pack-scoped for the regional models).
-- **Explode** separates layers. The slider, a spread gesture, Reset view, and the `R` key control the bench. Reset also returns the camera. `R` is ignored while typing in a field.
-- **Quiz** asks up to eight name-the-part questions from the current pack. Each answer is written into the spaced-repetition deck.
-
-## Spaced repetition
-
-**Review** is an Anki-style SM-2 deck kept in `localStorage` under `anatomy-lab.srs.v1`.
-
-1. Take a Quiz, a laterality drill, a pathology drill, or a Socratic question.
-2. A miss stays **due now** and shows up under Due today. A correct answer is due tomorrow, then in six days, then by the ease factor.
-3. Open **Review**. The badge on the tab is the due count. **Review due** highlights each due structure and asks you to name it. The pack switches with the card.
-
-Clear deck wipes only that local key.
-
-## Clinical cases
-
-Open **Cases** and choose a vignette. The bench jumps to that pack, highlights the focus structure in teal, and marks neighbors in blue. **Explain** sends the vignette plus the catalog note to Gemini. It teaches the anatomy of the vignette and does not add a diagnosis.
-
-## Compare
-
-**Compare** has two drills.
-
-- **Pathology** lists schematic findings (enlarged heart, smaller lung, shifted clavicle, dropped biceps, thick left ventricle, inward parietal bone, swollen cerebrum). Toggle Healthy / Pathology, or **Start drill** and say which one is on the bench. **Explain** asks Gemini to talk through the comparison.
-- **Laterality** asks left or right for a highlighted pair in the current pack. Full body, Upper limb, Lower limb, Skull, and Neuro have pairs. Answers go into the review deck.
-
-## Socratic quiz
-
-Open **Socratic**, select a structure, and click **Ask a question**. The server asks Gemini for one free-text question grounded on the catalog note. The expected answer stays on the server. Submit a few sentences and **Submit answer** grades it through `POST /api/socratic`. The score (0–5) updates the review deck. Pass is 4 or 5.
-
-Both generation and grading use `@google/genai` on the server. This app does not use the Vercel AI SDK. The API key is never sent to the browser.
+**Study** lists the structures on the current layer. Click the model or a list row. The catalog note is fixed; your notes are stored in `localStorage` under `anatomy-lab.notes.v1` (pack-scoped for the regional models). **Explode** separates layers. The slider, a spread or a two-hand pull, Reset view, and the `R` key control the bench. Reset also returns the camera. `R` is ignored while typing in a field.
 
 ## Gestures
 
 MediaPipe HandLandmarker tracks up to two hands from the webcam. A compact mirrored thumbnail sits at the top left and draws the landmarks over the video. Landmarks and the derived cursor are smoothed with a One Euro filter. Distances are divided by hand size (wrist to middle-finger MCP), fingers are scored from joint angles, and low-confidence frames are ignored. Poses use separate enter and exit thresholds, a short hold before a discrete action, and a cooldown so one pose does not fire twice. Orbit and zoom use a dead zone, a speed clamp, and a brief coast after you release. The first stable open palm stores a hand-size baseline in `localStorage` (`anatomy-gesture-calibration`). Until then the thumbnail says “Show an open palm to calibrate”; tracking still runs on the default thresholds. The hint bar under the header stays one line. **?** opens the gesture list, a sensitivity slider, and a checkbox for each gesture (`anatomy-gesture-settings`). A short chip names the action when a gesture is recognised.
 
+Both hands are tracked. The hand on your right is the **main hand** and moves the model. The other is the **support hand** and gives one-shot commands, so you can keep orbiting while you toggle labels or focus a part. With one hand in view, every gesture below works on that hand. In the thumbnail the main hand is drawn in teal and the support hand in gold.
+
+**Main hand**
+
 | Gesture | Result |
 | --- | --- |
 | Open palm, move | Orbit the camera |
 | Pinch (thumb and index, brief) | Select the structure under the mouse cursor |
-| Spread fingers | Explode layers. Relaxing the hand keeps the last amount |
 | Pinch and drag | Zoom |
+| Pinch and hold | Isolate the selected part. Pinch again to restore the rest |
+| Spread fingers | Explode layers. Relaxing the hand keeps the last amount |
 | Fist, brief hold | Reset camera and explode |
 | Index point, flick down | Peel to the next dissection layer |
 | Index point, flick up | Restore the previous dissection layer |
 | Index point, flick left or right | Previous or next visible structure |
-| Two-hand pinch, spread apart or together | Zoom |
-| Two open hands, rotate | Twist the model |
-| Thumbs up | Next quiz question after an answer is chosen. It does not pick the answer |
-| Thumbs down | Skip the quiz question |
-| Peace (index and middle) | Toggle labels in Study and Socratic |
-| Three fingers | Next region pack, unless a quiz or case has the pack locked |
-| OK sign | Show or hide the study details |
-| Pinch and hold | Isolate the selected part. Pinch again to restore the rest |
 | Palm push (open hand moving toward the camera) | Move the camera back |
+
+**Support hand**
+
+| Gesture | Result |
+| --- | --- |
+| Peace (index and middle) | Toggle labels |
+| Three fingers | Next region pack |
+| OK sign | Show or hide the study details |
+| Thumbs up | Frame the camera on the selected part |
+| Thumbs down | Isolate the selected part, or show all parts again |
+| Index point | Aim at a part, so voice can say “this” |
+| Thumb and pinky | Talk on or off |
+
+**Both hands**
+
+| Gesture | Result |
+| --- | --- |
+| Pinch with both, spread apart or together | Zoom |
+| Both open, turn like a wheel | Rotate the model |
+| Both open, pull apart or push together | Explode or close the model |
 
 ## Camera
 
-The webcam stays off until **Turn camera on** in the thumbnail. Mouse and voice work with no camera. The hand-tracking library, wasm, and model download when the lab opens, so gestures are ready before the camera starts. The thumbnail says “Gestures ready” once that download finishes. It says “Loading hand tracking…” only if the camera is turned on before the download finishes. The signed-out landing page does not load those files. Localhost is a secure context, so Chrome and Firefox can allow the camera without HTTPS. Another host needs HTTPS.
+The lab turns the camera on when it opens and starts looking for both hands. The browser asks for permission the first time. **Turn camera off** in the thumbnail stops the camera; **Turn camera on** starts it again. Mouse and voice work with no camera. The hand-tracking library, wasm, and model download when the lab opens. The thumbnail says “Loading hand tracking…” until that download finishes. The signed-out landing page does not load those files. Localhost is a secure context, so Chrome and Firefox can allow the camera without HTTPS. Another host needs HTTPS.
 
 If permission is denied, or the hand model fails to load, use the mouse: drag to orbit, scroll to zoom, click to select, and use the layer HUD to peel. **Try camera again** retries `getUserMedia`.
 
-## Gemini
+## Together AI
 
-Explanations and Socratic grading use `@google/genai` on the server only (not the Vercel AI SDK). The default model is `gemini-2.5-flash`. Set `GEMINI_MODEL` in `.env.local` to override it.
+Explanations and Socratic grading call the [Together AI](https://docs.together.ai/reference/chat-completions-1) chat completions API from the server only. There is no SDK: `server/together.ts` uses `fetch`. The default model is `zai-org/GLM-5.3`, with thinking turned off so answers start streaming straight away. Set `TOGETHER_MODEL` in `.env.local` to use another model, such as the cheaper `zai-org/GLM-5.3-Flash`.
 
 ```bash
-GEMINI_API_KEY=your-key
-GEMINI_MODEL=gemini-2.5-flash
+TOGETHER_API_KEY=your-key
+TOGETHER_MODEL=zai-org/GLM-5.3
 ```
 
 Put the key in `.env.local`. Do not use a `VITE_` prefix. The Vite plugin in `server/explain-plugin.ts` reads the key for `npm run dev` and `npm run preview`.
@@ -141,19 +129,25 @@ Put the key in `.env.local`. Do not use a `VITE_` prefix. The Vite plugin in `se
 - `POST /api/explain` streams a study or case explanation. The browser sends the catalog name, catalog note, your notes, and a vignette when you are in a case or comparison.
 - `POST /api/socratic` with `{ "action": "ask", "name", "note" }` returns a question id. `{ "action": "grade", "id", "answer" }` returns a score and feedback. The rubric never leaves the server.
 
-Select a structure and click **Explain**, or open Socratic and click **Ask a question**. Selecting a part does not call the API.
+Select a structure and click **Explain**. Selecting a part does not call the API. The `/api/socratic` route is still on the server, but the lab no longer has a screen that calls it.
 
-If the key is missing, the panel shows that `GEMINI_API_KEY` is not set. Restart the dev server after changing `.env.local`. `.env.local` is gitignored.
+If the key is missing, the panel shows that `TOGETHER_API_KEY` is not set. Restart the dev server after changing `.env.local`. `.env.local` is gitignored.
 
 ## Voice
 
-Hold the small mic on the control bar to talk. Speech goes to the Gemini Live API as 16 kHz PCM and the reply is spoken audio, with a caption under the bar. The browser does not use `SpeechRecognition` or `speechSynthesis`.
+Tap the small mic on the control bar once to start talking. It keeps listening until you tap it again. Say what you want (“dissect the heart”, “peel to bone”, “zoom in”). The bench acts, Mambo confirms in a sentence, and it waits for the next instruction. Ask about a part (“what does this do?”, “what's it next to?”) and Mambo shows it, then explains from the catalog note. Ask for more to go further. Talking over Mambo cuts it off.
 
-`POST /api/live-token` mints a one-use ephemeral token with the server key and the native-audio model `gemini-3.8-live`. The key never goes to the browser. If the microphone is missing or blocked, a one-line text box takes the same turn.
+Voice runs on the [Deepgram Voice Agent](https://developers.deepgram.com/docs/voice-agent). One WebSocket carries 16 kHz PCM up and 24 kHz PCM back. Deepgram does the listening (`flux-general-en`, which detects the end of a turn), the thinking (`gpt-4o-mini` with the bench's tools), and the speaking (`aura-2-thalia-en`). Tools run in the browser, and the result goes back to the agent. The models are set in `src/lib/voiceModel.ts`. The browser does not use `SpeechRecognition` or `speechSynthesis`.
 
-Hold the thumb and pinky out to talk without the button. Point at the model and say “dissect this”; the finger wins over the current selection for about a second and a half after you put the hand down. One hand can point while the other holds the sign.
+```bash
+DEEPGRAM_API_KEY=your-key
+```
 
-Restart the dev server after adding `GEMINI_API_KEY`. Without the key the caption says it is not set. Typed commands that the bench already understands, such as “dissect the heart”, “go deeper”, “what’s this”, and “put it back”, still run. The model says so when a part has no mesh. When a tool runs, Gemini is told to speak its short narration, and that line is also the caption.
+`POST /api/voice-token` asks Deepgram for a 30-second token with the server key. The browser uses that token only to open the socket. The key never goes to the browser. If the microphone is missing or blocked, a one-line text box sends the same turn. A typed-only session closes after a minute without a new turn.
+
+Raise the thumb and pinky to start or stop listening without the button. Point at the model and say “dissect this”. The pointed part wins over the current selection for about a second and a half after you lower your hand. One hand can point while the other makes the sign.
+
+Restart the dev server after adding `DEEPGRAM_API_KEY`. Without the key the caption says it is not set. Typed commands that the bench already understands, such as “dissect the heart”, “go deeper”, “what’s this”, and “put it back”, still run. Mambo says so when a part has no mesh.
 
 The explain prompt asks for location, function, brief clinical relevance, and neighboring structures, in an educational tone grounded on the catalog name and note.
 

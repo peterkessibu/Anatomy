@@ -259,10 +259,10 @@ test('one hand can point while the other holds to talk', () => {
     hand('point', { x: 0.75, y: 0.45, z: 0 }),
   ])
   assert.ok(steps.some((step) => step.listen && step.aim))
-  assert.ok(steps.every((step) => step.peel === 0 && !step.reset && step.quiz == null))
+  assert.ok(steps.every((step) => step.peel === 0 && !step.reset && !step.focus))
 })
 
-test('thumb and pinky listens without resetting, peeling, or answering the quiz', () => {
+test('thumb and pinky listens without resetting, peeling, or focusing', () => {
   const shaka = measureHand(poseLandmarks('shaka'), 'Right')
   assert.equal(shaka.extended[0], true)
   assert.equal(shaka.extended[4], true)
@@ -270,7 +270,7 @@ test('thumb and pinky listens without resetting, peeling, or answering the quiz'
   assert.equal(shaka.thumbUp, false)
   const steps = frames(16, () => [hand('shaka')])
   assert.equal(steps.some((step) => step.listen), true)
-  assert.ok(steps.every((step) => !step.reset && step.peel === 0 && step.structure === 0 && !step.labels && step.quiz == null))
+  assert.ok(steps.every((step) => !step.reset && step.peel === 0 && step.structure === 0 && !step.labels && !step.focus))
   const muted = frames(16, () => [hand('shaka')], { enabled: { listen: false } })
   assert.ok(muted.every((step) => !step.listen))
 })
@@ -279,8 +279,8 @@ test('peace, three fingers, OK, and thumbs fire once', () => {
   assert.equal(frames(16, () => [hand('peace')]).some((step) => step.labels), true)
   assert.equal(frames(16, () => [hand('three')]).some((step) => step.cyclePack), true)
   assert.equal(frames(16, () => [hand('ok')]).some((step) => step.details), true)
-  assert.equal(frames(16, () => [hand('thumb-up')]).some((step) => step.quiz === 'confirm'), true)
-  assert.equal(frames(16, () => [hand('thumb-down')]).some((step) => step.quiz === 'skip'), true)
+  assert.equal(frames(16, () => [hand('thumb-up')]).some((step) => step.focus), true)
+  assert.equal(frames(16, () => [hand('thumb-down')]).some((step) => step.isolate), true)
   const twice = frames(28, () => [hand('peace')])
   assert.equal(twice.filter((step) => step.labels).length, 1)
 })
@@ -360,4 +360,63 @@ test('an open palm calibrates once', () => {
   const hits = steps.filter((step) => step.calibration)
   assert.equal(hits.length, 1)
   assert.ok((hits[0]?.calibration?.palm ?? 0) > 0)
+})
+
+test('the support hand gives commands while the main hand orbits', () => {
+  const memory = createGestureMemory()
+  const steps = []
+  for (let index = 0; index < 24; index += 1) {
+    steps.push(
+      stepGesture(
+        [hand('open', { x: 0.3 - index * 0.01, y: 0.55, z: 0 }), hand('peace', { x: 0.75, y: 0.5, z: 0 })],
+        memory,
+        index * 40,
+        0,
+      ),
+    )
+  }
+  assert.equal(steps.filter((step) => step.labels).length, 1)
+  assert.ok(steps.some((step) => step.orbitX !== 0))
+  assert.ok(steps.every((step) => step.hands === 2))
+
+  const thumbs = frames(20, () => [hand('open', { x: 0.3, y: 0.55, z: 0 }), hand('thumb-up', { x: 0.75, y: 0.5, z: 0 })])
+  assert.equal(thumbs.filter((step) => step.focus).length, 1)
+  const muted = frames(20, () => [hand('open', { x: 0.3, y: 0.55, z: 0 }), hand('ok', { x: 0.75, y: 0.5, z: 0 })], {
+    enabled: { ok: false },
+  })
+  assert.ok(muted.every((step) => !step.details))
+})
+
+test('pulling two open hands apart explodes the model, pushing them together closes it', () => {
+  const memory = createGestureMemory()
+  let last = 0
+  for (let index = 0; index < 16; index += 1) {
+    const gap = index * 0.02
+    const step = stepGesture(
+      [hand('open', { x: 0.4 - gap, y: 0.5, z: 0 }), hand('open', { x: 0.6 + gap, y: 0.5, z: 0 })],
+      memory,
+      index * 40,
+      0.2,
+    )
+    if (step.explode != null) last = step.explode
+    assert.equal(step.twist, 0)
+  }
+  assert.ok(last > 0.5)
+  const peak = last
+  for (let index = 15; index >= 0; index -= 1) {
+    const gap = index * 0.02
+    const step = stepGesture(
+      [hand('open', { x: 0.4 - gap, y: 0.5, z: 0 }), hand('open', { x: 0.6 + gap, y: 0.5, z: 0 })],
+      memory,
+      (32 - index) * 40,
+      0.2,
+    )
+    if (step.explode != null) last = step.explode
+  }
+  assert.ok(last < peak - 0.25)
+  const off = frames(16, (index) => [
+    hand('open', { x: 0.4 - index * 0.02, y: 0.5, z: 0 }),
+    hand('open', { x: 0.6 + index * 0.02, y: 0.5, z: 0 }),
+  ], { enabled: { 'two-explode': false } })
+  assert.ok(off.every((step) => step.explode == null))
 })

@@ -2,6 +2,12 @@ import { useState } from 'react'
 import { GESTURE_ROWS, type GestureSettings } from '../lib/gestureSettings.ts'
 import type { GestureId } from '../lib/gestures.ts'
 
+const GROUPS = [
+  { id: 'main', title: 'Main hand (your right)' },
+  { id: 'support', title: 'Support hand (your left)' },
+  { id: 'both', title: 'Both hands' },
+] as const
+
 type GestureHudProps = {
   live: boolean
   chip: string | null
@@ -12,7 +18,7 @@ type GestureHudProps = {
 export function GestureHud({ live, chip, settings, onSettings }: GestureHudProps) {
   const [open, setOpen] = useState(false)
   const text = live
-    ? 'Open palm orbits · Pinch selects · Spread explodes · Pinch-drag zooms · Fist resets · Point-flick peels layers'
+    ? 'Right hand moves: palm orbits · pinch selects · point-flick peels · fist resets. Left hand commands: peace labels · OK details · thumbs up focuses. Both hands: pinch zooms · turn rotates · pull apart explodes.'
     : 'Camera unavailable. Drag to orbit, scroll to zoom, click a structure to select.'
 
   const toggle = (id: GestureId) => {
@@ -52,12 +58,17 @@ export function GestureHud({ live, chip, settings, onSettings }: GestureHudProps
               onChange={(event) => onSettings({ ...settings, sensitivity: Number(event.target.value) })}
             />
           </label>
-          {GESTURE_ROWS.map((row) => (
-            <label key={row.id}>
-              <input type="checkbox" checked={settings.enabled[row.id]} onChange={() => toggle(row.id)} />
-              <span>{row.name}</span>
-              <small>{row.result}</small>
-            </label>
+          {GROUPS.map((group) => (
+            <fieldset key={group.id} className="gesture-group">
+              <legend>{group.title}</legend>
+              {GESTURE_ROWS.filter((row) => row.group === group.id).map((row) => (
+                <label key={row.id}>
+                  <input type="checkbox" checked={settings.enabled[row.id]} onChange={() => toggle(row.id)} />
+                  <span>{row.name}</span>
+                  <small>{row.result}</small>
+                </label>
+              ))}
+            </fieldset>
           ))}
         </div>
       ) : null}

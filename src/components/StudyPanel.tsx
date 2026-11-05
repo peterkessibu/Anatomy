@@ -59,7 +59,7 @@ export function StudyPanel({ structure, byId, notes, onNotes, onSelect, open, on
         onClick={() => void explain.run({ name: structure.name, note: structure.note, notes, role: profile?.role })}
         disabled={explain.phase === 'loading'}
       >
-        {explain.phase === 'loading' ? 'Asking Gemini…' : 'Explain'}
+        {explain.phase === 'loading' ? 'Asking GLM…' : 'Explain'}
       </button>
       {explain.error ? <p className="banner error">{explain.error}</p> : null}
       {explain.text ? <article className="explanation">{explain.text}</article> : null}

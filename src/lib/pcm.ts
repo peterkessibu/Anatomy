@@ -1,6 +1,6 @@
-import { INPUT_SAMPLE_RATE } from './liveModel.ts'
+import { INPUT_SAMPLE_RATE } from './voiceModel.ts'
 
-/** Average-bucket downsample. Live input is 16 kHz 16-bit PCM. */
+/** Average-bucket downsample. Agent input is 16 kHz 16-bit PCM. */
 export function downsample(input: Float32Array, inputRate: number, outputRate = INPUT_SAMPLE_RATE): Float32Array {
   if (outputRate <= 0 || inputRate <= 0) return new Float32Array()
   if (inputRate === outputRate) return input.slice()
@@ -30,16 +30,20 @@ export function floatToPcm16(samples: Float32Array): Int16Array {
   return pcm
 }
 
-export function pcm16ToBase64(pcm: Int16Array): string {
-  const bytes = new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength)
-  let binary = ''
-  for (let index = 0; index < bytes.length; index += 1) binary += String.fromCharCode(bytes[index] ?? 0)
-  return btoa(binary)
-}
-
-export function base64ToPcm16(data: string): Int16Array {
-  const binary = atob(data)
-  const bytes = new Uint8Array(binary.length)
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index)
-  return new Int16Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / 2))
+/** Socket frames can split a sample. The odd byte is held for the next frame. */
+export function pcm16Chunker(): (frame: ArrayBuffer) => Int16Array {
+  let spare: Uint8Array | null = null
+  return (frame) => {
+    let bytes = new Uint8Array(frame)
+    if (spare) {
+      const joined = new Uint8Array(spare.length + bytes.length)
+      joined.set(spare)
+      joined.set(bytes, spare.length)
+      bytes = joined
+      spare = null
+    }
+    const even = bytes.length - (bytes.length % 2)
+    if (even < bytes.length) spare = bytes.slice(even)
+    return new Int16Array(bytes.slice(0, even).buffer)
+  }
 }

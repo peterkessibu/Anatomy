@@ -1,18 +1,29 @@
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
-import type { FunctionCall, LiveConnectConfig } from '@google/genai'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { bridge } from '../lib/bridge.ts'
 import { downsample, floatToPcm16 } from '../lib/pcm.ts'
 import { createPcmPlayer, type PcmPlayer } from '../lib/pcmPlayer.ts'
-import { openLiveSession, type LiveSession, type LiveToolResult, type VoiceSpeaker } from '../lib/liveSession.ts'
+import {
+  openAgentSession,
+  type AgentSession,
+  type AgentToolCall,
+  type AgentToolResult,
+  type VoiceSpeaker,
+} from '../lib/agentSession.ts'
+import type { AgentFunction } from '../lib/voiceModel.ts'
 
 type VoiceMicProps = {
-  systemInstruction: string
-  tools: LiveConnectConfig['tools']
-  onTool: (calls: FunctionCall[]) => Promise<LiveToolResult[]>
+  /** Voice turned on (true) or off (false). */
+  onListening?: (listening: boolean) => void
+  prompt: string
+  functions: AgentFunction[]
+  onTool: (calls: AgentToolCall[]) => Promise<AgentToolResult[]>
   onCommand: (text: string) => string | null
 }
 
 type MicState = 'idle' | 'connecting' | 'listening'
+
+/** A typed-only session closes after this long without a new turn. */
+const TEXT_IDLE_MS = 60_000
 
 function micMessage(error: unknown): string {
   const name = error instanceof DOMException ? error.name : ''
@@ -22,28 +33,45 @@ function micMessage(error: unknown): string {
   return 'Voice is unavailable. Type a command instead.'
 }
 
-export function VoiceMic({ systemInstruction, tools, onTool, onCommand }: VoiceMicProps) {
+async function openMic(): Promise<MediaStream> {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    throw new DOMException('No microphone found.', 'NotFoundError')
+  }
+  // Check for a device up front instead of racing a timer: a timer also fires while the
+  // permission prompt is still open, and reported "No microphone found" for a working mic.
+  const devices = await navigator.mediaDevices.enumerateDevices().catch(() => null)
+  if (devices && !devices.some((device) => device.kind === 'audioinput')) {
+    throw new DOMException('No microphone found.', 'NotFoundError')
+  }
+  return navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+    video: false,
+  })
+}
+
+export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: VoiceMicProps) {
   const [state, setState] = useState<MicState>('idle')
   const [textMode, setTextMode] = useState(false)
   const [draft, setDraft] = useState('')
   const [lines, setLines] = useState<{ speaker: VoiceSpeaker; text: string }[]>([])
-  const sessionRef = useRef<Promise<LiveSession> | null>(null)
+  const sessionRef = useRef<Promise<AgentSession> | null>(null)
   const toolRef = useRef(onTool)
   const commandRef = useRef(onCommand)
-  const instructionRef = useRef(systemInstruction)
-  const toolsRef = useRef(tools)
+  const promptRef = useRef(prompt)
+  const functionsRef = useRef(functions)
   toolRef.current = onTool
   commandRef.current = onCommand
-  instructionRef.current = systemInstruction
-  toolsRef.current = tools
+  promptRef.current = prompt
+  functionsRef.current = functions
   const playerRef = useRef<PcmPlayer | null>(null)
-  const holdingRef = useRef(false)
-  const pressedAt = useRef(0)
-  const owner = useRef<'button' | 'gesture' | null>(null)
-  const beginRef = useRef<(from: 'button' | 'gesture') => void>(() => undefined)
-  const endRef = useRef<(from: 'button' | 'gesture') => void>(() => undefined)
+  const micOn = useRef(false)
+  const idleTimer = useRef<number | null>(null)
+  const toggleRef = useRef<() => void>(() => undefined)
   const streamRef = useRef<MediaStream | null>(null)
   const audioRef = useRef<AudioContext | null>(null)
+  const liveRef = useRef<AgentSession | null>(null)
+  const listeningRef = useRef(onListening)
+  listeningRef.current = onListening
 
   const remember = (speaker: VoiceSpeaker, text: string) => {
     if (!text) return
@@ -53,38 +81,6 @@ export function VoiceMic({ systemInstruction, tools, onTool, onCommand }: VoiceM
     })
   }
 
-  const ensureSession = () => {
-    if (!sessionRef.current) {
-      setState('connecting')
-      playerRef.current ??= createPcmPlayer()
-      sessionRef.current = openLiveSession({
-        systemInstruction: instructionRef.current,
-        tools: toolsRef.current,
-        onTool: async (calls) => {
-          const results = await toolRef.current(calls)
-          for (const result of results) {
-            const speech = result.response.speech
-            if (typeof speech === 'string') remember('gemini', speech)
-          }
-          return results
-        },
-        onCaption: remember,
-        onAudio: (pcm) => playerRef.current?.enqueue(pcm),
-        onInterrupted: () => playerRef.current?.stop(),
-      }).then((session) => {
-        setState((current) => (current === 'listening' ? current : 'idle'))
-        return session
-      }).catch((error: unknown) => {
-        sessionRef.current = null
-        setState('idle')
-        setTextMode(true)
-        remember('gemini', micMessage(error))
-        throw error
-      })
-    }
-    return sessionRef.current
-  }
-
   const releaseMic = () => {
     streamRef.current?.getTracks().forEach((track) => track.stop())
     streamRef.current = null
@@ -92,30 +88,65 @@ export function VoiceMic({ systemInstruction, tools, onTool, onCommand }: VoiceM
     audioRef.current = null
   }
 
-  const openMic = () => {
+  const clearIdle = () => {
+    if (idleTimer.current !== null) window.clearTimeout(idleTimer.current)
+    idleTimer.current = null
+  }
+
+  const closeSession = () => {
+    clearIdle()
+    const pending = sessionRef.current
+    sessionRef.current = null
+    void pending?.then((session) => session.close()).catch(() => undefined)
+  }
+
+  const stop = () => {
+    micOn.current = false
+    if (liveRef.current) listeningRef.current?.(false)
+    liveRef.current = null
+    releaseMic()
+    closeSession()
+    playerRef.current?.stop()
+    setState('idle')
+  }
+
+  const ensureSession = () => {
+    if (!sessionRef.current) {
+      playerRef.current ??= createPcmPlayer()
+      const opening: Promise<AgentSession> = openAgentSession({
+        prompt: promptRef.current,
+        functions: functionsRef.current,
+        onTool: (calls) => toolRef.current(calls),
+        onCaption: remember,
+        onAudio: (pcm) => playerRef.current?.enqueue(pcm),
+        onInterrupted: () => playerRef.current?.stop(),
+        onError: (message) => remember('tutor', message),
+        onClose: () => {
+          if (sessionRef.current === opening) stop()
+        },
+      })
+      sessionRef.current = opening
+      opening.catch(() => {
+        if (sessionRef.current === opening) sessionRef.current = null
+      })
+    }
+    return sessionRef.current
+  }
+
+  const start = () => {
+    micOn.current = true
+    clearIdle()
+    setState('connecting')
     void (async () => {
       try {
-        const session = await ensureSession()
-        if (!holdingRef.current) return
-        if (!navigator.mediaDevices?.getUserMedia) {
-          setTextMode(true)
-          remember('gemini', 'No microphone found. Type a command instead.')
-          return
-        }
-        const stream = await Promise.race([
-          navigator.mediaDevices.getUserMedia({
-            audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
-            video: false,
-          }),
-          new Promise<MediaStream>((_, reject) => {
-            window.setTimeout(() => reject(new DOMException('No microphone found.', 'NotFoundError')), 2500)
-          }),
-        ])
-        if (!holdingRef.current) {
-          stream.getTracks().forEach((track) => track.stop())
-          return
-        }
+        const stream = await openMic()
         streamRef.current = stream
+        if (!micOn.current) {
+          releaseMic()
+          return
+        }
+        const session = await ensureSession()
+        if (!micOn.current) return
         const context = new AudioContext()
         audioRef.current = context
         const source = context.createMediaStreamSource(stream)
@@ -123,57 +154,30 @@ export function VoiceMic({ systemInstruction, tools, onTool, onCommand }: VoiceM
         const silent = context.createGain()
         silent.gain.value = 0
         processor.onaudioprocess = (audioEvent) => {
-          if (!holdingRef.current) return
+          if (!micOn.current) return
           const input = audioEvent.inputBuffer.getChannelData(0)
           session.sendAudio(floatToPcm16(downsample(input, context.sampleRate)))
         }
         source.connect(processor)
         processor.connect(silent)
         silent.connect(context.destination)
-        session.beginSpeech()
+        liveRef.current = session
+        listeningRef.current?.(true)
         setState('listening')
       } catch (error) {
-        owner.current = null
-        holdingRef.current = false
-        releaseMic()
-        setState('idle')
+        if (!micOn.current) return
+        stop()
         setTextMode(true)
-        remember('gemini', micMessage(error))
+        remember('tutor', micMessage(error))
       }
     })()
   }
 
-  const begin = (from: 'button' | 'gesture') => {
-    if (owner.current) return
-    owner.current = from
-    holdingRef.current = true
-    pressedAt.current = performance.now()
-    openMic()
+  const toggle = () => {
+    if (micOn.current) stop()
+    else start()
   }
-
-  const end = (from: 'button' | 'gesture') => {
-    if (owner.current !== from) return
-    const brief = from === 'button' && performance.now() - pressedAt.current < 350
-    owner.current = null
-    holdingRef.current = false
-    releaseMic()
-    setState('idle')
-    if (brief) setTextMode(true)
-    void sessionRef.current?.then((session) => session.endSpeech()).catch(() => undefined)
-  }
-  beginRef.current = begin
-  endRef.current = end
-
-  const stop = () => end('button')
-
-  const start = (event: PointerEvent<HTMLButtonElement>) => {
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId)
-    } catch {
-      /* A synthetic event cannot capture the pointer. */
-    }
-    begin('button')
-  }
+  toggleRef.current = toggle
 
   const submitText = (event: FormEvent) => {
     event.preventDefault()
@@ -182,27 +186,36 @@ export function VoiceMic({ systemInstruction, tools, onTool, onCommand }: VoiceM
     setDraft('')
     remember('you', text)
     void ensureSession()
-      .then((session) => session.sendText(text))
+      .then((session) => {
+        session.sendText(text)
+        if (micOn.current) return
+        clearIdle()
+        idleTimer.current = window.setTimeout(() => {
+          if (!micOn.current) closeSession()
+        }, TEXT_IDLE_MS)
+      })
       .catch((error: unknown) => {
         const speech = commandRef.current(text)
-        remember('gemini', speech ?? micMessage(error))
+        remember('tutor', speech ?? micMessage(error))
       })
   }
 
   useEffect(() => {
     bridge.listen = (active) => {
-      if (active) beginRef.current('gesture')
-      else endRef.current('gesture')
+      if (active) toggleRef.current()
     }
+    bridge.voiceOffer = (text) => (micOn.current && liveRef.current ? liveRef.current.offer(text) : false)
     return () => {
-      holdingRef.current = false
-      owner.current = null
+      micOn.current = false
       bridge.listen = null
+      bridge.voiceOffer = null
       releaseMic()
-      void sessionRef.current?.then((session) => session.close()).catch(() => undefined)
+      closeSession()
       playerRef.current?.close()
     }
   }, [])
+
+  const label = state === 'listening' ? 'Stop listening' : state === 'connecting' ? 'Connecting' : 'Start talking'
 
   return (
     <>
@@ -210,18 +223,17 @@ export function VoiceMic({ systemInstruction, tools, onTool, onCommand }: VoiceM
         type="button"
         className="mic-button"
         data-state={state}
-        aria-pressed={state === 'listening'}
-        aria-label={state === 'listening' ? 'Release to send' : 'Hold to talk'}
-        onPointerDown={start}
-        onPointerUp={stop}
-        onPointerCancel={stop}
+        aria-pressed={state !== 'idle'}
+        aria-label={label}
+        title={label}
+        onClick={toggle}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <rect x="6" y="1.5" width="4" height="8" rx="2" />
           <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.2" />
         </svg>
       </button>
-      {textMode ? (
+      {textMode && state === 'idle' ? (
         <form className="voice-text" onSubmit={submitText}>
           <input
             value={draft}
@@ -235,7 +247,7 @@ export function VoiceMic({ systemInstruction, tools, onTool, onCommand }: VoiceM
         <div className="voice-captions">
           {lines.map((line) => (
             <p key={line.speaker} className={line.speaker === 'you' ? 'voice-caption you' : 'voice-caption'} role="status">
-              {line.speaker === 'you' ? 'You' : 'Gemini'}: {line.text}
+              {line.speaker === 'you' ? 'You' : 'Mambo'}: {line.text}
             </p>
           ))}
         </div>

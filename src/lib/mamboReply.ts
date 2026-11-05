@@ -1,6 +1,6 @@
 export const MAMBO_CLICK_LINES = [
   "I'm Mambo. Try: dissect the heart.",
-  'Open palm orbits. Pinch selects. Spread explodes.',
+  'Right hand moves the model. Left hand gives commands.',
   'Point and flick to peel a layer.',
 ] as const
 
@@ -21,8 +21,8 @@ export function mamboReply(input: string): string {
   if (text.includes('hello') || text.includes('hey') || text === 'mambo') {
     return "I'm here. Ask me to dissect a part, or get started and I'll meet you in the lab."
   }
-  if (text.includes('quiz') || text.includes('review')) {
-    return 'A short quiz writes misses into the review deck. They come back tomorrow, then in six days.'
+  if (text.includes('hand') || text.includes('gesture')) {
+    return 'Use both hands. Your right hand moves the model; your left gives commands: peace for labels, OK for details, thumbs up to focus. Pull both hands apart to explode it.'
   }
   return 'I can walk through a part once you are in the lab. Try “Mambo, dissect the heart.”'
 }

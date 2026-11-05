@@ -12,8 +12,12 @@ export const bridge = {
   structure: null as ((direction: -1 | 1) => string) | null,
   details: null as (() => string) | null,
   isolate: null as (() => string) | null,
-  quiz: null as ((action: 'confirm' | 'skip') => string) | null,
+  focusSelected: null as (() => string) | null,
   focus: null as ((id: string) => void) | null,
   listen: null as ((active: boolean) => void) | null,
   aim: null as ((x: number, y: number) => string | null) | null,
+  /** The 3D view reports the catalog id under the pointer, or null when it leaves a part. */
+  hover: null as ((id: string | null) => void) | null,
+  /** Set while voice is listening. Makes Mambo say a line; false if it could not speak now. */
+  voiceOffer: null as ((text: string) => boolean) | null,
 }

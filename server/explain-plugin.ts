@@ -1,13 +1,15 @@
-import { GoogleGenAI } from '@google/genai'
 import { randomUUID } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { loadEnv, type Connect, type Plugin } from 'vite'
-import { handleLiveToken } from './live-token.ts'
+import { DEFAULT_MODEL, chat, chatStream } from './together.ts'
+import { handleVoiceToken } from './voice-token.ts'
+import { handleChat } from './chat.ts'
 import { learnerContext } from '../src/lib/userProfile.ts'
 
 type ExplainConfig = {
   apiKey: string
   model: string
+  deepgramKey: string
 }
 
 type SocraticSession = {
@@ -82,7 +84,7 @@ function errorText(error: unknown): string {
   if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
     return error.message.slice(0, 400)
   }
-  return 'Gemini request failed.'
+  return 'The model request failed.'
 }
 
 function buildPrompt(name: string, note: string, notes: string, vignette: string, role: string): string {
@@ -105,7 +107,7 @@ function extractJson(text: string): unknown {
     return JSON.parse(trimmed)
   } catch {
     const match = trimmed.match(/\{[\s\S]*\}/)
-    if (!match) throw new Error('Gemini returned an unreadable response.')
+    if (!match) throw new Error('The model returned an unreadable response.')
     return JSON.parse(match[0])
   }
 }
@@ -122,30 +124,18 @@ function pruneSessions(now: number) {
 }
 
 async function generateJson(config: ExplainConfig, system: string, prompt: string, temperature: number): Promise<unknown> {
-  const ai = new GoogleGenAI({ apiKey: config.apiKey })
-  const run = (jsonMode: boolean) =>
-    ai.models.generateContent({
-      model: config.model,
-      contents: prompt,
-      config: {
-        systemInstruction: system,
-        temperature,
-        maxOutputTokens: 500,
-        ...(jsonMode ? { responseMimeType: 'application/json' } : {}),
-      },
-    })
+  const run = (json: boolean) => chat(config, { system, prompt, temperature, maxTokens: 500, json })
 
-  let response
+  let text
   try {
-    response = await run(true)
+    text = await run(true)
   } catch (error) {
     const message = errorText(error).toLowerCase()
-    const retryable = message.includes('mime') || message.includes('json') || message.includes('schema')
+    const retryable = message.includes('response_format') || message.includes('json') || message.includes('schema')
     if (!retryable) throw error
-    response = await run(false)
+    text = await run(false)
   }
-  const text = response.text ?? ''
-  if (!text.trim()) throw new Error('Gemini returned an empty response.')
+  if (!text.trim()) throw new Error('The model returned an empty response.')
   return extractJson(text)
 }
 
@@ -156,7 +146,7 @@ async function handleExplain(req: IncomingMessage, res: ServerResponse, config: 
   }
   if (!config.apiKey) {
     sendJson(res, 503, {
-      error: 'GEMINI_API_KEY is not set. Add it to .env.local and restart the dev server.',
+      error: 'TOGETHER_API_KEY is not set. Add it to .env.local and restart the dev server.',
     })
     return
   }
@@ -185,20 +175,15 @@ async function handleExplain(req: IncomingMessage, res: ServerResponse, config: 
     return
   }
 
-  const ai = new GoogleGenAI({ apiKey: config.apiKey })
   let started = false
   try {
-    const stream = await ai.models.generateContentStream({
-      model: config.model,
-      contents: buildPrompt(name, note, notes, vignette, role),
-      config: {
-        systemInstruction: EXPLAIN_SYSTEM,
-        temperature: 0.4,
-        maxOutputTokens: 700,
-      },
+    const stream = chatStream(config, {
+      system: EXPLAIN_SYSTEM,
+      prompt: buildPrompt(name, note, notes, vignette, role),
+      temperature: 0.4,
+      maxTokens: 700,
     })
-    for await (const chunk of stream) {
-      const text = chunk.text ?? ''
+    for await (const text of stream) {
       if (!text) continue
       if (!started) {
         res.statusCode = 200
@@ -209,7 +194,7 @@ async function handleExplain(req: IncomingMessage, res: ServerResponse, config: 
       res.write(text)
     }
     if (!started) {
-      sendJson(res, 502, { error: 'Gemini returned an empty explanation.' })
+      sendJson(res, 502, { error: 'The model returned an empty explanation.' })
       return
     }
     res.end()
@@ -229,7 +214,7 @@ async function handleSocratic(req: IncomingMessage, res: ServerResponse, config:
   }
   if (!config.apiKey) {
     sendJson(res, 503, {
-      error: 'GEMINI_API_KEY is not set. Add it to .env.local and restart the dev server.',
+      error: 'TOGETHER_API_KEY is not set. Add it to .env.local and restart the dev server.',
     })
     return
   }
@@ -268,11 +253,11 @@ async function handleSocratic(req: IncomingMessage, res: ServerResponse, config:
         `Structure: ${name}\nCatalog note: ${note || '(none provided)'}\nWrite one question.`,
         0.7,
       )
-      if (!payload || typeof payload !== 'object') throw new Error('Gemini returned an unreadable question.')
+      if (!payload || typeof payload !== 'object') throw new Error('The model returned an unreadable question.')
       const record = payload as Record<string, unknown>
       const question = clip(record.question, 800)
       const expected = clip(record.expected, 1200)
-      if (!question || !expected) throw new Error('Gemini returned an unreadable question.')
+      if (!question || !expected) throw new Error('The model returned an unreadable question.')
       const session: SocraticSession = {
         id: randomUUID(),
         name,
@@ -313,11 +298,11 @@ async function handleSocratic(req: IncomingMessage, res: ServerResponse, config:
         ].join('\n'),
         0.2,
       )
-      if (!payload || typeof payload !== 'object') throw new Error('Gemini returned an unreadable grade.')
+      if (!payload || typeof payload !== 'object') throw new Error('The model returned an unreadable grade.')
       const record = payload as Record<string, unknown>
       const rawScore = typeof record.score === 'number' ? record.score : Number(record.score)
       const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(5, Math.round(rawScore))) : 0
-      const feedback = clip(record.feedback, 1200) || 'Gemini did not return feedback.'
+      const feedback = clip(record.feedback, 1200) || 'The model did not return feedback.'
       const correct = score >= 4
       session.result = { correct, score, feedback }
       sendJson(res, 200, session.result)
@@ -331,7 +316,7 @@ async function handleSocratic(req: IncomingMessage, res: ServerResponse, config:
 }
 
 export function explainPlugin(): Plugin {
-  let config: ExplainConfig = { apiKey: '', model: 'gemini-2.5-flash' }
+  let config: ExplainConfig = { apiKey: '', model: DEFAULT_MODEL, deepgramKey: '' }
 
   const attach = (middlewares: Connect.Server) => {
     middlewares.use('/api/explain', (req, res) => {
@@ -340,8 +325,11 @@ export function explainPlugin(): Plugin {
     middlewares.use('/api/socratic', (req, res) => {
       void handleSocratic(req, res, config)
     })
-    middlewares.use('/api/live-token', (req, res) => {
-      void handleLiveToken(req, res, config.apiKey)
+    middlewares.use('/api/chat', (req, res) => {
+      void handleChat(req, res, config)
+    })
+    middlewares.use('/api/voice-token', (req, res) => {
+      void handleVoiceToken(req, res, config.deepgramKey)
     })
   }
 
@@ -350,8 +338,9 @@ export function explainPlugin(): Plugin {
     configResolved(resolved) {
       const env = loadEnv(resolved.mode, resolved.root, '')
       config = {
-        apiKey: env.GEMINI_API_KEY || process.env.GEMINI_API_KEY || '',
-        model: env.GEMINI_MODEL || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+        apiKey: env.TOGETHER_API_KEY || process.env.TOGETHER_API_KEY || '',
+        model: env.TOGETHER_MODEL || process.env.TOGETHER_MODEL || DEFAULT_MODEL,
+        deepgramKey: env.DEEPGRAM_API_KEY || process.env.DEEPGRAM_API_KEY || '',
       }
     },
     configureServer(server) {

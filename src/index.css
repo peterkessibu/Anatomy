@@ -378,6 +378,8 @@ button { cursor: pointer; }
 }
 .gesture-chip ~ .gesture-panel { top: 96px; }
 .gesture-panel label { display: flex; align-items: center; gap: 8px; }
+.gesture-group { display: grid; gap: 6px; margin: 4px 0 0; padding: 8px 0 0; border: 0; border-top: 1px solid var(--line); }
+.gesture-group legend { padding: 0 0 4px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .gesture-panel small { margin-left: auto; color: var(--muted); }
 .gesture-sensitivity input[type='range'] { width: 120px; margin-left: auto; accent-color: var(--teal); }
 .skeleton-toast {
@@ -580,6 +582,142 @@ main:has(.details-toggle) .layer-hud { right: 16px; }
 .question-card { margin-bottom: 8px; }
 .schedule-note { padding: 0; }
 
+.chat-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 8px 14px 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(61, 206, 180, 0.55);
+  background: rgba(8, 14, 20, 0.72);
+  color: #f4f8fb;
+  font-size: 13px;
+  font-weight: 500;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.chat-toggle svg { width: 16px; height: 16px; fill: none; stroke: var(--teal); stroke-width: 1.6; stroke-linejoin: round; }
+.chat-toggle:hover { background: rgba(18, 40, 44, 0.86); }
+.chat-toggle[aria-expanded='true'] { background: rgba(61, 206, 180, 0.28); }
+.chat-toggle:focus-visible,
+.chat-panel button:focus-visible,
+.chat-form textarea:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+.chat-panel {
+  position: absolute;
+  z-index: 6;
+  top: 16px;
+  bottom: 16px;
+  left: 272px;
+  width: min(380px, calc(100% - 288px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 1px solid rgba(214, 230, 238, 0.24);
+  background: rgba(8, 14, 20, 0.82);
+  backdrop-filter: blur(20px) saturate(1.3);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.36);
+  color: #eef4f8;
+  overflow: hidden;
+}
+.chat-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 14px 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.chat-head h2 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 20px; font-weight: 560; }
+.chat-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.chat-head-actions { display: flex; align-items: center; gap: 6px; }
+.chat-head-actions button {
+  border: 1px solid var(--line);
+  background: transparent;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #d5e2ec;
+  white-space: nowrap;
+}
+.chat-head-actions .chat-close { width: 28px; height: 28px; padding: 0; font-size: 18px; line-height: 1; }
+.chat-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+.chat-empty p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: #c7d6e2; }
+.chat-starters { display: grid; gap: 6px; }
+.chat-starters button {
+  text-align: left;
+  border: 1px solid var(--line);
+  background: rgba(20, 30, 40, 0.6);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: #eef4f8;
+}
+.chat-starters button:hover { border-color: rgba(61, 206, 180, 0.6); }
+.chat-message {
+  margin: 0;
+  max-width: 92%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chat-user { align-self: flex-end; background: rgba(61, 206, 180, 0.22); border: 1px solid rgba(61, 206, 180, 0.4); }
+.chat-assistant { align-self: flex-start; background: rgba(27, 38, 51, 0.9); border: 1px solid var(--line); }
+.chat-error { margin: 0; font-size: 13px; color: var(--danger); }
+.chat-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line);
+}
+.chat-form textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  border: 1px solid rgba(214, 230, 238, 0.28);
+  background: rgba(6, 10, 14, 0.6);
+  border-radius: 10px;
+  padding: 8px 10px;
+  color: #f4f8fb;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.chat-form button {
+  border: 0;
+  background: var(--teal);
+  color: #06241f;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 8px 14px;
+}
+.chat-form button:disabled { opacity: 0.45; cursor: default; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 @media (max-width: 980px) {
   .app { height: auto; min-height: 100dvh; }
   .workspace { display: flex; flex-direction: column; }
@@ -595,6 +733,7 @@ main:has(.details-toggle) .layer-hud { right: 16px; }
     left: auto;
   }
   .immersive-left { margin: 12px; pointer-events: auto; }
+  .chat-panel { position: relative; inset: auto; width: auto; height: 70vh; margin: 0 12px 12px; }
   .detail-panel { margin: 0 12px 12px; }
   .details-toggle { position: relative; top: auto; right: auto; margin: 0 12px 12px; max-width: none; }
   .hand-pip { width: 180px; }
@@ -677,6 +816,27 @@ main:has(.details-toggle) .layer-hud { right: 16px; }
   outline: 2px solid rgba(61, 206, 180, 0.7);
   outline-offset: 1px;
 }
+.password-field { position: relative; display: block; }
+.onboarding .password-field input { padding-right: 44px; }
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+}
+.password-toggle:hover,
+.password-toggle[aria-pressed='true'] { color: #f4f8fb; }
+.password-toggle:focus-visible { outline: 2px solid rgba(61, 206, 180, 0.7); outline-offset: 1px; }
+.password-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .choice-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .choice-row label {
   position: relative;
