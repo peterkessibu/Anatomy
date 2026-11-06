@@ -57,7 +57,7 @@ const FAQS = [
   },
   {
     q: 'Where does my account live?',
-    a: 'Email and password sign-in uses Convex. Your name, role, institution, and goal are stored with that account. This browser keeps a copy so the lab opens quickly.',
+    a: 'Sign-in is just your email, through Convex. Your name, role, institution, and goal are stored with that account. This browser keeps a copy so the lab opens quickly.',
   },
 ]
 
