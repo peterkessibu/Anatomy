@@ -1,10 +1,9 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import type { PasswordSignIn } from '../lib/userProfileContext.ts'
+import type { EmailSignIn } from '../lib/userProfileContext.ts'
 import {
   GOAL_CHOICES,
   ROLE_CHOICES,
   validateEmail,
-  validatePassword,
   validateProfile,
   type FieldErrors,
   type UserProfile,
@@ -15,7 +14,7 @@ type OnboardingProps = {
   email?: string
   onSave: (profile: UserProfile) => void | Promise<boolean | void>
   onCancel?: () => void
-  account?: ((input: PasswordSignIn) => Promise<string | null>) | null
+  account?: ((input: EmailSignIn) => Promise<string | null>) | null
   detailsOnly?: boolean
   stored?: 'device' | 'account'
 }
@@ -33,14 +32,6 @@ export function LabOpening() {
 
 type Choice = { value: string; label: string }
 
-function initialAuthFlow(): 'signIn' | 'signUp' {
-  try {
-    return sessionStorage.getItem('anatomy-lab.auth-flow') === 'signIn' ? 'signIn' : 'signUp'
-  } catch {
-    return 'signUp'
-  }
-}
-
 export function Onboarding({
   initial = null,
   email: emailProp = '',
@@ -51,11 +42,7 @@ export function Onboarding({
   stored = 'device',
 }: OnboardingProps) {
   const [step, setStep] = useState<1 | 2>(detailsOnly ? 2 : 1)
-  const [flow, setFlow] = useState<'signIn' | 'signUp'>(initialAuthFlow)
   const [email, setEmail] = useState(initial?.email || emailProp)
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [passwordError, setPasswordError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [name, setName] = useState(initial?.name ?? '')
@@ -76,21 +63,18 @@ export function Onboarding({
   const continueEmail = async (event: FormEvent) => {
     event.preventDefault()
     const emailError = validateEmail(email)
-    const nextPasswordError = account ? validatePassword(password) : null
-    if (emailError || nextPasswordError) {
-      setErrors({ email: emailError ?? undefined })
-      setPasswordError(nextPasswordError)
+    if (emailError) {
+      setErrors({ email: emailError })
       return
     }
     setErrors({})
-    setPasswordError(null)
     setFormError(null)
     if (!account) {
       setStep(2)
       return
     }
     setBusy(true)
-    const message = await account({ email, password, flow })
+    const message = await account({ email })
     setBusy(false)
     if (message) setFormError(message)
   }
@@ -119,9 +103,7 @@ export function Onboarding({
         <p className="lead">
           {step === 1
             ? account
-              ? flow === 'signIn'
-                ? 'Sign in with the email and password for your lab.'
-                : 'Create an account with your email. Your profile is saved with it.'
+              ? 'Enter your email to open the lab. Use the same email next time to pick up where you left off.'
               : 'Your details stay in this browser. Nothing is sent to a server.'
             : stored === 'account'
               ? 'This is saved with your account. You can change it later.'
@@ -141,38 +123,6 @@ export function Onboarding({
                 onChange={(event) => setEmail(event.target.value)}
               />
             </Field>
-            {account ? (
-              <Field label="Password" error={passwordError ?? undefined}>
-                <div className="password-field">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    name="password"
-                    autoComplete={flow === 'signUp' ? 'new-password' : 'current-password'}
-                    value={password}
-                    aria-invalid={passwordError ? true : undefined}
-                    onChange={(event) => setPassword(event.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="password-toggle"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    aria-pressed={showPassword}
-                    title={showPassword ? 'Hide password' : 'Show password'}
-                    onClick={(event) => {
-                      // The field sits inside a label; keep the click from refocusing the input oddly.
-                      event.preventDefault()
-                      setShowPassword((value) => !value)
-                    }}
-                  >
-                    <svg viewBox="0 0 20 20" aria-hidden="true">
-                      <path d="M1.8 10S4.8 4.5 10 4.5 18.2 10 18.2 10 15.2 15.5 10 15.5 1.8 10 1.8 10Z" />
-                      <circle cx="10" cy="10" r="2.6" />
-                      {showPassword ? <path d="M3.5 16.5 16.5 3.5" /> : null}
-                    </svg>
-                  </button>
-                </div>
-              </Field>
-            ) : null}
           </>
         ) : (
           <>
@@ -219,25 +169,13 @@ export function Onboarding({
               Back
             </button>
           ) : null}
-          {step === 1 && account ? (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                setFlow((current) => (current === 'signUp' ? 'signIn' : 'signUp'))
-                setFormError(null)
-              }}
-            >
-              {flow === 'signUp' ? 'Already have an account? Sign in' : 'New here? Create an account'}
-            </button>
-          ) : null}
           {onCancel ? (
             <button type="button" onClick={onCancel} disabled={busy}>
               Back to the lab
             </button>
           ) : null}
           <button type="submit" className="primary" disabled={busy}>
-            {step === 1 ? (account && flow === 'signIn' ? 'Sign in' : 'Continue') : 'Enter the lab'}
+            {step === 1 ? 'Continue' : 'Enter the lab'}
           </button>
         </div>
       </form>

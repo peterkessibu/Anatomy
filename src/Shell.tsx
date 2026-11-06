@@ -16,14 +16,7 @@ export function Shell() {
   if (!lab && !entered) {
     return (
       <LandingPage
-        onStart={(flow) => {
-          try {
-            sessionStorage.setItem('anatomy-lab.auth-flow', flow)
-          } catch {
-            // Private mode can block storage. The lab still opens.
-          }
-          openLab()
-        }}
+        onStart={() => openLab()}
       />
     )
   }

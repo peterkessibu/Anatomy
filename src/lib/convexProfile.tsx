@@ -11,7 +11,7 @@ import {
   saveProfile,
   type UserProfile,
 } from './userProfile.ts'
-import { UserProfileState, type PasswordSignIn, type ProfileStatus, type UserProfileContextValue } from './userProfileContext.ts'
+import { UserProfileState, type EmailSignIn, type ProfileStatus, type UserProfileContextValue } from './userProfileContext.ts'
 
 type Migration = 'idle' | 'pending' | 'done' | 'failed' | 'skipped'
 
@@ -19,11 +19,8 @@ function signInMessage(error: unknown): string {
   const raw = error instanceof Error ? error.message : ''
   const data =
     typeof error === 'object' && error && 'data' in error ? String((error as { data: unknown }).data) : ''
-  const text = `${raw} ${data}`
-  if (text.includes('Invalid password')) return 'Use at least 8 characters.'
-  if (text.includes('Invalid credentials')) return 'That email and password do not match.'
-  if (/already exists/i.test(text)) return 'An account with that email already exists. Sign in instead.'
-  return 'Could not sign in with that email and password.'
+  if (`${raw} ${data}`.includes('Invalid email')) return 'Enter a valid email, like name@school.edu.'
+  return 'Could not open the lab with that email. Try again.'
 }
 
 type ProviderProps = {
@@ -115,14 +112,10 @@ export function ConvexUserProfileProvider({ children, storage }: ProviderProps) 
         setMigration('idle')
         await signOut()
       },
-      async signInWithPassword(input: PasswordSignIn) {
+      async signInWithEmail(input: EmailSignIn) {
         try {
-          const result = await signIn('password', {
-            email: input.email.trim(),
-            password: input.password,
-            flow: input.flow,
-          })
-          if (!result.signingIn) return 'Check the email and password, then try again.'
+          const result = await signIn('email', { email: input.email.trim() })
+          if (!result.signingIn) return 'Check the email, then try again.'
           return null
         } catch (error) {
           return signInMessage(error)

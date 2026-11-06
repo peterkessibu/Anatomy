@@ -10,6 +10,7 @@ import { LabOpening, Onboarding } from './components/Onboarding.tsx'
 import { ProfileMenu } from './components/ProfileMenu.tsx'
 import { Viewport } from './components/Viewport.tsx'
 import { VoiceMic } from './components/VoiceMic.tsx'
+import type { ChatMessage } from './lib/chat.ts'
 import { hdModelsForPack } from './anatomy/hdManifest.ts'
 import { matchesSex, type BodySex } from './catalog.ts'
 import { bridge } from './lib/bridge.ts'
@@ -46,9 +47,19 @@ export function App() {
   const [gestureChip, setGestureChip] = useState<string | null>(null)
   const [gestureSettings, setGestureSettings] = useState<GestureSettings>(loadGestureSettings)
   const chipTimer = useRef(0)
-  const { profile, save, clear, status, accountEmail, cachedProfile, signInWithPassword } = useUserProfile()
+  const { profile, save, clear, status, accountEmail, cachedProfile, signInWithEmail } = useUserProfile()
   const [editingProfile, setEditingProfile] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
+  // The conversation outlives the panel: closing it keeps the history; signing out clears it.
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
+  const [chatDraft, setChatDraft] = useState('')
+
+  useEffect(() => {
+    if (status !== 'signedOut') return
+    setChatOpen(false)
+    setChatMessages([])
+    setChatDraft('')
+  }, [status])
 
   const pack = packById[packId]
   const hdModels = useMemo(() => hdModelsForPack(packId, crisp), [crisp, packId])
@@ -341,7 +352,7 @@ export function App() {
         initial={profile ?? cachedProfile}
         email={accountEmail}
         stored={status === 'local' ? 'device' : 'account'}
-        account={status === 'signedOut' ? signInWithPassword : null}
+        account={status === 'signedOut' ? signInWithEmail : null}
         detailsOnly={status === 'signedIn'}
         onSave={async (next) => {
           const ok = await save(next)
@@ -357,12 +368,13 @@ export function App() {
     <div className="app">
       <header className="topbar">
         <div>
-          <p className="mark">Anatomy</p>
           <h1>Anatomy Lab</h1>
-          <p className="model-credit">
-            <a href="https://github.com/peterkessibu/Anatomy/blob/main/ATTRIBUTIONS.md">Licenses</a>
-          </p>
-          <ProfileMenu name={profile.name} onEdit={() => setEditingProfile(true)} onSignOut={clear} />
+          <ProfileMenu name={profile.name} onEdit={() => setEditingProfile(true)} onSignOut={() => {
+              setChatOpen(false)
+              setChatMessages([])
+              setChatDraft('')
+              return clear()
+            }} />
         </div>
         <p className={`status status-${phase}`}>
           <span />
@@ -451,18 +463,6 @@ export function App() {
         </section>
         <div className="immersive-left">
           <HandTracker explode={explode} settings={gestureSettings} onPhase={onPhase} onLabel={onLabel} onChip={onChip} onAim={onAim} />
-          <button
-            type="button"
-            className="chat-toggle"
-            aria-expanded={chatOpen}
-            aria-controls="chat-panel"
-            onClick={() => setChatOpen((open) => !open)}
-          >
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3H4A1.5 1.5 0 0 1 2.5 13V6A1.5 1.5 0 0 1 4 4.5Z" />
-            </svg>
-            {chatOpen ? 'Close chat' : 'Ask Mambo'}
-          </button>
           <StructureList
             structures={pack.structures}
             selectedId={selectedId}
@@ -471,9 +471,25 @@ export function App() {
             onSelect={selectStructure}
           />
         </div>
+        <button
+          type="button"
+          className="chat-toggle"
+          aria-expanded={chatOpen}
+          aria-controls="chat-panel"
+          onClick={() => setChatOpen((open) => !open)}
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3H4A1.5 1.5 0 0 1 2.5 13V6A1.5 1.5 0 0 1 4 4.5Z" />
+          </svg>
+          {chatOpen ? 'Close chat' : 'Ask Mambo'}
+        </button>
         {chatOpen ? (
           <ChatPanel
             context={{ structure: selected?.name, note: selected?.note, role: profile.role }}
+            messages={chatMessages}
+            onMessagesChange={setChatMessages}
+            draft={chatDraft}
+            onDraftChange={setChatDraft}
             onClose={() => setChatOpen(false)}
           />
         ) : null}

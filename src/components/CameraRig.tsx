@@ -5,11 +5,13 @@ import { Box3, Mesh, Spherical, Vector3 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { bridge } from '../lib/bridge.ts'
 import type { CameraFrame } from '../lib/packs.ts'
+import type { ZoomLink } from './ZoomBar.tsx'
 
 type CameraRigProps = {
   controlsRef: RefObject<OrbitControlsImpl | null>
   resetToken: number
   frame: CameraFrame
+  zoomLink?: RefObject<ZoomLink>
 }
 
 const home = new Vector3()
@@ -22,7 +24,7 @@ const focusGoal = new Vector3()
 
 type FocusJob = { id: string; until: number; offset: Vector3 | null }
 
-export function CameraRig({ controlsRef, resetToken, frame }: CameraRigProps) {
+export function CameraRig({ controlsRef, resetToken, frame, zoomLink }: CameraRigProps) {
   const camera = useThree((state) => state.camera)
   const scene = useThree((state) => state.scene)
   const focusJob = useRef<FocusJob | null>(null)
@@ -79,18 +81,29 @@ export function CameraRig({ controlsRef, resetToken, frame }: CameraRigProps) {
     bridge.focus = (id) => {
       focusJob.current = { id, until: performance.now() + 1600, offset: null }
     }
+    const link = zoomLink?.current
+    if (link) {
+      link.set = (distance) => {
+        focusJob.current = null
+        apply(() => {
+          spherical.radius = distance
+        })
+      }
+    }
     return () => {
+      if (link) link.set = null
       bridge.orbit = null
       bridge.zoom = null
       bridge.dolly = null
       bridge.twist = null
       bridge.focus = null
     }
-  }, [camera, controlsRef, frame.maxDistance, frame.minDistance])
+  }, [camera, controlsRef, frame.maxDistance, frame.minDistance, zoomLink])
 
   useFrame(() => {
     const job = focusJob.current
     const controls = controlsRef.current
+    if (controls) zoomLink?.current.report?.(camera.position.distanceTo(controls.target))
     if (!job || !controls) return
     if (performance.now() > job.until) {
       focusJob.current = null

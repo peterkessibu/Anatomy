@@ -1,16 +1,26 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type Dispatch, type FormEvent, type KeyboardEvent, type SetStateAction } from 'react'
 import { streamChat, type ChatContext, type ChatMessage } from '../lib/chat.ts'
 
 type ChatPanelProps = {
   context: ChatContext
+  /** Owned by the parent so the conversation survives closing the panel. */
+  messages: ChatMessage[]
+  onMessagesChange: Dispatch<SetStateAction<ChatMessage[]>>
+  draft: string
+  onDraftChange: (draft: string) => void
   onClose: () => void
 }
 
 const STARTERS = ['What does this structure do?', 'What lies next to it?', 'Why does it matter clinically?']
 
-export function ChatPanel({ context, onClose }: ChatPanelProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>([])
-  const [draft, setDraft] = useState('')
+export function ChatPanel({
+  context,
+  messages,
+  onMessagesChange: setMessages,
+  draft,
+  onDraftChange: setDraft,
+  onClose,
+}: ChatPanelProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
@@ -21,8 +31,13 @@ export function ChatPanel({ context, onClose }: ChatPanelProps) {
 
   useEffect(() => {
     inputRef.current?.focus()
-    return () => abortRef.current?.abort()
-  }, [])
+    return () => {
+      if (!abortRef.current) return
+      // Closing mid-reply stops the stream; keep whatever arrived, drop an empty bubble.
+      abortRef.current.abort()
+      setMessages((current) => (current.at(-1)?.role === 'assistant' && !current.at(-1)?.content ? current.slice(0, -1) : current))
+    }
+  }, [setMessages])
 
   useEffect(() => {
     const log = logRef.current

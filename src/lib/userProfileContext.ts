@@ -3,10 +3,8 @@ import { browserStorage, clearProfile, loadProfile, saveProfile, type UserProfil
 
 export type ProfileStatus = 'local' | 'loading' | 'signedOut' | 'signedIn'
 
-export type PasswordSignIn = {
+export type EmailSignIn = {
   email: string
-  password: string
-  flow: 'signIn' | 'signUp'
 }
 
 export type UserProfileContextValue = {
@@ -16,7 +14,7 @@ export type UserProfileContextValue = {
   accountEmail: string
   save: (profile: UserProfile) => boolean | Promise<boolean>
   clear: () => void | Promise<void>
-  signInWithPassword: ((input: PasswordSignIn) => Promise<string | null>) | null
+  signInWithEmail: ((input: EmailSignIn) => Promise<string | null>) | null
 }
 
 const UserProfileContext = createContext<UserProfileContextValue | null>(null)
@@ -44,7 +42,7 @@ export function UserProfileProvider({ children, storage }: ProviderProps) {
         clearProfile(resolved)
         setProfile(null)
       },
-      signInWithPassword: null,
+      signInWithEmail: null,
     }),
     [profile, resolved],
   )

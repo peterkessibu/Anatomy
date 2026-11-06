@@ -47,11 +47,6 @@ export function validateEmail(value: string): string | null {
   return null
 }
 
-export function validatePassword(value: string): string | null {
-  if (value.length < 8) return 'Use at least 8 characters.'
-  return null
-}
-
 export type ProfileInput = {
   email: string
   name: string

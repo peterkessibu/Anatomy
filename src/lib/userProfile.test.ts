@@ -13,7 +13,6 @@ import {
   profileFromRemote,
   saveProfile,
   validateEmail,
-  validatePassword,
   validateProfile,
   type UserProfile,
 } from './userProfile.ts'
@@ -26,9 +25,6 @@ test('an email is required and must look like an address', () => {
   assert.equal(validateEmail('ada lab@school.edu'), 'That email does not look valid.')
   assert.equal(validateEmail('ada@school.edu'), null)
   assert.equal(validateEmail('  Ada@School.edu  '), null)
-  assert.equal(validatePassword(''), 'Use at least 8 characters.')
-  assert.equal(validatePassword('short'), 'Use at least 8 characters.')
-  assert.equal(validatePassword('long-enough'), null)
 })
 
 const complete = {

@@ -12,6 +12,10 @@ import { structureVisible, type Peel } from '../lib/layers.ts'
 import type { CameraFrame } from '../lib/packs.ts'
 import { AnatomyModel } from './AnatomyModel.tsx'
 import { CameraRig } from './CameraRig.tsx'
+import { ZoomBar, type ZoomLink } from './ZoomBar.tsx'
+
+// How much closer than a pack's own minDistance the camera may come.
+const CLOSE_ZOOM = 0.25
 
 type ViewportProps = {
   modelUrl: string
@@ -57,6 +61,12 @@ export function Viewport({
   soloId = null,
 }: ViewportProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null)
+  const zoomLink = useRef<ZoomLink>({ report: null, set: null })
+  const rigFrame = useMemo(() => ({ ...frame, minDistance: frame.minDistance * CLOSE_ZOOM }), [frame])
+  const homeDistance = useMemo(
+    () => Math.hypot(frame.position[0] - frame.target[0], frame.position[1] - frame.target[1], frame.position[2] - frame.target[2]),
+    [frame],
+  )
   const [skeletonReady, setSkeletonReady] = useState(false)
   const [skeletonNotice, setSkeletonNotice] = useState<string | null>(null)
   const [hdSystemsByKey, setHdSystemsByKey] = useState<Record<string, SystemName[]>>({})
@@ -91,7 +101,7 @@ export function Viewport({
   return (
     <>
     <Canvas
-      camera={{ position: frame.position, fov: 36, near: 0.05, far: 40 }}
+      camera={{ position: frame.position, fov: 36, near: 0.01, far: 40 }}
       dpr={crisp ? [1, 2] : 1}
       gl={{ antialias: true, alpha: false }}
       onCreated={({ gl }) => {
@@ -181,14 +191,22 @@ export function Viewport({
         enablePan={false}
         enableDamping
         dampingFactor={0.08}
-        minDistance={frame.minDistance}
-        maxDistance={frame.maxDistance}
+        minDistance={rigFrame.minDistance}
+        maxDistance={rigFrame.maxDistance}
         minPolarAngle={0.35}
         maxPolarAngle={Math.PI - 0.35}
         target={frame.target}
       />
-      <CameraRig controlsRef={controlsRef} resetToken={resetToken} frame={frame} />
+      <CameraRig controlsRef={controlsRef} resetToken={resetToken} frame={rigFrame} zoomLink={zoomLink} />
     </Canvas>
+    {interactive ? (
+      <ZoomBar
+        link={zoomLink}
+        homeDistance={homeDistance}
+        minDistance={rigFrame.minDistance}
+        maxDistance={rigFrame.maxDistance}
+      />
+    ) : null}
     {skeletonNotice || hdNotice ? (
       <p className="skeleton-toast" role="status">
         {skeletonNotice ?? hdNotice}
