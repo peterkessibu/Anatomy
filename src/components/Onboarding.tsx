@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import type { PasswordSignIn } from '../lib/userProfileContext.ts'
+import type { PasswordReset, PasswordSignIn } from '../lib/userProfileContext.ts'
 import {
   GOAL_CHOICES,
   ROLE_CHOICES,
@@ -16,6 +16,7 @@ type OnboardingProps = {
   onSave: (profile: UserProfile) => void | Promise<boolean | void>
   onCancel?: () => void
   account?: ((input: PasswordSignIn) => Promise<string | null>) | null
+  passwordReset?: PasswordReset | null
   detailsOnly?: boolean
   stored?: 'device' | 'account'
 }
@@ -47,6 +48,7 @@ export function Onboarding({
   onSave,
   onCancel,
   account = null,
+  passwordReset = null,
   detailsOnly = false,
   stored = 'device',
 }: OnboardingProps) {
@@ -54,7 +56,7 @@ export function Onboarding({
   const [flow, setFlow] = useState<'signIn' | 'signUp'>(initialAuthFlow)
   const [email, setEmail] = useState(initial?.email || emailProp)
   const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
+  const [resetting, setResetting] = useState(false)
   const [passwordError, setPasswordError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -110,6 +112,21 @@ export function Onboarding({
     if (saved === false) setFormError('Could not save your profile. Try again.')
   }
 
+  if (resetting && passwordReset && step === 1) {
+    return (
+      <ForgotPassword
+        email={email}
+        onEmailChange={setEmail}
+        reset={passwordReset}
+        onBack={() => {
+          setResetting(false)
+          setFlow('signIn')
+          setFormError(null)
+        }}
+      />
+    )
+  }
+
   return (
     <main className="onboarding">
       <form className="onboarding-card" onSubmit={step === 1 ? continueEmail : finish}>
@@ -143,35 +160,29 @@ export function Onboarding({
             </Field>
             {account ? (
               <Field label="Password" error={passwordError ?? undefined}>
-                <div className="password-field">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    name="password"
-                    autoComplete={flow === 'signUp' ? 'new-password' : 'current-password'}
-                    value={password}
-                    aria-invalid={passwordError ? true : undefined}
-                    onChange={(event) => setPassword(event.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="password-toggle"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    aria-pressed={showPassword}
-                    title={showPassword ? 'Hide password' : 'Show password'}
-                    onClick={(event) => {
-                      // The field sits inside a label; keep the click from refocusing the input oddly.
-                      event.preventDefault()
-                      setShowPassword((value) => !value)
-                    }}
-                  >
-                    <svg viewBox="0 0 20 20" aria-hidden="true">
-                      <path d="M1.8 10S4.8 4.5 10 4.5 18.2 10 18.2 10 15.2 15.5 10 15.5 1.8 10 1.8 10Z" />
-                      <circle cx="10" cy="10" r="2.6" />
-                      {showPassword ? <path d="M3.5 16.5 16.5 3.5" /> : null}
-                    </svg>
-                  </button>
-                </div>
+                <PasswordInput
+                  value={password}
+                  autoComplete={flow === 'signUp' ? 'new-password' : 'current-password'}
+                  invalid={Boolean(passwordError)}
+                  onChange={setPassword}
+                />
               </Field>
+            ) : null}
+            {account && passwordReset && flow === 'signIn' ? (
+              <p className="auth-aside">
+                <button
+                  type="button"
+                  className="text-link"
+                  disabled={busy}
+                  onClick={() => {
+                    setResetting(true)
+                    setFormError(null)
+                    setPasswordError(null)
+                  }}
+                >
+                  Forgot password?
+                </button>
+              </p>
             ) : null}
           </>
         ) : (
@@ -238,6 +249,189 @@ export function Onboarding({
           ) : null}
           <button type="submit" className="primary" disabled={busy}>
             {step === 1 ? (account && flow === 'signIn' ? 'Sign in' : 'Continue') : 'Enter the lab'}
+          </button>
+        </div>
+      </form>
+    </main>
+  )
+}
+
+function PasswordInput({
+  value,
+  onChange,
+  autoComplete,
+  invalid,
+  name = 'password',
+}: {
+  value: string
+  onChange: (value: string) => void
+  autoComplete: string
+  invalid?: boolean
+  name?: string
+}) {
+  const [visible, setVisible] = useState(false)
+  return (
+    <div className="password-field">
+      <input
+        type={visible ? 'text' : 'password'}
+        name={name}
+        autoComplete={autoComplete}
+        value={value}
+        aria-invalid={invalid ? true : undefined}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <button
+        type="button"
+        className="password-toggle"
+        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-pressed={visible}
+        title={visible ? 'Hide password' : 'Show password'}
+        onClick={(event) => {
+          // The field sits inside a label; keep the click from refocusing the input oddly.
+          event.preventDefault()
+          setVisible((current) => !current)
+        }}
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M1.8 10S4.8 4.5 10 4.5 18.2 10 18.2 10 15.2 15.5 10 15.5 1.8 10 1.8 10Z" />
+          <circle cx="10" cy="10" r="2.6" />
+          {visible ? <path d="M3.5 16.5 16.5 3.5" /> : null}
+        </svg>
+      </button>
+    </div>
+  )
+}
+
+function ForgotPassword({
+  email,
+  onEmailChange,
+  reset,
+  onBack,
+}: {
+  email: string
+  onEmailChange: (value: string) => void
+  reset: PasswordReset
+  onBack: () => void
+}) {
+  const [stage, setStage] = useState<'request' | 'confirm'>('request')
+  const [code, setCode] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [errors, setErrors] = useState<{ email?: string; code?: string; password?: string }>({})
+  const [formError, setFormError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const sendCode = async () => {
+    const emailError = validateEmail(email)
+    if (emailError) {
+      setErrors({ email: emailError })
+      return
+    }
+    setErrors({})
+    setFormError(null)
+    setBusy(true)
+    const message = await reset.request(email)
+    setBusy(false)
+    if (message) {
+      setFormError(message)
+      return
+    }
+    setStage('confirm')
+    setNotice(`We sent a code to ${email.trim()}. It expires in 15 minutes.`)
+  }
+
+  const confirm = async () => {
+    const next = {
+      code: code.trim() ? undefined : 'Enter the code from the email.',
+      password: validatePassword(newPassword) ?? undefined,
+    }
+    if (next.code || next.password) {
+      setErrors(next)
+      return
+    }
+    setErrors({})
+    setFormError(null)
+    setBusy(true)
+    const message = await reset.confirm({ email, code, newPassword })
+    setBusy(false)
+    if (message) setFormError(message)
+  }
+
+  return (
+    <main className="onboarding">
+      <form
+        className="onboarding-card"
+        onSubmit={(event) => {
+          event.preventDefault()
+          void (stage === 'request' ? sendCode() : confirm())
+        }}
+      >
+        <p className="mark">Anatomy</p>
+        <p className="step-count">{stage === 'request' ? 'Reset password' : 'Choose a new password'}</p>
+        <h1>{stage === 'request' ? 'Forgot password' : 'Check your email'}</h1>
+        <p className="lead">
+          {stage === 'request'
+            ? 'Enter the email for your account and we will send you a reset code.'
+            : 'Enter the code we emailed you, then pick a new password. You will be signed in.'}
+        </p>
+        {stage === 'request' ? (
+          <Field label="Email" error={errors.email}>
+            <input
+              type="email"
+              name="email"
+              autoComplete="email"
+              inputMode="email"
+              autoFocus
+              value={email}
+              aria-invalid={errors.email ? true : undefined}
+              onChange={(event) => onEmailChange(event.target.value)}
+            />
+          </Field>
+        ) : (
+          <>
+            {notice ? (
+              <p className="auth-notice" role="status">
+                {notice}
+              </p>
+            ) : null}
+            <Field label="Reset code" error={errors.code}>
+              <input
+                name="code"
+                autoComplete="one-time-code"
+                inputMode="numeric"
+                autoFocus
+                value={code}
+                aria-invalid={errors.code ? true : undefined}
+                onChange={(event) => setCode(event.target.value)}
+              />
+            </Field>
+            <Field label="New password" hint="At least 8 characters" error={errors.password}>
+              <PasswordInput
+                name="new-password"
+                value={newPassword}
+                autoComplete="new-password"
+                invalid={Boolean(errors.password)}
+                onChange={setNewPassword}
+              />
+            </Field>
+          </>
+        )}
+        {formError ? (
+          <p className="field-error" role="alert">
+            {formError}
+          </p>
+        ) : null}
+        <div className="onboarding-actions">
+          {stage === 'confirm' ? (
+            <button type="button" disabled={busy} onClick={() => void sendCode()}>
+              Resend code
+            </button>
+          ) : null}
+          <button type="button" disabled={busy} onClick={onBack}>
+            Back to sign in
+          </button>
+          <button type="submit" className="primary" disabled={busy}>
+            {busy ? 'Please wait…' : stage === 'request' ? 'Send code' : 'Reset password'}
           </button>
         </div>
       </form>

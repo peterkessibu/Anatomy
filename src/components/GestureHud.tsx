@@ -27,25 +27,36 @@ export function GestureHud({ live, chip, settings, onSettings }: GestureHudProps
 
   return (
     <>
-      <div className={live ? 'gesture-legend' : 'gesture-legend fallback'}>
-        <span>{text}</span>
-        <button
-          type="button"
-          className="legend-help"
-          aria-expanded={open}
-          aria-label="Gesture list"
-          onClick={() => setOpen((value) => !value)}
-        >
-          ?
-        </button>
-      </div>
+      <button
+        type="button"
+        className={live ? 'gesture-button' : 'gesture-button fallback'}
+        aria-expanded={open}
+        aria-controls="gesture-panel"
+        aria-label={live ? 'Hand tracking gestures' : 'Camera unavailable: mouse controls'}
+        title={live ? 'Hand tracking gestures' : 'Camera unavailable'}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12" />
+          <path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5" />
+          <path d="M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14" />
+          <path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.2a6 6 0 0 1-4.6-2.2L3.6 15.4a1.6 1.6 0 0 1 2.4-2.1L8 15.2" />
+        </svg>
+      </button>
       {chip ? (
         <p className="gesture-chip" role="status">
           {chip}
         </p>
       ) : null}
       {open ? (
-        <div className="gesture-panel" role="dialog" aria-label="Gestures">
+        <div id="gesture-panel" className="gesture-panel" role="dialog" aria-label="Gestures">
+          <div className="gesture-panel-head">
+            <strong>{live ? 'Hand tracking' : 'Camera unavailable'}</strong>
+            <button type="button" className="gesture-close" aria-label="Close gestures" onClick={() => setOpen(false)}>
+              ×
+            </button>
+          </div>
+          <p className={live ? 'gesture-summary' : 'gesture-summary fallback'}>{text}</p>
           <label className="gesture-sensitivity">
             Sensitivity
             <input
