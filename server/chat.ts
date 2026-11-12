@@ -126,7 +126,7 @@ export async function handleChat(req: IncomingMessage, res: ServerResponse, conf
       system: chatSystem(request.context),
       history: request.history,
       temperature: 0.4,
-      maxTokens: 700,
+      maxTokens: 1000,
     })) {
       if (!text) continue
       if (!started) {

@@ -17,7 +17,7 @@ test('chat sends a bearer key, the GLM model, JSON mode, and no thinking', async
   const body = JSON.parse(String(sent!.init.body))
   assert.equal(body.model, 'zai-org/GLM-5.3')
   assert.deepEqual(body.response_format, { type: 'json_object' })
-  assert.deepEqual(body.reasoning, { enabled: false })
+  assert.equal(body.reasoning_effort, 'low')
   assert.equal(body.messages[0].content, 'Be brief.')
 })
 

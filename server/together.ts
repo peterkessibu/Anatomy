@@ -31,8 +31,9 @@ function requestBody(config: TogetherConfig, options: ChatOptions, stream: boole
     ],
     temperature: options.temperature,
     max_tokens: options.maxTokens,
-    // GLM thinks before it answers by default. These answers are short and grounded on a note.
-    reasoning: { enabled: false },
+    // GLM-5.3 cannot turn thinking off, and `reasoning: { enabled: false }` is ignored. Low effort
+    // keeps the thinking to a few tokens, so it no longer eats the answer budget.
+    reasoning_effort: 'low',
     ...(options.json ? { response_format: { type: 'json_object' } } : {}),
     ...(stream ? { stream: true } : {}),
   })
