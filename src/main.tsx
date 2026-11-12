@@ -37,6 +37,11 @@ if (convexUrl) {
       return token
     } catch (error) {
       if (error instanceof ConvexError && typeof error.data === 'string') throw new Error(error.data)
+      const text = error instanceof Error ? error.message : ''
+      if (text.includes('Could not find public function')) {
+        throw new Error('Voice is not deployed on Convex yet. Run npx convex dev (or deploy) and try again.')
+      }
+      console.error('Voice token request failed', error)
       throw new Error('Voice is unavailable. Try again in a moment.')
     }
   })
