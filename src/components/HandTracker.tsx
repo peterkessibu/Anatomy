@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { bridge } from '../lib/bridge.ts'
 import { loadGestureCalibration, saveGestureCalibration, type GestureSettings } from '../lib/gestureSettings.ts'
 import { createGestureMemory, stepGesture, type HandSample, type Landmark } from '../lib/gestures.ts'
+import { handTrackerReady, loadHandTracker, type RunningLandmarker } from '../lib/handTracker.ts'
 
 export type CameraPhase = 'off' | 'starting' | 'live' | 'denied' | 'error'
 
@@ -14,52 +15,7 @@ type HandTrackerProps = {
   onAim?: (id: string | null) => void
 }
 
-type RunningLandmarker = {
-  detectForVideo: (video: HTMLVideoElement, now: number) => {
-    landmarks: Landmark[][]
-    handedness: { categoryName?: string; score?: number }[][]
-  }
-  close: () => void
-}
-
-const WASM_BASE = '/mediapipe'
-const MODEL_PATH = '/mediapipe/hand_landmarker.task'
 const BUSY_RETRIES = 3
-
-type PreparedTracker = {
-  landmarker: RunningLandmarker
-  connections: ReadonlyArray<{ start: number; end: number }>
-}
-
-let preparedTracker: Promise<PreparedTracker> | null = null
-
-function loadHandTracker(): Promise<PreparedTracker> {
-  if (!preparedTracker) {
-    preparedTracker = (async () => {
-      const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision')
-      const vision = await FilesetResolver.forVisionTasks(WASM_BASE)
-      try {
-        const landmarker = await HandLandmarker.createFromOptions(vision, {
-          baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'GPU' },
-          runningMode: 'VIDEO',
-          numHands: 2,
-        })
-        return { landmarker, connections: HandLandmarker.HAND_CONNECTIONS }
-      } catch {
-        const landmarker = await HandLandmarker.createFromOptions(vision, {
-          baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'CPU' },
-          runningMode: 'VIDEO',
-          numHands: 2,
-        })
-        return { landmarker, connections: HandLandmarker.HAND_CONNECTIONS }
-      }
-    })().catch((error: unknown) => {
-      preparedTracker = null
-      throw error
-    })
-  }
-  return preparedTracker
-}
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -108,12 +64,13 @@ export function HandTracker({ explode, settings, onPhase, onLabel, onChip, onAim
   const aimRef = useRef(onAim)
   aimRef.current = onAim
   const calibrationRef = useRef(loadGestureCalibration())
-  const [hint, setHint] = useState('Camera off')
+  const [hint, setHint] = useState(() => (handTrackerReady() ? 'Gestures ready' : 'Camera off'))
   const [failed, setFailed] = useState(false)
   // Start looking for hands as soon as the lab mounts. 0 means the camera is off.
   const [attempt, setAttempt] = useState(1)
   // A ref, not state: the preload finishing must not restart a camera that is already on.
-  const trackerReady = useRef(false)
+  // The tracker usually finished loading while the user was signing in (see preloadLab).
+  const trackerReady = useRef(handTrackerReady())
 
   useEffect(() => {
     let cancelled = false

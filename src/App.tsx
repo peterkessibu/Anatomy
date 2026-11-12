@@ -47,7 +47,7 @@ export function App() {
   const [gestureChip, setGestureChip] = useState<string | null>(null)
   const [gestureSettings, setGestureSettings] = useState<GestureSettings>(loadGestureSettings)
   const chipTimer = useRef(0)
-  const { profile, save, clear, status, accountEmail, cachedProfile, signInWithEmail } = useUserProfile()
+  const { profile, save, clear, status, accountEmail, cachedProfile, signInWithPassword, passwordReset } = useUserProfile()
   const [editingProfile, setEditingProfile] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
   // The conversation outlives the panel: closing it keeps the history; signing out clears it.
@@ -352,7 +352,8 @@ export function App() {
         initial={profile ?? cachedProfile}
         email={accountEmail}
         stored={status === 'local' ? 'device' : 'account'}
-        account={status === 'signedOut' ? signInWithEmail : null}
+        account={status === 'signedOut' ? signInWithPassword : null}
+        passwordReset={status === 'signedOut' ? passwordReset : null}
         detailsOnly={status === 'signedIn'}
         onSave={async (next) => {
           const ok = await save(next)

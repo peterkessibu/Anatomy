@@ -49,11 +49,23 @@ type AgentMessage = {
 /** The agent closes a socket that goes quiet. Text-only turns send no audio. */
 const KEEP_ALIVE_MS = 5000
 
-export async function requestVoiceToken(): Promise<string> {
+/** Without Convex (local-only mode), the Vite dev server mints the token. */
+async function devServerToken(): Promise<string> {
   const response = await fetch('/api/voice-token', { method: 'POST' })
   const body = (await response.json().catch(() => ({}))) as { token?: string; error?: string }
   if (!response.ok || !body.token) throw new Error(body.error || 'Voice is unavailable.')
   return body.token
+}
+
+let voiceTokenSource: () => Promise<string> = devServerToken
+
+/** main.tsx points this at the Convex action when the app runs with Convex. */
+export function setVoiceTokenSource(source: () => Promise<string>) {
+  voiceTokenSource = source
+}
+
+export function requestVoiceToken(): Promise<string> {
+  return voiceTokenSource()
 }
 
 export function parseArgs(raw: unknown): Record<string, unknown> {
