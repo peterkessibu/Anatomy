@@ -201,7 +201,27 @@ button { cursor: pointer; }
 .list-panel .catalog-note,
 .list-panel .quiz-help { color: #eef4f8; }
 
-.stage { position: absolute; inset: 0; min-width: 0; min-height: 0; }
+.stage {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  min-height: 0;
+  --grid-line: rgba(186, 214, 224, 0.045);
+  --grid-major: rgba(186, 214, 224, 0.075);
+  background-color: #10161d;
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: center center;
+}
+.app[data-theme='light'] .stage {
+  --grid-line: rgba(21, 35, 46, 0.05);
+  --grid-major: rgba(21, 35, 46, 0.085);
+  background-color: #e9eef2;
+}
 .stage canvas { display: block; width: 100%; height: 100%; }
 .stage-hud { position: absolute; inset: 0; pointer-events: none; z-index: 7; }
 .hand-pip, .stage-controls, .zoom-bar, .gesture-button, .gesture-panel, .layer-hud, .skeleton-toast { pointer-events: auto; }
@@ -254,6 +274,15 @@ button { cursor: pointer; }
 .mic-button[data-state='listening'] { background: rgba(61, 206, 180, 0.45); color: #f4fffb; }
 .mic-button[data-state='listening'] svg { fill: #f4fffb; stroke: #f4fffb; }
 .mic-button[data-state='connecting'] { opacity: 0.65; }
+.stage-controls .captions-toggle {
+  height: 28px;
+  min-width: 28px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.captions-toggle[aria-pressed='false'] { opacity: 0.55; text-decoration: line-through; }
 .voice-captions {
   position: fixed;
   left: 50%;
@@ -792,7 +821,94 @@ main:has(.details-toggle) .layer-hud { right: 16px; }
   .modes { flex-wrap: wrap; }
 }
 
-/* Auth and profile screens use a light theme; the lab itself stays dark. */
+.theme-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+}
+.theme-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle:hover { border-color: var(--teal); color: var(--teal); }
+.theme-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+/* Lab light mode. The dark lab uses hard-coded glass colors, so each surface is overridden here. */
+.app[data-theme='light'] {
+  color-scheme: light;
+  --bg: #eef2f5;
+  --panel: #ffffff;
+  --panel-2: #ffffff;
+  --line: rgba(21, 35, 46, 0.14);
+  --text: #15232e;
+  --muted: #5a6b78;
+  --teal: #0d7f6f;
+  --gold: #a8770f;
+  --danger: #b4372d;
+  --ok: #2f8a57;
+  --bone: #6e5130;
+  color: var(--text);
+  background:
+    radial-gradient(900px 420px at 70% -10%, rgba(13, 127, 111, 0.1), transparent 60%),
+    var(--bg);
+}
+.app[data-theme='light'] :is(
+  .detail-panel, .list-panel, .details-toggle, .layer-hud, .chat-panel, .gesture-panel,
+  .stage-controls, .zoom-bar, .hand-pip, .profile-pop, .chat-toggle, .gesture-button
+) {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(21, 35, 46, 0.14);
+  box-shadow: 0 1px 2px rgba(21, 35, 46, 0.06), 0 12px 32px rgba(21, 35, 46, 0.1);
+  color: var(--text);
+}
+.app[data-theme='light'] .gesture-button { border-color: var(--teal); color: var(--teal); }
+.app[data-theme='light'] .gesture-button[aria-expanded='true'] { background: var(--teal); color: #ffffff; }
+.app[data-theme='light'] .gesture-button.fallback { border-color: var(--gold); color: var(--gold); }
+.app[data-theme='light'] .gesture-button:hover,
+.app[data-theme='light'] .chat-toggle:hover { background: #e3f3f0; }
+.app[data-theme='light'] .chat-toggle { border-color: rgba(13, 127, 111, 0.5); }
+.app[data-theme='light'] .chat-toggle[aria-expanded='true'] { background: #d5eeea; }
+.app[data-theme='light'] :is(.modes, .pack-bar button) { background: #ffffff; }
+.app[data-theme='light'] .pack-bar button[aria-selected='true'] { background: #e3f3f0; }
+.app[data-theme='light'] :is(
+  .modes button[aria-selected='true'], .submodes button[aria-selected='true'],
+  .layer-hud button[aria-checked='true'], .chat-form button, .explain
+) { color: #ffffff !important; }
+.app[data-theme='light'] :is(.search input, .notes textarea, .chat-form textarea, .voice-text input) {
+  background: #ffffff;
+  border-color: rgba(21, 35, 46, 0.18);
+  color: var(--text);
+}
+.app[data-theme='light'] :is(.list-scroll button.is-selected, .schedule-list button.is-selected) { background: rgba(13, 127, 111, 0.14); }
+.app[data-theme='light'] :is(.list-panel .search span, .list-panel small, .list-scroll button small, .list-panel h2) { color: var(--muted); }
+.app[data-theme='light'] :is(.list-panel .catalog-note, .list-panel .quiz-help, .catalog-note) { color: var(--text); }
+.app[data-theme='light'] :is(.hand-pip p, .gesture-panel, .gesture-summary, .chat-head-actions button, .chat-empty p) { color: var(--text); }
+.app[data-theme='light'] .gesture-panel-head strong { color: var(--text); }
+.app[data-theme='light'] .gesture-summary.fallback { color: #8a5a12; }
+.app[data-theme='light'] .hand-stage { background: #dfe6eb; }
+.app[data-theme='light'] .mic-button svg { fill: var(--text); stroke: var(--text); }
+.app[data-theme='light'] .mic-button[data-state='listening'] svg { fill: #ffffff; stroke: #ffffff; }
+.app[data-theme='light'] .mic-button[data-state='listening'] { background: var(--teal); }
+.app[data-theme='light'] .sex-toggle button[aria-pressed='true'] { background: rgba(13, 127, 111, 0.18); color: var(--text); }
+.app[data-theme='light'] .voice-caption { background: rgba(13, 110, 96, 0.94); border-color: rgba(13, 127, 111, 0.7); }
+.app[data-theme='light'] .voice-caption.you { background: rgba(255, 255, 255, 0.94); border-color: var(--line); color: var(--text); }
+.app[data-theme='light'] .gesture-chip { background: rgba(13, 110, 96, 0.94); }
+.app[data-theme='light'] .teaching { color: #5c4a1f; }
+.app[data-theme='light'] .explanation { background: #f5f8fa; }
+.app[data-theme='light'] .chat-starters button { background: #f5f8fa; color: var(--text); }
+.app[data-theme='light'] .chat-user { background: rgba(13, 127, 111, 0.12); border-color: rgba(13, 127, 111, 0.35); }
+.app[data-theme='light'] .chat-assistant { background: #f5f8fa; }
+.app[data-theme='light'] .skeleton-toast { background: #fdecea; border-color: rgba(180, 55, 45, 0.35); color: #7a2a22; }
+.app[data-theme='light'] .part-label { background: rgba(255, 255, 255, 0.92); border-color: rgba(110, 81, 48, 0.35); }
+.app[data-theme='light'] .profile-pop button:hover,
+.app[data-theme='light'] .profile-pop button:focus-visible { background: rgba(13, 127, 111, 0.12); }
+.app[data-theme='light'] .due-badge { color: #ffffff; }
+
+/* Auth and profile screens use a light theme; the lab has its own switch. */
 .onboarding {
   color-scheme: light;
   --text: #15232e;
@@ -900,32 +1016,6 @@ main:has(.details-toggle) .layer-hud { right: 16px; }
 .password-toggle[aria-pressed='true'] { color: var(--text); background: rgba(21, 35, 46, 0.05); }
 .password-toggle:focus-visible { outline: 2px solid rgba(13, 127, 111, 0.55); outline-offset: 1px; }
 .password-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.auth-aside {
-  display: flex;
-  justify-content: flex-end;
-  margin: -6px 0 12px;
-}
-.text-link {
-  border: 0;
-  padding: 2px 0;
-  background: none;
-  color: var(--teal);
-  font-size: 14px;
-  font-weight: 500;
-}
-.text-link:hover { color: var(--teal-strong); text-decoration: underline; }
-.text-link:focus-visible { outline: 2px solid rgba(13, 127, 111, 0.55); outline-offset: 2px; border-radius: 4px; }
-.text-link:disabled { opacity: 0.5; cursor: default; }
-.auth-notice {
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #e6f4f1;
-  border: 1px solid #bfe2da;
-  color: #0a5a4e;
-  font-size: 14px;
-  line-height: 1.45;
-}
 .choice-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .choice-row label {
   position: relative;

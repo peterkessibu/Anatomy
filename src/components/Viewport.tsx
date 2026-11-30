@@ -13,6 +13,8 @@ import type { CameraFrame } from '../lib/packs.ts'
 import { AnatomyModel } from './AnatomyModel.tsx'
 import { CameraRig } from './CameraRig.tsx'
 import { ZoomBar, type ZoomLink } from './ZoomBar.tsx'
+import { SCENE_COLORS, type Theme } from '../lib/theme.ts'
+import { RegionCrop, type CropBox } from '../anatomy/crop.ts'
 
 // How much closer than a pack's own minDistance the camera may come.
 const CLOSE_ZOOM = 0.25
@@ -37,6 +39,9 @@ type ViewportProps = {
   crisp?: boolean
   bodySex?: BodySex
   soloId?: string | null
+  theme?: Theme
+  /** Body section to cut the scene to, or null for the whole model. */
+  crop?: CropBox | null
 }
 
 export function Viewport({
@@ -59,7 +64,10 @@ export function Viewport({
   crisp = true,
   bodySex = 'male',
   soloId = null,
+  theme = 'dark',
+  crop = null,
 }: ViewportProps) {
+  const colors = SCENE_COLORS[theme]
   const controlsRef = useRef<OrbitControlsImpl>(null)
   const zoomLink = useRef<ZoomLink>({ report: null, set: null })
   const rigFrame = useMemo(() => ({ ...frame, minDistance: frame.minDistance * CLOSE_ZOOM }), [frame])
@@ -103,15 +111,16 @@ export function Viewport({
     <Canvas
       camera={{ position: frame.position, fov: 36, near: 0.01, far: 40 }}
       dpr={crisp ? [1, 2] : 1}
-      gl={{ antialias: true, alpha: false }}
+      gl={{ antialias: true, alpha: true }}
       onCreated={({ gl }) => {
-        gl.setClearColor('#10161d')
+        // Transparent, so the stage's CSS grid shows behind the model.
+        gl.setClearColor(colors.background, 0)
       }}
     >
-      <color attach="background" args={['#10161d']} />
-      <fog attach="fog" args={['#10161d', 7.5, 14]} />
+      <fog attach="fog" args={[colors.background, 7.5, 14]} />
+      <RegionCrop box={crop} />
       <StudioLight />
-      <hemisphereLight args={['#d5e6f2', '#241910', 0.72]} />
+      <hemisphereLight args={['#d5e6f2', colors.ground, 0.72]} />
       <directionalLight position={[3.2, 5.2, 2.4]} intensity={2.1} color="#f7f4ee" />
       <directionalLight position={[-2.4, 3.2, -4.8]} intensity={1.15} color="#d7e6f4" />
       <pointLight position={[0, 1.3, 1.6]} intensity={0.45} color="#ffd2bf" distance={6} />
@@ -173,17 +182,17 @@ export function Viewport({
         args={[8, 8]}
         cellSize={0.2}
         cellThickness={0.6}
-        cellColor="#243140"
+        cellColor={colors.cell}
         sectionSize={1}
         sectionThickness={1}
-        sectionColor="#314556"
+        sectionColor={colors.section}
         fadeDistance={5.5}
         fadeStrength={1.4}
         infiniteGrid
       />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0]} receiveShadow>
         <circleGeometry args={[0.52, 48]} />
-        <meshStandardMaterial color="#1a242e" roughness={0.9} metalness={0.05} />
+        <meshStandardMaterial color={colors.floor} roughness={0.9} metalness={0.05} />
       </mesh>
       <OrbitControls
         ref={controlsRef}

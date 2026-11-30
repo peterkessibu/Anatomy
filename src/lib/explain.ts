@@ -1,3 +1,5 @@
+import { apiFetch } from './apiFetch.ts'
+
 export type ExplainRequest = {
   name: string
   note: string
@@ -11,7 +13,7 @@ export async function streamExplanation(
   onText: (text: string) => void,
   signal: AbortSignal,
 ): Promise<void> {
-  const response = await fetch('/api/explain', {
+  const response = await apiFetch('/api/explain', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),

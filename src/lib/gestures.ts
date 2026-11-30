@@ -11,6 +11,7 @@ export const GESTURE_IDS = [
   'fist',
   'point',
   'swipe',
+  'circle',
   'two-zoom',
   'two-twist',
   'two-explode',
@@ -78,6 +79,13 @@ export type GestureMemory = {
   pointStartX: number
   pointStartY: number
   pointFired: boolean
+  /** Fingertip position where the current heading segment started. */
+  circleX: number
+  circleY: number
+  circleHeading: number | null
+  /** Recent signed heading turns of the fingertip path. */
+  circleTurns: { t: number; turn: number }[]
+  circling: boolean
   explode: number
   ignoreSpreadUntil: number
   orbitX: number
@@ -154,6 +162,11 @@ export function createGestureMemory(): GestureMemory {
     pointStartX: 0,
     pointStartY: 0,
     pointFired: false,
+    circleX: 0,
+    circleY: 0,
+    circleHeading: null,
+    circleTurns: [],
+    circling: false,
     explode: 0,
     ignoreSpreadUntil: 0,
     orbitX: 0,
@@ -517,7 +530,7 @@ export function stepGesture(
   if (nextPose === 'push' && !allow(options, 'palm-push')) nextPose = 'open'
   if (nextPose === 'open' && !allow(options, 'orbit')) nextPose = 'none'
   if (nextPose === 'pinch' && !allow(options, 'pinch') && !allow(options, 'pinch-zoom') && !allow(options, 'pinch-hold')) nextPose = 'none'
-  if (nextPose === 'point' && !allow(options, 'point') && !allow(options, 'swipe')) nextPose = 'none'
+  if (nextPose === 'point' && !allow(options, 'point') && !allow(options, 'swipe') && !allow(options, 'circle')) nextPose = 'none'
   if (nextPose === 'peace' && !allow(options, 'peace')) nextPose = 'none'
   if (nextPose === 'three' && !allow(options, 'three')) nextPose = 'none'
   if (nextPose === 'ok' && !allow(options, 'ok')) nextPose = 'none'
@@ -727,18 +740,40 @@ function applyPoint(
 ) {
   const tipX = 1 - cues.indexTip.x
   const tipY = cues.indexTip.y
-  if (!memory.pointFired) step.aim = aimOf(cues.indexTip)
   if (memory.firedKey !== 'point-track') {
     memory.pointStartX = tipX
     memory.pointStartY = tipY
     memory.pointFired = false
+    memory.circleX = tipX
+    memory.circleY = tipY
+    memory.circleHeading = null
+    memory.circleTurns = []
+    memory.circling = false
     memory.firedKey = 'point-track'
   }
+  const swept = trackCircle(memory, cues, tipX, tipY, now, sensitivity)
+  if (allow(options, 'circle')) {
+    if (!memory.circling && !memory.pointFired && Math.abs(swept.total) >= CIRCLE_ENTER) {
+      memory.circling = true
+      // A circle is its own gesture: it never also peels or changes structure.
+      memory.pointFired = true
+      step.chip = 'Spin'
+    }
+    if (memory.circling) {
+      // Clockwise on screen turns the model the same way as moving an open palm right.
+      step.twist = clamp(-swept.turn * 0.6, -0.12 * sensitivity, 0.12 * sensitivity)
+      step.label = 'Finger spin'
+      return
+    }
+  }
+  if (!memory.pointFired) step.aim = aimOf(cues.indexTip)
   const dx = tipX - memory.pointStartX
   const dy = tipY - memory.pointStartY
   const reach = cues.palm * (0.62 / sensitivity)
   step.label = 'Point'
   if (memory.pointFired || Math.max(Math.abs(dx), Math.abs(dy)) < reach) return
+  // A path that is already bending is the start of a circle, not a flick.
+  if (allow(options, 'circle') && Math.abs(swept.total) >= CIRCLE_BEND) return
   memory.pointFired = true
   if (Math.abs(dx) > Math.abs(dy) && allow(options, 'swipe')) {
     step.structure = dx > 0 ? 1 : -1
@@ -752,6 +787,54 @@ function applyPoint(
     step.label = step.chip
   }
   void now
+}
+
+/** Heading turn (radians) a fingertip path must sweep within CIRCLE_WINDOW_MS to count as a circle. */
+const CIRCLE_ENTER = 2.4
+/** A path bent this much holds back a flick so it can become a circle. */
+const CIRCLE_BEND = 0.9
+const CIRCLE_WINDOW_MS = 900
+
+/**
+ * Follows the direction the fingertip travels. A straight flick barely changes direction;
+ * a circle keeps turning one way. Returns this frame's turn and the recent total.
+ */
+function trackCircle(
+  memory: GestureMemory,
+  cues: HandCues,
+  tipX: number,
+  tipY: number,
+  now: number,
+  sensitivity: number,
+): { turn: number; total: number } {
+  memory.circleTurns = memory.circleTurns.filter((entry) => now - entry.t <= CIRCLE_WINDOW_MS)
+  const dx = tipX - memory.circleX
+  const dy = tipY - memory.circleY
+  const minStep = cues.palm * (0.12 / sensitivity)
+  let turn = 0
+  if (Math.hypot(dx, dy) >= minStep) {
+    const heading = Math.atan2(dy, dx)
+    if (memory.circleHeading != null) {
+      turn = heading - memory.circleHeading
+      if (turn > Math.PI) turn -= Math.PI * 2
+      if (turn < -Math.PI) turn += Math.PI * 2
+      // A sharp reversal is a back-and-forth, not part of a circle.
+      if (Math.abs(turn) > 1.9) turn = 0
+      if (turn) memory.circleTurns.push({ t: now, turn })
+    }
+    memory.circleHeading = heading
+    memory.circleX = tipX
+    memory.circleY = tipY
+  } else if (memory.circling && memory.circleTurns.length === 0) {
+    // Finger stopped long enough: end the spin and go back to pointing.
+    memory.circling = false
+    memory.circleHeading = null
+    memory.pointStartX = tipX
+    memory.pointStartY = tipY
+    memory.pointFired = false
+  }
+  const total = memory.circleTurns.reduce((sum, entry) => sum + entry.turn, 0)
+  return { turn, total }
 }
 
 function twoHandZoom(

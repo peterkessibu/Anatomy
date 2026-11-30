@@ -4,7 +4,7 @@ import { loadEnv, type Connect, type Plugin } from 'vite'
 import { DEFAULT_MODEL, chat, chatStream } from './together.ts'
 import { handleVoiceToken } from './voice-token.ts'
 import { handleChat } from './chat.ts'
-import { learnerContext } from '../src/lib/userProfile.ts'
+import { EXPLAIN_SYSTEM, buildExplainPrompt, parseExplainRequest, type ExplainRequest } from './explain.ts'
 
 type ExplainConfig = {
   apiKey: string
@@ -24,19 +24,6 @@ type SocraticSession = {
 
 const sessions = new Map<string, SocraticSession>()
 const SESSION_TTL_MS = 45 * 60 * 1000
-
-const EXPLAIN_SYSTEM = `You are an anatomy tutor for first-year medical students.
-Explain the requested structure in a calm educational tone.
-Ground the answer on the catalog name and catalog note. You may add standard textbook anatomy only when it is consistent with that note.
-Do not invent patient history, measurements, or citations. Do not diagnose.
-If a teaching vignette is included, connect the anatomy to that vignette and do not add a diagnosis beyond what it already states.
-If the student notes conflict with the catalog note, follow the catalog and mention the conflict briefly.
-If a learner role is included, match the depth to that role and stay on the catalog note.
-Use exactly these section labels, each followed by a short paragraph:
-Location
-Function
-Clinical relevance
-Neighboring structures`
 
 const ASK_SYSTEM = `You write one anatomy question at a time for a first-year medical student.
 Ground the question on the catalog note. Do not ask for a diagnosis or invent a patient.
@@ -85,20 +72,6 @@ function errorText(error: unknown): string {
     return error.message.slice(0, 400)
   }
   return 'The model request failed.'
-}
-
-function buildPrompt(name: string, note: string, notes: string, vignette: string, role: string): string {
-  return [
-    role,
-    vignette ? `Teaching vignette: ${vignette}` : '',
-    `Structure: ${name}`,
-    `Catalog note: ${note || '(none provided)'}`,
-    `Student notes: ${notes || '(none)'}`,
-    '',
-    'Write the four sections now. Keep each section to a few sentences.',
-  ]
-    .filter((line, index) => line !== '' || index > 0)
-    .join('\n')
 }
 
 function extractJson(text: string): unknown {
@@ -151,27 +124,11 @@ async function handleExplain(req: IncomingMessage, res: ServerResponse, config: 
     return
   }
 
-  let name = ''
-  let note = ''
-  let notes = ''
-  let vignette = ''
-  let role = ''
+  let request: ExplainRequest
   try {
-    const parsed: unknown = JSON.parse(await readBody(req))
-    if (!parsed || typeof parsed !== 'object') throw new Error('Expected a JSON object.')
-    const body = parsed as Record<string, unknown>
-    name = clip(body.name, 160)
-    note = clip(body.note, 1200)
-    notes = clip(body.notes, 2000)
-    vignette = clip(body.vignette, 2000)
-    role = learnerContext(clip(body.role, 40))
+    request = parseExplainRequest(await readBody(req))
   } catch (error) {
     sendJson(res, 400, { error: errorText(error) || 'Invalid JSON body.' })
-    return
-  }
-
-  if (!name) {
-    sendJson(res, 400, { error: 'A catalog structure name is required.' })
     return
   }
 
@@ -179,7 +136,7 @@ async function handleExplain(req: IncomingMessage, res: ServerResponse, config: 
   try {
     const stream = chatStream(config, {
       system: EXPLAIN_SYSTEM,
-      prompt: buildPrompt(name, note, notes, vignette, role),
+      prompt: buildExplainPrompt(request),
       temperature: 0.4,
       maxTokens: 700,
     })
@@ -339,7 +296,7 @@ export function explainPlugin(): Plugin {
       const env = loadEnv(resolved.mode, resolved.root, '')
       config = {
         apiKey: env.TOGETHER_API_KEY || process.env.TOGETHER_API_KEY || '',
-        model: env.TOGETHER_MODEL || process.env.TOGETHER_MODEL || DEFAULT_MODEL,
+        model: DEFAULT_MODEL,
         deepgramKey: env.DEEPGRAM_API_KEY || process.env.DEEPGRAM_API_KEY || '',
       }
     },

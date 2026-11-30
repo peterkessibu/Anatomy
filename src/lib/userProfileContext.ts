@@ -9,13 +9,6 @@ export type PasswordSignIn = {
   flow: 'signIn' | 'signUp'
 }
 
-export type PasswordReset = {
-  /** Emails a reset code. Resolves to an error message, or null when sent. */
-  request: (email: string) => Promise<string | null>
-  /** Checks the code and sets the new password, which also signs in. */
-  confirm: (input: { email: string; code: string; newPassword: string }) => Promise<string | null>
-}
-
 export type UserProfileContextValue = {
   profile: UserProfile | null
   cachedProfile: UserProfile | null
@@ -24,7 +17,6 @@ export type UserProfileContextValue = {
   save: (profile: UserProfile) => boolean | Promise<boolean>
   clear: () => void | Promise<void>
   signInWithPassword: ((input: PasswordSignIn) => Promise<string | null>) | null
-  passwordReset: PasswordReset | null
 }
 
 const UserProfileContext = createContext<UserProfileContextValue | null>(null)
@@ -53,7 +45,6 @@ export function UserProfileProvider({ children, storage }: ProviderProps) {
         setProfile(null)
       },
       signInWithPassword: null,
-      passwordReset: null,
     }),
     [profile, resolved],
   )

@@ -1,5 +1,5 @@
 import { Analytics } from '@vercel/analytics/react'
-import { ConvexAuthProvider } from '@convex-dev/auth/react'
+import { ConvexAuthProvider, useAuthToken } from '@convex-dev/auth/react'
 import { ConvexReactClient } from 'convex/react'
 import { ConvexError } from 'convex/values'
 import { createRoot } from 'react-dom/client'
@@ -8,6 +8,7 @@ import { api } from '../convex/_generated/api'
 import { Shell } from './Shell.tsx'
 import { preloadLab } from './lib/preloadLab.ts'
 import { setVoiceTokenSource } from './lib/agentSession.ts'
+import { convexSiteUrl, setApiTarget } from './lib/apiFetch.ts'
 import { ConvexUserProfileProvider } from './lib/convexProfile.tsx'
 import { UserProfileProvider } from './lib/userProfileContext.ts'
 import './index.css'
@@ -21,6 +22,13 @@ function Root({ children }: { children: ReactNode }) {
   )
 }
 
+// Ask Mambo and Explain call Convex HTTP endpoints with the user's token. This keeps it current.
+let authToken: string | null = null
+function AuthTokenBridge() {
+  authToken = useAuthToken()
+  return null
+}
+
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root')
 
@@ -31,6 +39,8 @@ preloadLab()
 
 if (convexUrl) {
   const convex = new ConvexReactClient(convexUrl)
+  // Derived from VITE_CONVEX_URL, which `convex deploy` sets per environment, so prod never calls dev.
+  setApiTarget({ base: convexSiteUrl(convexUrl), token: () => authToken })
   setVoiceTokenSource(async () => {
     try {
       const { token } = await convex.action(api.voice.createToken, {})
@@ -47,6 +57,7 @@ if (convexUrl) {
   })
   createRoot(root).render(
     <ConvexAuthProvider client={convex}>
+      <AuthTokenBridge />
       <Root>
         <ConvexUserProfileProvider>
           <Shell />

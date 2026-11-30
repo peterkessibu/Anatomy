@@ -3,6 +3,7 @@ import { useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Color, Mesh, MeshStandardMaterial, type Object3D, Vector2, Vector3 } from 'three'
 import { matchesSex, type BodySex, type Structure, type SystemName } from '../catalog.ts'
+import { keepInsideCrop } from '../anatomy/crop.ts'
 import { skeletonPicking } from '../anatomy/picking.ts'
 import { bridge } from '../lib/bridge.ts'
 import { structureVisible, type Peel } from '../lib/layers.ts'
@@ -197,7 +198,7 @@ function AimPointer({ enabled, byId }: { enabled: boolean; byId: Record<string, 
       if (!enabled) return null
       point.current.set(x, y)
       raycaster.setFromCamera(point.current, camera)
-      const hits = raycaster.intersectObjects(scene.children, true)
+      const hits = keepInsideCrop(raycaster.intersectObjects(scene.children, true))
       for (const hit of hits) {
         if (!hit.object.visible) continue
         const id = hit.object.userData.catalogId
@@ -218,7 +219,7 @@ function PinchSelect({ enabled, onSelect }: { enabled: boolean; onSelect: (id: s
     bridge.select = () => {
       if (!enabled) return
       raycaster.setFromCamera(pointer, camera)
-      const hits = raycaster.intersectObjects(scene.children, true)
+      const hits = keepInsideCrop(raycaster.intersectObjects(scene.children, true))
       const hit = hits.find((item) => item.object.userData.selectable && item.object.visible)
       if (!hit) return
       const partId = hit.object.userData.partId as string | undefined

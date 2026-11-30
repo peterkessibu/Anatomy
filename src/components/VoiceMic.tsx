@@ -25,6 +25,24 @@ type MicState = 'idle' | 'connecting' | 'listening'
 /** A typed-only session closes after this long without a new turn. */
 const TEXT_IDLE_MS = 60_000
 
+const CAPTIONS_KEY = 'anatomy.voiceCaptions'
+
+function readCaptionsPref(): boolean {
+  try {
+    return window.localStorage.getItem(CAPTIONS_KEY) !== 'off'
+  } catch {
+    return true
+  }
+}
+
+function saveCaptionsPref(on: boolean) {
+  try {
+    window.localStorage.setItem(CAPTIONS_KEY, on ? 'on' : 'off')
+  } catch {
+    // Storage blocked; the choice lasts for this visit only.
+  }
+}
+
 function micMessage(error: unknown): string {
   const name = error instanceof DOMException ? error.name : ''
   if (name === 'NotAllowedError' || name === 'SecurityError') return 'Microphone blocked. Type a command instead.'
@@ -54,6 +72,13 @@ export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: 
   const [textMode, setTextMode] = useState(false)
   const [draft, setDraft] = useState('')
   const [lines, setLines] = useState<{ speaker: VoiceSpeaker; text: string }[]>([])
+  const [showCaptions, setShowCaptions] = useState(readCaptionsPref)
+  const toggleCaptions = () => {
+    setShowCaptions((current) => {
+      saveCaptionsPref(!current)
+      return !current
+    })
+  }
   const sessionRef = useRef<Promise<AgentSession> | null>(null)
   const toolRef = useRef(onTool)
   const commandRef = useRef(onCommand)
@@ -233,6 +258,18 @@ export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: 
           <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.2" />
         </svg>
       </button>
+      {lines.length || !showCaptions ? (
+        <button
+          type="button"
+          className="captions-toggle"
+          aria-pressed={showCaptions}
+          aria-label={showCaptions ? 'Hide captions' : 'Show captions'}
+          title={showCaptions ? 'Hide captions' : 'Show captions'}
+          onClick={toggleCaptions}
+        >
+          CC
+        </button>
+      ) : null}
       {textMode && state === 'idle' ? (
         <form className="voice-text" onSubmit={submitText}>
           <input
@@ -243,7 +280,7 @@ export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: 
           />
         </form>
       ) : null}
-      {lines.length ? (
+      {showCaptions && lines.length ? (
         <div className="voice-captions">
           {lines.map((line) => (
             <p key={line.speaker} className={line.speaker === 'you' ? 'voice-caption you' : 'voice-caption'} role="status">
