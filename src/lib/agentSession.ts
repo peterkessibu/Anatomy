@@ -1,3 +1,4 @@
+import { getKeys } from './byoKeys.ts'
 import { pcm16Chunker } from './pcm.ts'
 import { AGENT_URL, agentSettings, type AgentFunction } from './voiceModel.ts'
 
@@ -28,6 +29,8 @@ export type AgentSessionOptions = {
 }
 
 export type AgentSession = {
+  /** True when the server's key opened it, so its time counts against the free minutes. */
+  metered: boolean
   sendAudio: (pcm: Int16Array) => void
   sendText: (text: string) => void
   /**
@@ -85,9 +88,22 @@ export function clientCalls(message: AgentMessage): AgentToolCall[] {
     .map((call) => ({ id: call.id!, name: call.name!, args: parseArgs(call.arguments) }))
 }
 
+/**
+ * How the socket authenticates. The user's own Deepgram key goes straight from the
+ * browser to Deepgram (the `token` scheme) and never touches our server; that time is
+ * not metered. Otherwise a short-lived token from the server opens it (`bearer`).
+ */
+export async function voiceCredential(): Promise<{ protocols: [string, string]; metered: boolean }> {
+  const own = getKeys().deepgram
+  if (own) return { protocols: ['token', own], metered: false }
+  return { protocols: ['bearer', await requestVoiceToken()], metered: true }
+}
+
 export async function openAgentSession(options: AgentSessionOptions): Promise<AgentSession> {
-  const token = await requestVoiceToken()
-  const socket = new WebSocket(AGENT_URL, ['bearer', token])
+  const { protocols, metered } = await voiceCredential()
+  const socket = new WebSocket(AGENT_URL, protocols)
+  const failure = (reason: string) =>
+    metered ? reason || 'Voice could not connect.' : 'Voice could not connect. Deepgram may have rejected your key; check it in API keys.'
   socket.binaryType = 'arraybuffer'
   const toPcm = pcm16Chunker()
   const cancelled = new Set<string>()
@@ -119,11 +135,11 @@ export async function openAgentSession(options: AgentSessionOptions): Promise<Ag
   await new Promise<void>((resolve, reject) => {
     socket.onopen = () => send(agentSettings(options.prompt, options.functions))
     socket.onerror = () => {
-      if (!ready) reject(new Error('Voice could not connect.'))
+      if (!ready) reject(new Error(failure('')))
     }
     socket.onclose = (event) => {
       window.clearInterval(keepAlive)
-      if (!ready) reject(new Error(event.reason || 'Voice could not connect.'))
+      if (!ready) reject(new Error(failure(event.reason)))
       else options.onClose()
     }
     socket.onmessage = (event: MessageEvent<ArrayBuffer | string>) => {
@@ -166,6 +182,7 @@ export async function openAgentSession(options: AgentSessionOptions): Promise<Ag
   })
 
   return {
+    metered,
     sendAudio(pcm: Int16Array) {
       if (!pcm.length) return
       send(pcm.buffer.slice(pcm.byteOffset, pcm.byteOffset + pcm.byteLength) as ArrayBuffer)

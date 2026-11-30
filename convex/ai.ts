@@ -1,6 +1,6 @@
 import { chatSystem, parseChatRequest } from "../server/chat.ts";
 import { EXPLAIN_SYSTEM, buildExplainPrompt, parseExplainRequest } from "../server/explain.ts";
-import { DEFAULT_MODEL, chatStream, type ChatOptions, type TogetherConfig } from "../server/together.ts";
+import { DEFAULT_MODEL, TogetherError, chatStream, type ChatOptions, type TogetherConfig } from "../server/together.ts";
 import { httpAction } from "./_generated/server";
 
 /** Chat history plus context stays well under this. */
@@ -15,7 +15,7 @@ function corsHeaders(request: Request): Record<string, string> {
   return {
     "Access-Control-Allow-Origin": request.headers.get("Origin") ?? "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Together-Key",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
   };
@@ -44,13 +44,16 @@ export const preflight = httpAction(async (_ctx, request) => {
  * Streams the model's reply as plain text. A failure before the first token is
  * a JSON error, so the browser can show the message.
  */
-async function streamReply(request: Request, options: ChatOptions, config: TogetherConfig, empty: string) {
-  const iterator = chatStream(config, options)[Symbol.asyncIterator]();
+async function streamReply(request: Request, options: ChatOptions, prepared: Ready, empty: string) {
+  const iterator = chatStream(prepared.config, options)[Symbol.asyncIterator]();
   let first: IteratorResult<string>;
   try {
     do first = await iterator.next();
     while (!first.done && !first.value);
   } catch (error) {
+    if (prepared.userKey && error instanceof TogetherError && (error.status === 401 || error.status === 403)) {
+      return json(request, 401, { error: "Together AI rejected your API key. Check it in API keys." });
+    }
     return json(request, 502, { error: errorText(error, "The model request failed.") });
   }
   if (first.done) return json(request, 502, { error: empty });
@@ -84,7 +87,17 @@ async function streamReply(request: Request, options: ChatOptions, config: Toget
   });
 }
 
-type Prepared = { config: TogetherConfig; raw: string } | { response: Response };
+type Ready = { config: TogetherConfig; raw: string; userKey: boolean };
+type Prepared = Ready | { response: Response };
+
+/**
+ * A Together key the user pasted into the lab. It is used for this one request and
+ * never stored, logged, or sent back.
+ */
+export function userTogetherKey(request: Request): string | null {
+  const key = request.headers.get("X-Together-Key")?.trim() ?? "";
+  return key.length >= 20 && key.length <= 200 && !/\s/.test(key) ? key : null;
+}
 
 async function prepare(
   ctx: { auth: { getUserIdentity: () => Promise<unknown> } },
@@ -93,7 +106,8 @@ async function prepare(
   if (!(await ctx.auth.getUserIdentity())) {
     return { response: json(request, 401, { error: "Sign in to ask Mambo." }) };
   }
-  const apiKey = process.env.TOGETHER_API_KEY;
+  const userKey = userTogetherKey(request);
+  const apiKey = userKey ?? process.env.TOGETHER_API_KEY;
   if (!apiKey) {
     return {
       response: json(request, 503, {
@@ -105,7 +119,7 @@ async function prepare(
   if (raw.length > MAX_BODY_CHARS) {
     return { response: json(request, 413, { error: "The conversation is too long. Start a new chat." }) };
   }
-  return { config: { apiKey, model: DEFAULT_MODEL }, raw };
+  return { config: { apiKey, model: DEFAULT_MODEL }, raw, userKey: userKey != null };
 }
 
 export const chat = httpAction(async (ctx, request) => {
@@ -120,7 +134,7 @@ export const chat = httpAction(async (ctx, request) => {
   return streamReply(
     request,
     { system: chatSystem(parsed.context), history: parsed.history, temperature: 0.4, maxTokens: 1000 },
-    prepared.config,
+    prepared,
     "The model returned an empty answer.",
   );
 });
@@ -137,7 +151,7 @@ export const explain = httpAction(async (ctx, request) => {
   return streamReply(
     request,
     { system: EXPLAIN_SYSTEM, prompt: buildExplainPrompt(parsed), temperature: 0.4, maxTokens: 700 },
-    prepared.config,
+    prepared,
     "The model returned an empty explanation.",
   );
 });

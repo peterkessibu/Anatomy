@@ -7,6 +7,7 @@ import { PackBar } from './components/PackBar.tsx'
 import { StructureList } from './components/StructureList.tsx'
 import { StudyPanel } from './components/StudyPanel.tsx'
 import { LabOpening, SignIn } from './components/Onboarding.tsx'
+import { SettingsMenu } from './components/SettingsMenu.tsx'
 import { ProfileMenu } from './components/ProfileMenu.tsx'
 import { useTheme } from './lib/theme.ts'
 import { Viewport } from './components/Viewport.tsx'
@@ -370,6 +371,7 @@ export function App() {
           <span />
           {phase === 'live' ? gesture : phase === 'starting' ? 'Opening camera' : 'Mouse controls'}
         </p>
+        <SettingsMenu />
         <button
           type="button"
           className="theme-toggle"

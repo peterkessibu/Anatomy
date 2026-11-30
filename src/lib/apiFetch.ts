@@ -1,3 +1,5 @@
+import { getKeys } from './byoKeys.ts'
+
 type ApiTarget = {
   /** The Convex site URL, such as https://name.convex.site. */
   base: string
@@ -18,8 +20,11 @@ export function convexSiteUrl(cloudUrl: string): string {
 }
 
 export function apiFetch(path: string, init: RequestInit): Promise<Response> {
-  if (!target) return fetch(path, init)
   const headers = new Headers(init.headers)
+  // The user's own Together key, if they added one. Sent per request and never stored.
+  const together = getKeys().together
+  if (together) headers.set('X-Together-Key', together)
+  if (!target) return fetch(path, { ...init, headers })
   const token = target.token()
   if (token) headers.set('Authorization', `Bearer ${token}`)
   return fetch(`${target.base}${path}`, { ...init, headers })

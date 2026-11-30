@@ -275,15 +275,22 @@ async function handleSocratic(req: IncomingMessage, res: ServerResponse, config:
 export function explainPlugin(): Plugin {
   let config: ExplainConfig = { apiKey: '', model: DEFAULT_MODEL, deepgramKey: '' }
 
+  // A Together key pasted into the lab replaces the server key for that one request. It is never stored.
+  const withUserKey = (req: IncomingMessage): ExplainConfig => {
+    const header = req.headers['x-together-key']
+    const key = (Array.isArray(header) ? header[0] : header)?.trim() ?? ''
+    return key.length >= 20 && key.length <= 200 && !/\s/.test(key) ? { ...config, apiKey: key } : config
+  }
+
   const attach = (middlewares: Connect.Server) => {
     middlewares.use('/api/explain', (req, res) => {
-      void handleExplain(req, res, config)
+      void handleExplain(req, res, withUserKey(req))
     })
     middlewares.use('/api/socratic', (req, res) => {
       void handleSocratic(req, res, config)
     })
     middlewares.use('/api/chat', (req, res) => {
-      void handleChat(req, res, config)
+      void handleChat(req, res, withUserKey(req))
     })
     middlewares.use('/api/voice-token', (req, res) => {
       void handleVoiceToken(req, res, config.deepgramKey)

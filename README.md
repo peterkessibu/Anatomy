@@ -5,7 +5,7 @@ Anatomy Lab is a 3D anatomy study bench for medical students that runs in the br
 - **3D models** of the full body, upper limb, lower limb, heart and vessels, skull, and brain.
 - **Dissection layers** (Skin → Fascia → Muscle → Bone) and an explode slider.
 - **Hand gestures.** Tracking runs on your device with MediaPipe, and no video leaves the browser.
-- **Voice tutor.** Talk hands-free and Mambo moves the model and answers out loud.
+- **Voice tutor.** Talk hands-free and Mambo moves the model and answers out loud. Each account gets 5 free minutes, then can use its own Deepgram key (never saved).
 - **Explain and Ask Mambo.** An LLM explains the selected part, grounded in the catalog note.
 - **Body sections** (Thorax, Abdomen, Pelvis) cut from the full-body model.
 - **Accounts** with Convex Auth (email and password).
@@ -98,7 +98,7 @@ Here is what each feature needs:
 | Hand gestures | A webcam, and HTTPS on any host other than localhost |
 | Accounts and synced profiles | Convex (`VITE_CONVEX_URL` and the auth keys) |
 | Explain, Ask Mambo | `TOGETHER_API_KEY` |
-| Voice tutor | `DEEPGRAM_API_KEY` and a microphone (you can type instead of speaking) |
+| Voice tutor | `DEEPGRAM_API_KEY` and a microphone (you can type instead of speaking). 5 free minutes per account, then the user's own Deepgram key, entered in the app |
 
 The chat model is fixed in code as `zai-org/GLM-5.3` (`DEFAULT_MODEL` in `server/together.ts`). To use a different Together model, change it there.
 
@@ -239,6 +239,17 @@ Captions show the last thing you said and Mambo's reply. **CC** hides them. If t
 The models are set in `src/lib/voiceModel.ts`, and the tools and system prompt are in `src/lib/voiceTools.ts`.
 
 ---
+
+### Free voice minutes and your own keys
+
+Each account gets **5 minutes of free voice time** on the project's Deepgram key. Typed Ask Mambo chat and Explain stay free. A timer next to the mic shows how much voice time is left.
+
+- **How it's counted:** Convex stores used seconds per account (`voiceUsage` table) and measures them on the **server clock**. The browser reports every 15 seconds while a session runs, and each report counts at most 20 seconds. When the time is up, the session stops and Convex refuses new voice tokens.
+- **Bring your own keys:** the **settings gear** in the header opens a dropdown with key fields for:
+  - a **Deepgram key**, to keep talking. It goes straight from the browser to Deepgram over the voice socket and never reaches our server. With it, voice is unlimited and the timer disappears. A session already running on the free minutes reconnects on your key.
+  - a **Together key** (optional), to run Explain and Ask Mambo on your own account. It's sent with each request in an `X-Together-Key` header and used only for that request.
+- **Keys are not saved.** They live in the tab's memory only: no localStorage, no database, no logs. Reloading the page forgets them.
+- **Settings:** the free allowance is `FREE_VOICE_SECONDS` in `convex/voice.ts`. Local-only mode (no Convex) has no limit.
 
 ## Explain and Ask Mambo
 

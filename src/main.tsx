@@ -8,6 +8,7 @@ import { api } from '../convex/_generated/api'
 import { Shell } from './Shell.tsx'
 import { preloadLab } from './lib/preloadLab.ts'
 import { setVoiceTokenSource } from './lib/agentSession.ts'
+import { setVoiceMeter, VoiceQuotaError } from './lib/voiceMeter.ts'
 import { convexSiteUrl, setApiTarget } from './lib/apiFetch.ts'
 import { ConvexUserProfileProvider } from './lib/convexProfile.tsx'
 import { UserProfileProvider } from './lib/userProfileContext.ts'
@@ -41,12 +42,19 @@ if (convexUrl) {
   const convex = new ConvexReactClient(convexUrl)
   // Derived from VITE_CONVEX_URL, which `convex deploy` sets per environment, so prod never calls dev.
   setApiTarget({ base: convexSiteUrl(convexUrl), token: () => authToken })
+  setVoiceMeter({
+    usage: async () => (await convex.query(api.voice.getVoiceUsage, {})).remainingSeconds,
+    beat: (final) => convex.mutation(api.voice.recordVoiceUsage, final ? { final: true } : {}),
+  })
   setVoiceTokenSource(async () => {
     try {
       const { token } = await convex.action(api.voice.createToken, {})
       return token
     } catch (error) {
       if (error instanceof ConvexError && typeof error.data === 'string') throw new Error(error.data)
+      if (error instanceof ConvexError && (error.data as { code?: unknown } | null)?.code === 'VOICE_QUOTA_EXHAUSTED') {
+        throw new VoiceQuotaError()
+      }
       const text = error instanceof Error ? error.message : ''
       if (text.includes('Could not find public function')) {
         throw new Error('Voice is not deployed on Convex yet. Run npx convex dev (or deploy) and try again.')
