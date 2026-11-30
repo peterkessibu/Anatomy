@@ -43,7 +43,7 @@ test('a missing Together key is reported clearly', async () => {
   const ada = await asUser(convexTest(schema, modules))
   const response = await ada.fetch('/api/chat', { method: 'POST', body: question })
   expect(response.status).toBe(503)
-  expect((await response.json()).error).toMatch(/TOGETHER_API_KEY/)
+  expect((await response.json()).error).toMatch(/Together AI key in Settings/)
 })
 
 test('chat streams the answer to a signed-in user', async () => {

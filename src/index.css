@@ -1095,6 +1095,24 @@ main:has(.details-toggle) .layer-hud { right: 16px; }
 .password-toggle[aria-pressed='true'] { color: var(--text); background: rgba(21, 35, 46, 0.05); }
 .password-toggle:focus-visible { outline: 2px solid rgba(13, 127, 111, 0.55); outline-offset: 1px; }
 .password-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.welcome-card { text-align: center; }
+.welcome-card .onboarding-actions { justify-content: center; }
+.welcome-card .onboarding-actions .primary { padding: 10px 22px; font-size: 15px; }
+.welcome-badge {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 18px auto 4px;
+  border-radius: 999px;
+  background: #e6f4f1;
+  color: var(--teal);
+  box-shadow: 0 0 0 8px rgba(13, 127, 111, 0.08);
+  transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+.welcome-badge svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.welcome-card[data-claimed] .welcome-badge { background: var(--teal); color: #ffffff; transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .welcome-badge { transition: none; } }
 .choice-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .choice-row label {
   position: relative;

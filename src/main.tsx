@@ -45,6 +45,8 @@ if (convexUrl) {
   setVoiceMeter({
     usage: async () => (await convex.query(api.voice.getVoiceUsage, {})).remainingSeconds,
     beat: (final) => convex.mutation(api.voice.recordVoiceUsage, final ? { final: true } : {}),
+    claimed: async () => (await convex.query(api.voice.getVoiceUsage, {})).claimed,
+    claim: () => convex.mutation(api.voice.claimFreeVoice, {}),
   })
   setVoiceTokenSource(async () => {
     try {

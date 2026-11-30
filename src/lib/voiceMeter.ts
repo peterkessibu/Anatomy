@@ -2,6 +2,9 @@
 export type VoiceMeter = {
   usage: () => Promise<number>
   beat: (final?: boolean) => Promise<number>
+  /** Whether this account has claimed its free minutes on the welcome screen. */
+  claimed: () => Promise<boolean>
+  claim: () => Promise<number>
 }
 
 let meter: VoiceMeter | null = null

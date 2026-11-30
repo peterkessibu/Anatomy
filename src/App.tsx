@@ -6,7 +6,8 @@ import { LayerHud } from './components/LayerHud.tsx'
 import { PackBar } from './components/PackBar.tsx'
 import { StructureList } from './components/StructureList.tsx'
 import { StudyPanel } from './components/StudyPanel.tsx'
-import { LabOpening, SignIn } from './components/Onboarding.tsx'
+import { LabOpening, SignIn, VoiceWelcome } from './components/Onboarding.tsx'
+import { voiceMeter } from './lib/voiceMeter.ts'
 import { SettingsMenu } from './components/SettingsMenu.tsx'
 import { ProfileMenu } from './components/ProfileMenu.tsx'
 import { useTheme } from './lib/theme.ts'
@@ -52,6 +53,24 @@ export function App() {
   const [gestureSettings, setGestureSettings] = useState<GestureSettings>(loadGestureSettings)
   const chipTimer = useRef(0)
   const { profile, clear, status, accountEmail, signInWithPassword } = useUserProfile()
+  // The welcome screen shows once per account, until it claims its free voice minutes.
+  const [welcome, setWelcome] = useState<'checking' | 'show' | 'done'>('checking')
+  useEffect(() => {
+    const meter = voiceMeter()
+    if (status !== 'signedIn' || !meter) {
+      setWelcome(status === 'loading' || status === 'signedOut' ? 'checking' : 'done')
+      return
+    }
+    let cancelled = false
+    meter
+      .claimed()
+      .then((claimed) => !cancelled && setWelcome(claimed ? 'done' : 'show'))
+      // If the check fails, open the lab rather than block it; voice still works and claims on first use.
+      .catch(() => !cancelled && setWelcome('done'))
+    return () => {
+      cancelled = true
+    }
+  }, [status])
   const [chatOpen, setChatOpen] = useState(false)
   // The conversation outlives the panel: closing it keeps the history; signing out clears it.
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
@@ -351,6 +370,12 @@ export function App() {
 
   if (status === 'signedOut' && signInWithPassword) {
     return <SignIn account={signInWithPassword} />
+  }
+
+  if (status === 'signedIn' && welcome !== 'done') {
+    const meter = voiceMeter()
+    if (welcome === 'checking' || !meter) return <LabOpening />
+    return <VoiceWelcome claim={meter.claim} onDone={() => setWelcome('done')} />
   }
 
   return (

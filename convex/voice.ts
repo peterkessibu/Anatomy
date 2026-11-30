@@ -18,6 +18,8 @@ const usageValidator = v.object({
   usedSeconds: v.number(),
   limitSeconds: v.number(),
   remainingSeconds: v.number(),
+  /** False until the welcome screen is done. Any voice use also counts as claimed. */
+  claimed: v.boolean(),
 });
 
 function usageOf(row: Doc<"voiceUsage"> | null) {
@@ -26,8 +28,26 @@ function usageOf(row: Doc<"voiceUsage"> | null) {
     usedSeconds,
     limitSeconds: FREE_VOICE_SECONDS,
     remainingSeconds: FREE_VOICE_SECONDS - usedSeconds,
+    claimed: row != null,
   };
 }
+
+/** Claims the free voice minutes from the welcome screen. Claiming twice changes nothing. */
+export const claimFreeVoice = mutation({
+  args: {},
+  returns: v.number(),
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new ConvexError("Sign in to claim your free minutes.");
+    const row = await usageRow(ctx, userId);
+    if (row) {
+      if (row.claimedAt == null) await ctx.db.patch(row._id, { claimedAt: Date.now() });
+      return usageOf(row).remainingSeconds;
+    }
+    await ctx.db.insert("voiceUsage", { userId, secondsUsed: 0, claimedAt: Date.now() });
+    return FREE_VOICE_SECONDS;
+  },
+});
 
 async function usageRow(ctx: QueryCtx | MutationCtx, userId: Id<"users">) {
   return await ctx.db

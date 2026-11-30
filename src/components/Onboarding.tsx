@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { PasswordSignIn } from '../lib/userProfileContext.ts'
 import { validateEmail, validatePassword } from '../lib/userProfile.ts'
 
@@ -8,6 +8,89 @@ export function LabOpening() {
       <div className="onboarding-card">
         <p className="mark">Anatomy</p>
         <h1>Opening the lab…</h1>
+      </div>
+    </main>
+  )
+}
+
+/** How long the "Claimed" state shows before the lab opens. */
+const CLAIMED_DELAY_MS = 7000
+
+/**
+ * Shown once, right after sign-up: the account's free voice minutes, with a button to
+ * claim them. After claiming, the lab opens on its own after seven seconds.
+ */
+export function VoiceWelcome({ claim, onDone }: { claim: () => Promise<unknown>; onDone: () => void }) {
+  const [stage, setStage] = useState<'offer' | 'claiming' | 'claimed'>('offer')
+  const [error, setError] = useState<string | null>(null)
+  const [secondsLeft, setSecondsLeft] = useState(CLAIMED_DELAY_MS / 1000)
+  const doneRef = useRef(onDone)
+  doneRef.current = onDone
+
+  useEffect(() => {
+    if (stage !== 'claimed') return
+    const started = Date.now()
+    const tick = window.setInterval(() => {
+      setSecondsLeft(Math.max(0, Math.ceil((CLAIMED_DELAY_MS - (Date.now() - started)) / 1000)))
+    }, 250)
+    const leave = window.setTimeout(() => doneRef.current(), CLAIMED_DELAY_MS)
+    return () => {
+      window.clearInterval(tick)
+      window.clearTimeout(leave)
+    }
+  }, [stage])
+
+  const onClaim = async () => {
+    setError(null)
+    setStage('claiming')
+    try {
+      await claim()
+      setStage('claimed')
+    } catch {
+      setStage('offer')
+      setError('Could not claim your minutes. Check your connection and try again.')
+    }
+  }
+
+  const claimed = stage === 'claimed'
+  return (
+    <main className="onboarding">
+      <div className="onboarding-card welcome-card" data-claimed={claimed || undefined}>
+        <p className="mark">Anatomy</p>
+        <div className="welcome-badge" aria-hidden="true">
+          {claimed ? (
+            <svg viewBox="0 0 24 24">
+              <path d="M5 12.5l4.2 4.2L19 7" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24">
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+            </svg>
+          )}
+        </div>
+        <h1>{claimed ? 'Claimed' : 'You have 5 free minutes of voice'}</h1>
+        <p className="lead" role="status">
+          {claimed
+            ? `Your 5 minutes are ready. Tap the mic in the lab and talk to Mambo. Taking you to the lab in ${secondsLeft}s…`
+            : 'Welcome to Anatomy Lab. Your account has been awarded 5 minutes of voice AI: talk to Mambo hands-free and it moves the model and answers out loud. Typed chat stays free.'}
+        </p>
+        {error ? (
+          <p className="field-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <div className="onboarding-actions">
+          {claimed ? (
+            <button type="button" onClick={() => doneRef.current()}>
+              Enter now
+            </button>
+          ) : (
+            <button type="button" className="primary" disabled={stage === 'claiming'} onClick={() => void onClaim()}>
+              {stage === 'claiming' ? 'Claiming…' : 'Claim 5 minutes'}
+            </button>
+          )}
+        </div>
       </div>
     </main>
   )

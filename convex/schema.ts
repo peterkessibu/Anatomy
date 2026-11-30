@@ -34,5 +34,7 @@ export default defineSchema({
     secondsUsed: v.number(),
     /** Server time of the last counted beat. Unset while no session is open. */
     lastBeatAt: v.optional(v.number()),
+    /** When the account claimed its free minutes on the welcome screen. */
+    claimedAt: v.optional(v.number()),
   }).index("by_userId", ["userId"]),
 });

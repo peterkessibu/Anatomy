@@ -109,9 +109,11 @@ async function prepare(
   const userKey = userTogetherKey(request);
   const apiKey = userKey ?? process.env.TOGETHER_API_KEY;
   if (!apiKey) {
+    // The operator's fix goes to the Convex logs; the student gets something they can act on.
+    console.error("TOGETHER_API_KEY is not set on this Convex deployment. Run: npx convex env set TOGETHER_API_KEY <key> (add --prod for production).");
     return {
       response: json(request, 503, {
-        error: "TOGETHER_API_KEY is not set on the Convex deployment.",
+        error: "Mambo's text answers aren't set up on this server yet. Add your own Together AI key in Settings (the gear icon at the top) to use them now.",
       }),
     };
   }

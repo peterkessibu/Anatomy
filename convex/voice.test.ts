@@ -54,7 +54,24 @@ test('usage needs a signed-in user', async () => {
 
 test('a new account starts with five free minutes', async () => {
   const ada = await asUser(convexTest(schema, modules))
-  expect(await ada.query(api.voice.getVoiceUsage, {})).toEqual({ usedSeconds: 0, limitSeconds: 300, remainingSeconds: 300 })
+  expect(await ada.query(api.voice.getVoiceUsage, {})).toEqual({
+    usedSeconds: 0,
+    limitSeconds: 300,
+    remainingSeconds: 300,
+    claimed: false,
+  })
+})
+
+test('claiming the free minutes marks the account once and keeps used time', async () => {
+  const t = convexTest(schema, modules)
+  await expect(t.mutation(api.voice.claimFreeVoice, {})).rejects.toThrow(/Sign in/)
+  const ada = await asUser(t)
+  expect(await ada.mutation(api.voice.claimFreeVoice, {})).toBe(300)
+  expect((await ada.query(api.voice.getVoiceUsage, {})).claimed).toBe(true)
+  // Claiming again never resets the clock.
+  const grace = await seed(t, 120)
+  expect(await grace.mutation(api.voice.claimFreeVoice, {})).toBe(180)
+  expect(await grace.mutation(api.voice.claimFreeVoice, {})).toBe(180)
 })
 
 test('beats count server time, at most 20 seconds each, and a final beat stops the clock', async () => {

@@ -242,7 +242,7 @@ The models are set in `src/lib/voiceModel.ts`, and the tools and system prompt a
 
 ### Free voice minutes and your own keys
 
-Each account gets **5 minutes of free voice time** on the project's Deepgram key. Typed Ask Mambo chat and Explain stay free. A timer next to the mic shows how much voice time is left.
+Each account gets **5 minutes of free voice time** on the project's Deepgram key. Right after sign-up, a welcome screen announces the award with a **Claim 5 minutes** button. Once claimed it shows **Claimed** and opens the lab after 7 seconds (or **Enter now**). It appears once per account; accounts that have already used voice skip it. Typed Ask Mambo chat and Explain stay free. A timer next to the mic shows how much voice time is left.
 
 - **How it's counted:** Convex stores used seconds per account (`voiceUsage` table) and measures them on the **server clock**. The browser reports every 15 seconds while a session runs, and each report counts at most 20 seconds. When the time is up, the session stops and Convex refuses new voice tokens.
 - **Bring your own keys:** the **settings gear** in the header opens a dropdown with key fields for:
