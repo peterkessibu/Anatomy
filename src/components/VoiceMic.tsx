@@ -11,7 +11,7 @@ import {
 } from '../lib/agentSession.ts'
 import type { AgentFunction } from '../lib/voiceModel.ts'
 import { setKeysDialogOpen, useByoKeys } from '../lib/byoKeys.ts'
-import { formatRemaining, voiceMeter, VoiceQuotaError } from '../lib/voiceMeter.ts'
+import { getVoiceClock, secondsLeft, setVoiceClock, voiceMeter, VoiceQuotaError } from '../lib/voiceMeter.ts'
 
 type VoiceMicProps = {
   /** Voice turned on (true) or off (false). */
@@ -103,7 +103,8 @@ export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: 
   listeningRef.current = onListening
   const keys = useByoKeys()
   const meter = voiceMeter()
-  const [remaining, setRemaining] = useState<number | null>(null)
+  // The header timer shows this; see VoiceTimer.
+  const setRemaining = (seconds: number) => setVoiceClock({ remaining: seconds })
   const beatTimer = useRef<number | null>(null)
   const metering = useRef(false)
 
@@ -117,6 +118,7 @@ export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: 
     beatTimer.current = null
     if (!metering.current) return
     metering.current = false
+    setVoiceClock({ live: false })
     void meter?.beat(true).then(setRemaining).catch(() => undefined)
   }
 
@@ -124,6 +126,8 @@ export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: 
   const startMeter = (session: AgentSession) => {
     if (!meter || !session.metered || metering.current) return
     metering.current = true
+    const left = secondsLeft(getVoiceClock())
+    setVoiceClock(left == null ? { live: true } : { live: true, remaining: left })
     beatTimer.current = window.setInterval(() => {
       void meter
         .beat()
@@ -311,8 +315,6 @@ export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: 
   }, [keys.deepgram])
 
   const label = state === 'listening' ? 'Stop listening' : state === 'connecting' ? 'Connecting' : 'Start talking'
-  // With the user's own Deepgram key, voice is unlimited and the free-time timer goes away.
-  const quota = !keys.deepgram && meter && remaining != null ? formatRemaining(remaining) : null
 
   return (
     <>
@@ -330,11 +332,6 @@ export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: 
           <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.2" />
         </svg>
       </button>
-      {quota ? (
-        <span className="voice-quota" data-empty={remaining === 0 ? true : undefined} title="Free voice time left">
-          {quota}
-        </span>
-      ) : null}
       {lines.length || !showCaptions ? (
         <button
           type="button"

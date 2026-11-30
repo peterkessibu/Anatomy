@@ -249,7 +249,10 @@ Each account gets **5 minutes of free voice time** on the project's Deepgram key
   - a **Deepgram key**, to keep talking. It goes straight from the browser to Deepgram over the voice socket and never reaches our server. With it, voice is unlimited and the timer disappears. A session already running on the free minutes reconnects on your key.
   - a **Together key** (optional), to run Explain and Ask Mambo on your own account. It's sent with each request in an `X-Together-Key` header and used only for that request.
 - **Keys are not saved.** They live in the tab's memory only: no localStorage, no database, no logs. Reloading the page forgets them.
+- **Where it shows:** a countdown in the header (`4:12 voice left`) ticks every second while you talk. It turns gold at one minute and red at zero, and clicking it opens Settings. It's hidden once you add your own Deepgram key.
 - **Settings:** the free allowance is `FREE_VOICE_SECONDS` in `convex/voice.ts`. Local-only mode (no Convex) has no limit.
+
+> **Running your own copy and want unlimited voice for everyone?** Open [docs/remove-voice-limit.md](docs/remove-voice-limit.md), copy the prompt, and paste it into your AI coding agent (Claude Code, Cursor, Copilot, …) at the repo root. It removes the timer, the welcome screen, and the quota, and checks its own work. All voice then bills to your `DEEPGRAM_API_KEY`.
 
 ## Explain and Ask Mambo
 

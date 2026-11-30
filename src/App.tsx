@@ -9,6 +9,7 @@ import { StudyPanel } from './components/StudyPanel.tsx'
 import { LabOpening, SignIn, VoiceWelcome } from './components/Onboarding.tsx'
 import { voiceMeter } from './lib/voiceMeter.ts'
 import { SettingsMenu } from './components/SettingsMenu.tsx'
+import { VoiceTimer } from './components/VoiceTimer.tsx'
 import { ProfileMenu } from './components/ProfileMenu.tsx'
 import { useTheme } from './lib/theme.ts'
 import { Viewport } from './components/Viewport.tsx'
@@ -396,6 +397,7 @@ export function App() {
           <span />
           {phase === 'live' ? gesture : phase === 'starting' ? 'Opening camera' : 'Mouse controls'}
         </p>
+        <VoiceTimer />
         <SettingsMenu />
         <button
           type="button"

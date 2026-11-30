@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react'
+
 /** Free voice time, counted by the server. Both calls resolve to the seconds left. */
 export type VoiceMeter = {
   usage: () => Promise<number>
@@ -24,6 +26,43 @@ export class VoiceQuotaError extends Error {
     super(message)
     this.name = 'VoiceQuotaError'
   }
+}
+
+/**
+ * Free voice time left, shared so the header timer can show what the mic measures.
+ * `at` is when `remaining` was last reported; while `live`, time keeps running down from it.
+ */
+export type VoiceClock = { remaining: number | null; at: number; live: boolean }
+
+let clock: VoiceClock = { remaining: null, at: 0, live: false }
+const clockListeners = new Set<() => void>()
+
+export function setVoiceClock(next: Partial<VoiceClock>) {
+  clock = { ...clock, ...next, at: next.remaining !== undefined ? Date.now() : clock.at }
+  for (const listener of clockListeners) listener()
+}
+
+export function getVoiceClock(): VoiceClock {
+  return clock
+}
+
+export function useVoiceClock(): VoiceClock {
+  return useSyncExternalStore(
+    (listener) => {
+      clockListeners.add(listener)
+      return () => {
+        clockListeners.delete(listener)
+      }
+    },
+    () => clock,
+    () => clock,
+  )
+}
+
+/** Seconds left right now: the last report, minus the time since while a session is live. */
+export function secondsLeft(value: VoiceClock, now = Date.now()): number | null {
+  if (value.remaining == null) return null
+  return Math.max(0, value.live ? value.remaining - (now - value.at) / 1000 : value.remaining)
 }
 
 /** Seconds as m:ss. */
