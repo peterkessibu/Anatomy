@@ -1,6 +1,21 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { clientCalls, parseArgs } from './agentSession.ts'
+import { clientCalls, parseArgs, setVoiceTokenSource, voiceCredential } from './agentSession.ts'
+import { clearKeys, setKeys } from './byoKeys.ts'
+
+test("the user's Deepgram key opens the socket directly and is not metered", async () => {
+  let asked = 0
+  setVoiceTokenSource(async () => {
+    asked += 1
+    return 'server-token'
+  })
+  setKeys({ deepgram: 'own-key' })
+  assert.deepEqual(await voiceCredential(), { protocols: ['token', 'own-key'], metered: false })
+  assert.equal(asked, 0)
+  clearKeys()
+  assert.deepEqual(await voiceCredential(), { protocols: ['bearer', 'server-token'], metered: true })
+  assert.equal(asked, 1)
+})
 
 test('function arguments arrive as a JSON string', () => {
   assert.deepEqual(parseArgs('{"part":"heart","depth":"deep"}'), { part: 'heart', depth: 'deep' })

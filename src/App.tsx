@@ -6,8 +6,10 @@ import { LayerHud } from './components/LayerHud.tsx'
 import { PackBar } from './components/PackBar.tsx'
 import { StructureList } from './components/StructureList.tsx'
 import { StudyPanel } from './components/StudyPanel.tsx'
-import { LabOpening, Onboarding } from './components/Onboarding.tsx'
+import { LabOpening, SignIn } from './components/Onboarding.tsx'
+import { SettingsMenu } from './components/SettingsMenu.tsx'
 import { ProfileMenu } from './components/ProfileMenu.tsx'
+import { useTheme } from './lib/theme.ts'
 import { Viewport } from './components/Viewport.tsx'
 import { VoiceMic } from './components/VoiceMic.tsx'
 import type { ChatMessage } from './lib/chat.ts'
@@ -22,16 +24,18 @@ import { loadGestureSettings, saveGestureSettings, type GestureSettings } from '
 import { layersIn, stepPeel, structureVisible, type Peel } from './lib/layers.ts'
 import { loadNotes, saveNotes } from './lib/notes.ts'
 import { useUserProfile } from './lib/userProfileContext.ts'
-import { defaultStructureId, packById, packs, type PackId } from './lib/packs.ts'
+import { defaultStructureId, isBodyPack, packById, packs, type PackId } from './lib/packs.ts'
 
 const NO_RELATED: string[] = []
 
 function noteKey(pack: PackId, id: string): string {
-  return pack === 'full' ? id : `${pack}:${id}`
+  // Body sections share the full-body notes, since they are the same structures.
+  return isBodyPack(pack) ? id : `${pack}:${id}`
 }
 
 export function App() {
   const [packId, setPackId] = useState<PackId>('full')
+  const [theme, toggleTheme] = useTheme()
   const [selectedId, setSelectedId] = useState('skull')
   const [explode, setExplode] = useState(0)
   const [resetToken, setResetToken] = useState(0)
@@ -47,8 +51,7 @@ export function App() {
   const [gestureChip, setGestureChip] = useState<string | null>(null)
   const [gestureSettings, setGestureSettings] = useState<GestureSettings>(loadGestureSettings)
   const chipTimer = useRef(0)
-  const { profile, save, clear, status, accountEmail, cachedProfile, signInWithPassword, passwordReset } = useUserProfile()
-  const [editingProfile, setEditingProfile] = useState(false)
+  const { profile, clear, status, accountEmail, signInWithPassword } = useUserProfile()
   const [chatOpen, setChatOpen] = useState(false)
   // The conversation outlives the panel: closing it keeps the history; signing out clears it.
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
@@ -346,48 +349,56 @@ export function App() {
     return <LabOpening />
   }
 
-  if (status === 'signedOut' || !profile || editingProfile) {
-    return (
-      <Onboarding
-        initial={profile ?? cachedProfile}
-        email={accountEmail}
-        stored={status === 'local' ? 'device' : 'account'}
-        account={status === 'signedOut' ? signInWithPassword : null}
-        passwordReset={status === 'signedOut' ? passwordReset : null}
-        detailsOnly={status === 'signedIn'}
-        onSave={async (next) => {
-          const ok = await save(next)
-          if (ok) setEditingProfile(false)
-          return ok
-        }}
-        onCancel={profile ? () => setEditingProfile(false) : undefined}
-      />
-    )
+  if (status === 'signedOut' && signInWithPassword) {
+    return <SignIn account={signInWithPassword} />
   }
 
   return (
-    <div className="app">
+    <div className="app" data-theme={theme}>
       <header className="topbar">
         <div>
           <h1>Anatomy Lab</h1>
-          <ProfileMenu name={profile.name} onEdit={() => setEditingProfile(true)} onSignOut={() => {
+          {status === 'signedIn' ? (
+            <ProfileMenu name={profile?.name || accountEmail.split('@')[0] || ''} onSignOut={() => {
               setChatOpen(false)
               setChatMessages([])
               setChatDraft('')
               return clear()
             }} />
+          ) : null}
         </div>
         <p className={`status status-${phase}`}>
           <span />
           {phase === 'live' ? gesture : phase === 'starting' ? 'Opening camera' : 'Mouse controls'}
         </p>
+        <SettingsMenu />
+        <button
+          type="button"
+          className="theme-toggle"
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          onClick={toggleTheme}
+        >
+          {theme === 'dark' ? (
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="3" />
+              <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z" />
+            </svg>
+          )}
+        </button>
       </header>
       <PackBar packId={packId} locked={false} onChange={changePack} />
       <main className="workspace">
         <section className="stage">
           <Viewport
             modelUrl={pack.modelUrl}
-            byId={pack.byId}
+            // A body section draws the full-body scene, so every schematic mesh needs its
+            // catalog entry to follow the layers and yield to its reference mesh.
+            byId={pack.crop ? packById.full.byId : pack.byId}
             frame={pack.camera}
             explode={explode}
             peel={peel}
@@ -400,11 +411,13 @@ export function App() {
             labelFor={labelFor}
             onSelect={selectStructure}
             resetToken={resetToken}
-            showSkeleton={packId === 'full'}
+            showSkeleton={isBodyPack(packId)}
+            crop={pack.crop}
             hdModels={hdModels}
             crisp={crisp}
             bodySex={bodySex}
             soloId={solo ? selectedId : null}
+            theme={theme}
           />
           <div className="stage-hud">
             <LayerHud peel={peel} layers={layers} onChange={setPeel} />
@@ -425,7 +438,7 @@ export function App() {
               <button type="button" aria-pressed={crisp} onClick={() => setCrisp((value) => !value)}>
                 {crisp ? 'Crisp' : 'Fast'}
               </button>
-              {packId === 'full' ? (
+              {isBodyPack(packId) ? (
                 <span className="sex-toggle" role="group" aria-label="Pelvis">
                   <button type="button" aria-pressed={bodySex === 'male'} onClick={() => setBodySex('male')}>
                     Male
@@ -486,7 +499,7 @@ export function App() {
         </button>
         {chatOpen ? (
           <ChatPanel
-            context={{ structure: selected?.name, note: selected?.note, role: profile.role }}
+            context={{ structure: selected?.name, note: selected?.note, role: profile?.role }}
             messages={chatMessages}
             onMessagesChange={setChatMessages}
             draft={chatDraft}

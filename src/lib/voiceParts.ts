@@ -62,7 +62,9 @@ export function lookupParts(query: string, parts: VoicePart[], packId: PackId): 
   })
   const local = partial.filter((part) => part.packId === packId)
   if (local.length) return local
-  return partial
+  // Body sections repeat full-body structures, so one structure can appear in several packs.
+  const seen = new Set<string>()
+  return partial.filter((part) => (seen.has(part.id) ? false : (seen.add(part.id), true)))
 }
 
 export function findPart(query: string, parts: VoicePart[], packId: PackId): VoicePart | null {

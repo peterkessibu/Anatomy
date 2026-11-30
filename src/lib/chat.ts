@@ -1,3 +1,5 @@
+import { apiFetch } from './apiFetch.ts'
+
 export type ChatMessage = { role: 'user' | 'assistant'; content: string }
 
 export type ChatContext = {
@@ -14,7 +16,7 @@ export async function streamChat(
   onText: (text: string) => void,
   signal: AbortSignal,
 ): Promise<string> {
-  const response = await fetch('/api/chat', {
+  const response = await apiFetch('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ messages, context }),

@@ -1,7 +1,6 @@
 import { Password } from "@convex-dev/auth/providers/Password";
 import { convexAuth } from "@convex-dev/auth/server";
 import type { MutationCtx } from "./_generated/server";
-import { ResendOTPPasswordReset } from "./ResendOTPPasswordReset";
 
 // Between Nov 6 and Nov 12 2026 sign-in was email only, through a provider with
 // this id. Those users have no password. When one of them signs up with a
@@ -10,7 +9,7 @@ import { ResendOTPPasswordReset } from "./ResendOTPPasswordReset";
 const EMAIL_ONLY_PROVIDER = "email";
 
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
-  providers: [Password({ reset: ResendOTPPasswordReset })],
+  providers: [Password],
   callbacks: {
     async createOrUpdateUser(genericCtx, { existingUserId, profile }) {
       if (existingUserId) return existingUserId;

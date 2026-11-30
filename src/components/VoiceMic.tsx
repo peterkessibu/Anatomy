@@ -10,6 +10,8 @@ import {
   type VoiceSpeaker,
 } from '../lib/agentSession.ts'
 import type { AgentFunction } from '../lib/voiceModel.ts'
+import { setKeysDialogOpen, useByoKeys } from '../lib/byoKeys.ts'
+import { formatRemaining, voiceMeter, VoiceQuotaError } from '../lib/voiceMeter.ts'
 
 type VoiceMicProps = {
   /** Voice turned on (true) or off (false). */
@@ -24,6 +26,26 @@ type MicState = 'idle' | 'connecting' | 'listening'
 
 /** A typed-only session closes after this long without a new turn. */
 const TEXT_IDLE_MS = 60_000
+/** How often a server-key session reports its talk time. Convex caps each beat at 20 s. */
+const BEAT_MS = 15_000
+
+const CAPTIONS_KEY = 'anatomy.voiceCaptions'
+
+function readCaptionsPref(): boolean {
+  try {
+    return window.localStorage.getItem(CAPTIONS_KEY) !== 'off'
+  } catch {
+    return true
+  }
+}
+
+function saveCaptionsPref(on: boolean) {
+  try {
+    window.localStorage.setItem(CAPTIONS_KEY, on ? 'on' : 'off')
+  } catch {
+    // Storage blocked; the choice lasts for this visit only.
+  }
+}
 
 function micMessage(error: unknown): string {
   const name = error instanceof DOMException ? error.name : ''
@@ -54,6 +76,13 @@ export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: 
   const [textMode, setTextMode] = useState(false)
   const [draft, setDraft] = useState('')
   const [lines, setLines] = useState<{ speaker: VoiceSpeaker; text: string }[]>([])
+  const [showCaptions, setShowCaptions] = useState(readCaptionsPref)
+  const toggleCaptions = () => {
+    setShowCaptions((current) => {
+      saveCaptionsPref(!current)
+      return !current
+    })
+  }
   const sessionRef = useRef<Promise<AgentSession> | null>(null)
   const toolRef = useRef(onTool)
   const commandRef = useRef(onCommand)
@@ -72,6 +101,41 @@ export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: 
   const liveRef = useRef<AgentSession | null>(null)
   const listeningRef = useRef(onListening)
   listeningRef.current = onListening
+  const keys = useByoKeys()
+  const meter = voiceMeter()
+  const [remaining, setRemaining] = useState<number | null>(null)
+  const beatTimer = useRef<number | null>(null)
+  const metering = useRef(false)
+
+  const quotaUsed = () => {
+    remember('tutor', new VoiceQuotaError().message)
+    setKeysDialogOpen(true)
+  }
+
+  const stopMeter = () => {
+    if (beatTimer.current !== null) window.clearInterval(beatTimer.current)
+    beatTimer.current = null
+    if (!metering.current) return
+    metering.current = false
+    void meter?.beat(true).then(setRemaining).catch(() => undefined)
+  }
+
+  /** Counts a server-key session against the free minutes, and ends it when they run out. */
+  const startMeter = (session: AgentSession) => {
+    if (!meter || !session.metered || metering.current) return
+    metering.current = true
+    beatTimer.current = window.setInterval(() => {
+      void meter
+        .beat()
+        .then((left) => {
+          setRemaining(left)
+          if (left > 0) return
+          stop()
+          quotaUsed()
+        })
+        .catch(() => undefined)
+    }, BEAT_MS)
+  }
 
   const remember = (speaker: VoiceSpeaker, text: string) => {
     if (!text) return
@@ -95,6 +159,7 @@ export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: 
 
   const closeSession = () => {
     clearIdle()
+    stopMeter()
     const pending = sessionRef.current
     sessionRef.current = null
     void pending?.then((session) => session.close()).catch(() => undefined)
@@ -126,9 +191,14 @@ export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: 
         },
       })
       sessionRef.current = opening
-      opening.catch(() => {
-        if (sessionRef.current === opening) sessionRef.current = null
-      })
+      opening.then(
+        (session) => {
+          if (sessionRef.current === opening) startMeter(session)
+        },
+        () => {
+          if (sessionRef.current === opening) sessionRef.current = null
+        },
+      )
     }
     return sessionRef.current
   }
@@ -167,6 +237,11 @@ export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: 
       } catch (error) {
         if (!micOn.current) return
         stop()
+        if (error instanceof VoiceQuotaError) {
+          setRemaining(0)
+          quotaUsed()
+          return
+        }
         setTextMode(true)
         remember('tutor', micMessage(error))
       }
@@ -196,6 +271,11 @@ export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: 
       })
       .catch((error: unknown) => {
         const speech = commandRef.current(text)
+        if (!speech && error instanceof VoiceQuotaError) {
+          setRemaining(0)
+          quotaUsed()
+          return
+        }
         remember('tutor', speech ?? micMessage(error))
       })
   }
@@ -215,7 +295,24 @@ export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: 
     }
   }, [])
 
+  useEffect(() => {
+    void meter?.usage().then(setRemaining).catch(() => undefined)
+  }, [meter])
+
+  // A key added mid-session: end the metered session and, if the mic was on, reopen on
+  // the user's key so nothing more counts against the free time.
+  useEffect(() => {
+    if (!keys.deepgram || !metering.current) return
+    const listening = micOn.current
+    stop()
+    if (listening) start()
+    // stop and start are recreated each render; only the key change should trigger this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keys.deepgram])
+
   const label = state === 'listening' ? 'Stop listening' : state === 'connecting' ? 'Connecting' : 'Start talking'
+  // With the user's own Deepgram key, voice is unlimited and the free-time timer goes away.
+  const quota = !keys.deepgram && meter && remaining != null ? formatRemaining(remaining) : null
 
   return (
     <>
@@ -233,6 +330,23 @@ export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: 
           <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.2" />
         </svg>
       </button>
+      {quota ? (
+        <span className="voice-quota" data-empty={remaining === 0 ? true : undefined} title="Free voice time left">
+          {quota}
+        </span>
+      ) : null}
+      {lines.length || !showCaptions ? (
+        <button
+          type="button"
+          className="captions-toggle"
+          aria-pressed={showCaptions}
+          aria-label={showCaptions ? 'Hide captions' : 'Show captions'}
+          title={showCaptions ? 'Hide captions' : 'Show captions'}
+          onClick={toggleCaptions}
+        >
+          CC
+        </button>
+      ) : null}
       {textMode && state === 'idle' ? (
         <form className="voice-text" onSubmit={submitText}>
           <input
@@ -243,7 +357,7 @@ export function VoiceMic({ prompt, functions, onTool, onCommand, onListening }: 
           />
         </form>
       ) : null}
-      {lines.length ? (
+      {showCaptions && lines.length ? (
         <div className="voice-captions">
           {lines.map((line) => (
             <p key={line.speaker} className={line.speaker === 'you' ? 'voice-caption you' : 'voice-caption'} role="status">

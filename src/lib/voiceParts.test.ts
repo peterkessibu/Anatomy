@@ -28,6 +28,16 @@ test('ear alone matches both sides', () => {
   assert.equal(findPart('ear', parts, 'full'), null)
 })
 
+test('a structure shared by the full body and a body section is not ambiguous', () => {
+  const shared: VoicePart[] = [
+    { id: 'pectoralis_major', name: 'Pectoralis major', packId: 'full', system: 'muscle', hasModel: true },
+    { id: 'pectoralis_major', name: 'Pectoralis major', packId: 'thorax', system: 'muscle', hasModel: true },
+  ]
+  assert.equal(findPart('pectoralis', shared, 'skull')?.packId, 'full')
+  assert.equal(findPart('pectoralis', shared, 'thorax')?.packId, 'thorax')
+  assert.equal(findPart('pectoralis major', shared, 'thorax')?.packId, 'thorax')
+})
+
 test('the labyrinth is a known gap, not a guessed ear', () => {
   assert.match(missingSpeech('cochlea') ?? '', /No inner-ear model/)
   assert.equal(missingSpeech('heart'), null)

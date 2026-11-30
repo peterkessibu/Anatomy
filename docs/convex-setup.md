@@ -4,7 +4,7 @@ Anatomy Lab already has a `convex/` folder, Convex Auth with email and password,
 
 Use the existing `convex/` folder. Skip `npm create convex`; that command replaces the project.
 
-Password sign-in is the default. It does not send email. Resend is optional and is covered at the end.
+Sign-in is email and password. The app does not send email.
 
 ## Prerequisites
 
@@ -145,41 +145,10 @@ On Vercel, repeat the sign-in on the production URL after the production auth ke
 - `CONVEX_DEPLOY_KEY`
 - `JWT_PRIVATE_KEY`
 - `JWKS`
-- `AUTH_RESEND_KEY`
 - `GEMINI_API_KEY`
 - `.auth-keys.json`, if a key generator writes one
 
 `SITE_URL` is a URL, not a key, and it lives on the Convex deployment. `VITE_CONVEX_URL` is safe to expose to the browser and is still stored only in `.env.local` locally. Vercel receives it from `npx convex deploy` at build time.
-
-## Optional: email codes with Resend
-
-Skip this unless you want a one-time code emailed on sign-up. Password sign-in already works without it.
-
-1. Create a Resend API key and a verified sender domain.
-2. Install the mail dependencies: `npm install resend @oslojs/crypto`.
-3. Store the key on the deployment you are using:
-
-```bash
-npx convex env set AUTH_RESEND_KEY <key>
-```
-
-Add `--prod` when you set it on production.
-
-4. Add a Resend OTP provider and pass it to Password as `verify`. In `convex/auth.ts`:
-
-```ts
-import { Password } from "@convex-dev/auth/providers/Password";
-import { convexAuth } from "@convex-dev/auth/server";
-import { ResendOTP } from "./ResendOTP";
-
-export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
-  providers: [Password({ verify: ResendOTP })],
-});
-```
-
-`ResendOTP` is an `@auth/core/providers/resend` provider whose `apiKey` is `process.env.AUTH_RESEND_KEY`. Password reset uses `Password({ reset: ResendOTPPasswordReset })` the same way. A code-only sign-in, with no password, is the `Email` provider and `signIn("resend-otp", formData)`.
-
-Follow [Passwords](https://labs.convex.dev/auth/config/passwords) for the `verify` provider, and [OTPs](https://labs.convex.dev/auth/config/otps) for a code-only flow. Until that change is in `convex/auth.ts`, the app keeps using password only.
 
 ## Troubleshooting
 

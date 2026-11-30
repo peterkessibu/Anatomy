@@ -240,6 +240,27 @@ test('spread explodes, a held fist resets once, and a point flick peels or chang
   assert.equal(structure, 1)
 })
 
+test('circling one finger spins the model without peeling or changing structure', () => {
+  const circle = (direction: 1 | -1) =>
+    frames(60, (index) => {
+      const angle = direction * (index / 24) * Math.PI * 2
+      return [hand('point', { x: 0.5 + Math.cos(angle) * 0.08, y: 0.55 + Math.sin(angle) * 0.08, z: 0 })]
+    })
+  const clockwise = circle(1)
+  assert.ok(clockwise.some((step) => step.label === 'Finger spin'))
+  assert.ok(clockwise.every((step) => step.peel === 0 && step.structure === 0))
+  const turnCw = clockwise.reduce((sum, step) => sum + step.twist, 0)
+  const turnCcw = circle(-1).reduce((sum, step) => sum + step.twist, 0)
+  assert.ok(Math.abs(turnCw) > 0.5)
+  assert.ok(Math.sign(turnCw) === -Math.sign(turnCcw))
+
+  const disabled = frames(60, (index) => {
+    const angle = (index / 24) * Math.PI * 2
+    return [hand('point', { x: 0.5 + Math.cos(angle) * 0.08, y: 0.55 + Math.sin(angle) * 0.08, z: 0 })]
+  }, { enabled: { circle: false } })
+  assert.ok(disabled.every((step) => step.twist === 0))
+})
+
 test('a still point aims at the fingertip and does not peel', () => {
   const steps = frames(12, () => [hand('point', { x: 0.25, y: 0.4, z: 0 })])
   const aimed = steps.filter((step) => step.aim)

@@ -1,160 +1,345 @@
-# Anatomy
+# Anatomy Lab
 
-Anatomy Lab is a browser study bench for medical students. Schematic 3D models can be orbited, peeled by dissection layer, exploded, and explained by GLM on Together AI. Hand gestures run on-device with MediaPipe. The mouse works when the camera is unavailable.
+Anatomy Lab is a 3D anatomy study bench for medical students that runs in the browser. You can orbit a model of the body, peel it layer by layer, explode it apart, and ask about any part. You can drive it with a mouse, with hand gestures picked up by your webcam, or by talking to **Mambo**, the lab's voice tutor.
 
-## Install
+- **3D models** of the full body, upper limb, lower limb, heart and vessels, skull, and brain.
+- **Dissection layers** (Skin → Fascia → Muscle → Bone) and an explode slider.
+- **Hand gestures.** Tracking runs on your device with MediaPipe, and no video leaves the browser.
+- **Voice tutor.** Talk hands-free and Mambo moves the model and answers out loud. Each account gets 5 free minutes, then can use its own Deepgram key (never saved).
+- **Explain and Ask Mambo.** An LLM explains the selected part, grounded in the catalog note.
+- **Body sections** (Thorax, Abdomen, Pelvis) cut from the full-body model.
+- **Accounts** with Convex Auth (email and password).
+- **Light and dark themes.**
+
+The mouse and keyboard work everywhere. The camera, voice, and AI features are optional add-ons.
+
+---
+
+## Contents
+
+- [Quick start](#quick-start)
+- [Keys and environment variables](#keys-and-environment-variables)
+- [How it works](#how-it-works)
+- [Using the lab](#using-the-lab)
+- [Hand gestures](#hand-gestures)
+- [Voice](#voice)
+- [Explain and Ask Mambo](#explain-and-ask-mambo)
+- [3D models](#3d-models)
+- [Scripts](#scripts)
+- [Project layout](#project-layout)
+- [Deploying](#deploying)
+- [Contributing](#contributing)
+- [Licenses](#licenses)
+
+---
+
+## Quick start
+
+You need **Node.js 22.6 or newer** (the tests use `--experimental-strip-types`) and npm.
 
 ```bash
+git clone https://github.com/peterkessibu/Anatomy.git
+cd Anatomy
 npm install
 cp .env.example .env.local
-```
-
-`npm install` copies the MediaPipe wasm files out of the package and downloads the HandLandmarker model into `public/mediapipe/` (gitignored). That folder is required for gesture tracking.
-
-## Develop
-
-```bash
 npm run dev
 ```
 
-Open [http://localhost:4317](http://localhost:4317). The dev server is pinned to port 4317. Signed-out visitors see the Mambo landing page. **Get started** opens onboarding at `/lab`. Signed-in visitors go straight to the bench. Connecting your own Convex account is in [docs/convex-setup.md](docs/convex-setup.md).
+Open <http://localhost:4317>. The dev server always uses port 4317. If you see *Port 4317 is already in use*, another dev server is still running, so stop it first.
 
-The first visit asks for an email and a password, then a name, role, institution, optional year or specialty, and a goal. The account and profile are stored in Convex. This browser keeps a copy in `localStorage` (`anatomy-lab.profile.v1`) for the first paint and as a fallback. An existing local profile is copied into Convex after the first sign-in. **Hi, {name}** in the header edits the profile or signs out. Sign out ends the Convex Auth session and clears the local copy. Explain and voice include the role when a profile is saved.
+`npm install` copies the MediaPipe wasm files and downloads the hand-tracking model into `public/mediapipe/`. `npm run dev` also copies the Draco decoder into `public/draco/`. Both folders are gitignored.
 
-Without `VITE_CONVEX_URL`, the same form stays on this device only, so the bench still opens for local UI work.
+**With no keys at all**, the lab still opens with no sign-in, and you can use the mouse, layers, explode, and gestures. Explain, Ask Mambo, and voice show a "not set" message until you add their keys.
 
-## Convex
-
-Accounts and profiles are stored in Convex. Step-by-step setup for your own account, locally and on Vercel, is in [docs/convex-setup.md](docs/convex-setup.md).
-
-This app already has a `convex/` folder. Skip `npm create convex`. Locally, `npx convex dev` writes `VITE_CONVEX_URL` to `.env.local`, then `npx @convex-dev/auth --web-server-url http://localhost:4317` sets `JWT_PRIVATE_KEY`, `JWKS`, and `SITE_URL` on that dev deployment. Run `npm run dev` in a second terminal.
-
-On Vercel the build command is `npx convex deploy --cmd 'npm run build'`, with `CONVEX_DEPLOY_KEY` set from the Convex dashboard production deploy key. Production needs its own `SITE_URL` and auth keys. Enable Web Analytics in the project’s Analytics tab. Password sign-in is the default. Resend OTP is optional and is described in the setup guide.
-
-## Build
+### Full setup with accounts (Convex)
 
 ```bash
-npm run build
-npm run preview
+# Terminal 1: creates a Convex dev deployment and writes VITE_CONVEX_URL to .env.local
+npx convex dev
+
+# Once: sets JWT_PRIVATE_KEY, JWKS and SITE_URL on the dev deployment
+npx @convex-dev/auth --web-server-url http://localhost:4317
+
+# Server keys for the AI features live on Convex
+npx convex env set TOGETHER_API_KEY <your-together-key>
+npx convex env set DEEPGRAM_API_KEY <your-deepgram-key>
+
+# Terminal 2
+npm run dev
 ```
 
-`npm run build` regenerates the schematic GLB files, typechecks, and bundles the app. Preview also serves port 4317 and the same `/api/explain` and `/api/socratic` routes.
+This repo already has a `convex/` folder, so skip `npm create convex`. For step-by-step instructions, including Vercel, see [docs/convex-setup.md](docs/convex-setup.md).
 
-## Lab packs
+---
 
-The pack bar under the title switches the catalog, the model, and the camera frame.
+## Keys and environment variables
+
+API keys stay on the server. **Never prefix a secret with `VITE_`**, because Vite puts every `VITE_` variable in the browser bundle.
+
+Where a key lives depends on how you run the app:
+
+- **With Convex** (`VITE_CONVEX_URL` set): Explain, Ask Mambo, and voice tokens run on Convex, so set their keys with `npx convex env set` (add `--prod` for production).
+- **Local only** (no `VITE_CONVEX_URL`): the Vite dev server handles those routes and reads the keys from `.env.local`.
+
+| Variable | Required for | Where to set it | Where to get it |
+| --- | --- | --- | --- |
+| `VITE_CONVEX_URL` | Accounts, synced profiles, and the AI routes on Convex | `.env.local` (written by `npx convex dev`). Not a secret | [Convex dashboard](https://dashboard.convex.dev) |
+| `TOGETHER_API_KEY` | Explain, Ask Mambo, Socratic grading | Convex env, and `.env.local` for local-only mode | [Together AI](https://api.together.ai/settings/api-keys) |
+| `DEEPGRAM_API_KEY` | Voice tutor | Convex env, and `.env.local` for local-only mode | [Deepgram console](https://console.deepgram.com). The key needs the **Member** role or higher |
+| `JWT_PRIVATE_KEY`, `JWKS` | Convex Auth sessions | Convex env (set by `npx @convex-dev/auth`) | Generated for you |
+| `SITE_URL` | Convex Auth redirects | Convex env. `http://localhost:4317` locally, your domain in production | — |
+| `CONVEX_DEPLOY_KEY` | Deploying from CI or Vercel | Vercel project env | Convex dashboard → production deploy key |
+
+Here is what each feature needs:
+
+| Feature | Needs |
+| --- | --- |
+| 3D models, layers, explode, mouse, keyboard | Nothing |
+| Hand gestures | A webcam, and HTTPS on any host other than localhost |
+| Accounts and synced profiles | Convex (`VITE_CONVEX_URL` and the auth keys) |
+| Explain, Ask Mambo | `TOGETHER_API_KEY` |
+| Voice tutor | `DEEPGRAM_API_KEY` and a microphone (you can type instead of speaking). 5 free minutes per account, then the user's own Deepgram key, entered in the app |
+
+The chat model is fixed in code as `zai-org/GLM-5.3` (`DEFAULT_MODEL` in `server/together.ts`). To use a different Together model, change it there.
+
+Restart `npm run dev` after you change `.env.local`. `.env.local` is gitignored, so don't commit it.
+
+---
+
+## How it works
+
+```
+                  Browser (React + three.js)
+ ┌───────────────────────────────────────────────────────────┐
+ │ Viewport (react-three-fiber)   HandTracker (MediaPipe)    │
+ │   models, layers, explode        webcam → landmarks       │
+ │          ▲                         → gestures.ts          │
+ │          │ bridge (orbit/zoom/twist/select/…)             │
+ │          └──────────────┬──────────────┐                  │
+ │ VoiceMic ── WebSocket ──┼──────────────┼── Deepgram       │
+ │   PCM audio up/down     │              │   Voice Agent    │
+ │                         │              │                  │
+ │ Explain / Ask Mambo ────┘   Convex client (auth, profile) │
+ └────────────┬──────────────────────────────┬───────────────┘
+              │ fetch + user token           │ queries / mutations / actions
+              ▼                              ▼
+     Convex HTTP actions             Convex functions + database
+     /api/explain, /api/chat         profiles, auth, voice.createToken
+              │                              │
+              ▼                              ▼
+         Together AI                    Deepgram (30-second token)
+```
+
+**Rendering.** [react-three-fiber](https://r3f.docs.pmnd.rs/) and drei render the GLB models. A pack (`src/lib/packs.ts`) is a catalog of structures, a model URL, and a camera frame. Mesh names match catalog ids, so clicking a mesh selects its catalog entry. Higher-detail meshes load lazily over the schematic base.
+
+**One control surface.** The mouse, gestures, and voice all drive the scene through `src/lib/bridge.ts`, a small set of callbacks such as `orbit`, `zoom`, `twist`, `focus`, and `select`. The camera rig and model register these callbacks. That is why a voice command and a gesture can do exactly the same thing.
+
+**Gestures.** `HandTracker.tsx` runs MediaPipe HandLandmarker on the webcam stream, entirely in the browser. `src/lib/gestures.ts` is a pure, unit-tested state machine. It takes landmarks in and returns one `GestureStep` per frame (orbit deltas, zoom, twist, one-shot commands). It smooths landmarks with a One Euro filter, scales distances by palm size, scores fingers from joint angles, and uses enter and exit thresholds, hold times, and cooldowns so poses don't flicker.
+
+**Voice.** The browser asks Convex (`voice.createToken`) for a 30-second Deepgram token, which needs a signed-in user. It then opens a WebSocket straight to the [Deepgram Voice Agent](https://developers.deepgram.com/docs/voice-agent). Deepgram listens (`flux-general-en`), thinks (`gpt-4o-mini` with the lab's tools), and speaks (`aura-2-thalia-en`). Tool calls such as "peel to bone" or "focus the heart" run in the browser, and the results go back to the agent. The server key never reaches the browser.
+
+**AI explanations.** Explain and Ask Mambo `POST` to Convex HTTP actions (`convex/ai.ts`) with the user's auth token. Those actions call [Together AI chat completions](https://docs.together.ai/reference/chat-completions-1) with plain `fetch` and stream the answer back. Prompts are grounded in the catalog name and note, and they take the user's role from their profile into account.
+
+**Accounts.** [Convex Auth](https://labs.convex.dev/auth) handles email and password sign-in. The app sends no email and asks for no profile details. Profiles saved by earlier versions are still read from the `profiles` table, and their role still tailors Explain and voice.
+
+**Body sections.** Thorax, Abdomen and Pelvis reuse the full-body scene, with its high-definition skeleton, muscles, organs, pleura and pericardium. Each part whose center lies inside the section's box is shown whole, and the rest leave render layer 0, so they're neither drawn nor picked (`src/anatomy/crop.ts`). Organs are never sliced open. The low-detail schematic copies yield to the HD meshes as in Full body. The boxes come from the full-body model's mesh bounds and are set in `src/lib/packs.ts`.
+
+---
+
+## Using the lab
+
+Signed-out visitors see the landing page. **Get started** opens a sign-in form at `/lab` (email and password). The bench opens as soon as you're signed in. Without Convex, the bench opens straight away. **Hi, {name}** in the header signs you out.
+
+### Packs
+
+The pack bar under the title switches the catalog, the model, and the camera.
 
 | Pack | What you see |
 | --- | --- |
-| Full body | Reference skeleton, muscles, organs including the spleen, a labelled spinal-cord approximation, a Male/Female pelvis, a Lymph layer, and skin on the Skin layer |
-| Upper limb | Shoulder girdle through the wrist, both sides, with the brachial artery and median nerve |
-| Lower limb | Hip to ankle, both sides, with quadriceps, gastrocnemius, the femoral artery, and the sciatic nerve |
+| Full body | Reference skeleton, muscles, organs, a spinal-cord approximation, a Male/Female pelvis, a Lymph layer, and skin |
+| Thorax | A section of the full body: ribcage, sternum, heart, lungs, trachea, esophagus, pleura, and pericardium |
+| Abdomen | A section of the full body: liver, stomach, spleen, pancreas, kidneys, and bowel |
+| Pelvis | A section of the full body: pelvic bones, bladder, and the male or female pelvic organs |
+| Upper limb | Shoulder girdle to wrist, with the brachial artery and median nerve |
+| Lower limb | Hip to ankle, with quadriceps, gastrocnemius, femoral artery, and sciatic nerve |
 | Heart & vessels | Chambers, valves, great vessels, and coronary trunks |
 | Skull | Vault and facial bones, plus temporalis |
 | Neuro | Cerebral gyri, cerebellum, brainstem, ventricles, corpus callosum, and optic nerves |
 
-Pick a pack, then click a row in the list or the model. Search filters the current layer of that pack.
+### Controls
 
-## Dissection layers
+| Control | What it does |
+| --- | --- |
+| Drag / scroll / click | Orbit / zoom / select |
+| Layer HUD | Peel through **All → Skin → Fascia → Muscle → Bone** |
+| Explode slider | Separate the structures |
+| Reset view, or `R` | Reset the camera and the explode amount (the layer stays where it is) |
+| Crisp / Fast | Full meshes at a high pixel ratio, or simplified meshes for slower machines |
+| Zoom bar | Zoom precisely |
+| Sun / moon button (header) | Switch between light and dark mode, including the stage's grid background. The choice is saved, and the first visit follows your system setting |
+| **CC** button | Show or hide voice captions |
 
-The layer HUD on the right of the stage peels the model: **All → Skin → Fascia → Muscle → Bone**. All is the everyday study view (skin and fascia hidden). Each deeper step hides the layers above it. Packs only show the steps they contain.
+Your notes on each structure are saved in `localStorage` (`anatomy-lab.notes.v1`).
 
-- Click a layer in the HUD, or
-- Point with the index finger and flick down to peel deeper. Flick up to restore a layer. The mouse HUD works when the camera is off.
+---
 
-Reset view and the `R` key restore the camera and the explode amount. They leave the dissection layer where it is.
+## Hand gestures
 
-## Study
+The lab turns the camera on when it opens and tracks up to two hands. A mirrored thumbnail at the top left draws the landmarks. Localhost counts as a secure context, so the camera works without HTTPS there. Any other host needs HTTPS.
 
-**Study** lists the structures on the current layer. Click the model or a list row. The catalog note is fixed; your notes are stored in `localStorage` under `anatomy-lab.notes.v1` (pack-scoped for the regional models). **Explode** separates layers. The slider, a spread or a two-hand pull, Reset view, and the `R` key control the bench. Reset also returns the camera. `R` is ignored while typing in a field.
+The first steady open palm records your hand size (`anatomy-gesture-calibration`). The **?** button opens the full gesture list, a sensitivity slider, and an on/off switch for each gesture (`anatomy-gesture-settings`). A short chip names each action as it fires.
 
-## Gestures
-
-MediaPipe HandLandmarker tracks up to two hands from the webcam. A compact mirrored thumbnail sits at the top left and draws the landmarks over the video. Landmarks and the derived cursor are smoothed with a One Euro filter. Distances are divided by hand size (wrist to middle-finger MCP), fingers are scored from joint angles, and low-confidence frames are ignored. Poses use separate enter and exit thresholds, a short hold before a discrete action, and a cooldown so one pose does not fire twice. Orbit and zoom use a dead zone, a speed clamp, and a brief coast after you release. The first stable open palm stores a hand-size baseline in `localStorage` (`anatomy-gesture-calibration`). Until then the thumbnail says “Show an open palm to calibrate”; tracking still runs on the default thresholds. The hint bar under the header stays one line. **?** opens the gesture list, a sensitivity slider, and a checkbox for each gesture (`anatomy-gesture-settings`). A short chip names the action when a gesture is recognised.
-
-Both hands are tracked. The hand on your right is the **main hand** and moves the model. The other is the **support hand** and gives one-shot commands, so you can keep orbiting while you toggle labels or focus a part. With one hand in view, every gesture below works on that hand. In the thumbnail the main hand is drawn in teal and the support hand in gold.
+The hand on your right is the **main hand** and moves the model. The other is the **support hand** and gives one-shot commands. With only one hand in view, every gesture works on that hand.
 
 **Main hand**
 
 | Gesture | Result |
 | --- | --- |
-| Open palm, move | Orbit the camera |
-| Pinch (thumb and index, brief) | Select the structure under the mouse cursor |
+| Open palm, move | Orbit |
+| Pinch (brief) | Select the part under the cursor |
 | Pinch and drag | Zoom |
-| Pinch and hold | Isolate the selected part. Pinch again to restore the rest |
-| Spread fingers | Explode layers. Relaxing the hand keeps the last amount |
+| Pinch and hold | Isolate the selected part |
+| Spread fingers | Explode |
 | Fist, brief hold | Reset camera and explode |
-| Index point, flick down | Peel to the next dissection layer |
-| Index point, flick up | Restore the previous dissection layer |
-| Index point, flick left or right | Previous or next visible structure |
-| Palm push (open hand moving toward the camera) | Move the camera back |
+| Index point, flick down / up | Peel deeper / restore a layer |
+| Index point, flick left / right | Previous / next structure |
+| Index finger, draw circles | Spin the model (clockwise or counter-clockwise) |
+| Palm push toward the camera | Move the camera back |
 
 **Support hand**
 
 | Gesture | Result |
 | --- | --- |
-| Peace (index and middle) | Toggle labels |
-| Three fingers | Next region pack |
-| OK sign | Show or hide the study details |
-| Thumbs up | Frame the camera on the selected part |
-| Thumbs down | Isolate the selected part, or show all parts again |
-| Index point | Aim at a part, so voice can say “this” |
-| Thumb and pinky | Talk on or off |
+| Peace | Toggle labels |
+| Three fingers | Next pack |
+| OK sign | Show or hide details |
+| Thumbs up | Focus the camera on the selected part |
+| Thumbs down | Isolate, or show all again |
+| Index point | Aim at a part so voice can say "this" |
+| Thumb and pinky | Voice on or off |
 
 **Both hands**
 
 | Gesture | Result |
 | --- | --- |
-| Pinch with both, spread apart or together | Zoom |
-| Both open, turn like a wheel | Rotate the model |
-| Both open, pull apart or push together | Explode or close the model |
+| Pinch with both, move apart or together | Zoom |
+| Both open, turn like a wheel | Rotate |
+| Both open, pull apart or push together | Explode or close |
 
-## Camera
+If the camera is blocked or the model fails to load, the mouse still works. **Try camera again** retries.
 
-The lab turns the camera on when it opens and starts looking for both hands. The browser asks for permission the first time. **Turn camera off** in the thumbnail stops the camera; **Turn camera on** starts it again. Mouse and voice work with no camera. The hand-tracking library, wasm, and model download when the lab opens. The thumbnail says “Loading hand tracking…” until that download finishes. The signed-out landing page does not load those files. Localhost is a secure context, so Chrome and Firefox can allow the camera without HTTPS. Another host needs HTTPS.
-
-If permission is denied, or the hand model fails to load, use the mouse: drag to orbit, scroll to zoom, click to select, and use the layer HUD to peel. **Try camera again** retries `getUserMedia`.
-
-## Together AI
-
-Explanations and Socratic grading call the [Together AI](https://docs.together.ai/reference/chat-completions-1) chat completions API from the server only. There is no SDK: `server/together.ts` uses `fetch`. The default model is `zai-org/GLM-5.3`, with thinking turned off so answers start streaming straight away. Set `TOGETHER_MODEL` in `.env.local` to use another model, such as the cheaper `zai-org/GLM-5.3-Flash`.
-
-```bash
-TOGETHER_API_KEY=your-key
-TOGETHER_MODEL=zai-org/GLM-5.3
-```
-
-Put the key in `.env.local`. Do not use a `VITE_` prefix. The Vite plugin in `server/explain-plugin.ts` reads the key for `npm run dev` and `npm run preview`.
-
-- `POST /api/explain` streams a study or case explanation. The browser sends the catalog name, catalog note, your notes, and a vignette when you are in a case or comparison.
-- `POST /api/socratic` with `{ "action": "ask", "name", "note" }` returns a question id. `{ "action": "grade", "id", "answer" }` returns a score and feedback. The rubric never leaves the server.
-
-Select a structure and click **Explain**. Selecting a part does not call the API. The `/api/socratic` route is still on the server, but the lab no longer has a screen that calls it.
-
-If the key is missing, the panel shows that `TOGETHER_API_KEY` is not set. Restart the dev server after changing `.env.local`. `.env.local` is gitignored.
+---
 
 ## Voice
 
-Tap the small mic on the control bar once to start talking. It keeps listening until you tap it again. Say what you want (“dissect the heart”, “peel to bone”, “zoom in”). The bench acts, Mambo confirms in a sentence, and it waits for the next instruction. Ask about a part (“what does this do?”, “what's it next to?”) and Mambo shows it, then explains from the catalog note. Ask for more to go further. Talking over Mambo cuts it off.
+Tap the mic on the control bar to start talking, and tap it again to stop. Say what you want, for example "dissect the heart", "peel to bone", or "zoom in". The bench acts and Mambo confirms out loud. Ask about a part ("what does this do?", "what's it next to?") and Mambo shows it and explains. You can talk over Mambo to cut it off. If you rest the pointer on a part, Mambo offers to explain it.
 
-Voice runs on the [Deepgram Voice Agent](https://developers.deepgram.com/docs/voice-agent). One WebSocket carries 16 kHz PCM up and 24 kHz PCM back. Deepgram does the listening (`flux-general-en`, which detects the end of a turn), the thinking (`gpt-4o-mini` with the bench's tools), and the speaking (`aura-2-thalia-en`). Tools run in the browser, and the result goes back to the agent. The models are set in `src/lib/voiceModel.ts`. The browser does not use `SpeechRecognition` or `speechSynthesis`.
+Captions show the last thing you said and Mambo's reply. **CC** hides them. If the microphone is missing or blocked, a text box sends the same turn instead. Basic commands such as "dissect the heart", "go deeper", and "put it back" still work without a key.
 
-```bash
-DEEPGRAM_API_KEY=your-key
-```
+The models are set in `src/lib/voiceModel.ts`, and the tools and system prompt are in `src/lib/voiceTools.ts`.
 
-`POST /api/voice-token` asks Deepgram for a 30-second token with the server key. The browser uses that token only to open the socket. The key never goes to the browser. If the microphone is missing or blocked, a one-line text box sends the same turn. A typed-only session closes after a minute without a new turn.
+---
 
-Raise the thumb and pinky to start or stop listening without the button. Point at the model and say “dissect this”. The pointed part wins over the current selection for about a second and a half after you lower your hand. One hand can point while the other makes the sign.
+### Free voice minutes and your own keys
 
-Restart the dev server after adding `DEEPGRAM_API_KEY`. Without the key the caption says it is not set. Typed commands that the bench already understands, such as “dissect the heart”, “go deeper”, “what’s this”, and “put it back”, still run. Mambo says so when a part has no mesh.
+Each account gets **5 minutes of free voice time** on the project's Deepgram key. Typed Ask Mambo chat and Explain stay free. A timer next to the mic shows how much voice time is left.
 
-The explain prompt asks for location, function, brief clinical relevance, and neighboring structures, in an educational tone grounded on the catalog name and note.
+- **How it's counted:** Convex stores used seconds per account (`voiceUsage` table) and measures them on the **server clock**. The browser reports every 15 seconds while a session runs, and each report counts at most 20 seconds. When the time is up, the session stops and Convex refuses new voice tokens.
+- **Bring your own keys:** the **settings gear** in the header opens a dropdown with key fields for:
+  - a **Deepgram key**, to keep talking. It goes straight from the browser to Deepgram over the voice socket and never reaches our server. With it, voice is unlimited and the timer disappears. A session already running on the free minutes reconnects on your key.
+  - a **Together key** (optional), to run Explain and Ask Mambo on your own account. It's sent with each request in an `X-Together-Key` header and used only for that request.
+- **Keys are not saved.** They live in the tab's memory only: no localStorage, no database, no logs. Reloading the page forgets them.
+- **Settings:** the free allowance is `FREE_VOICE_SECONDS` in `convex/voice.ts`. Local-only mode (no Convex) has no limit.
+
+## Explain and Ask Mambo
+
+Select a structure and click **Explain** for a streamed explanation covering location, function, clinical relevance, and neighbors. **Ask Mambo** opens a chat panel for follow-up questions. Selecting a part never calls the API on its own.
+
+| Route | Runs on | Purpose |
+| --- | --- | --- |
+| `POST /api/explain` | Convex HTTP action, or the Vite dev server in local-only mode | Stream an explanation of a structure |
+| `POST /api/chat` | Convex HTTP action, or the Vite dev server in local-only mode | Ask Mambo chat |
+| `POST /api/socratic` | Vite dev server | Ask a question and grade the answer (the rubric stays on the server). No screen uses it at the moment |
+| `POST /api/voice-token` | Vite dev server, local-only mode | Deepgram token when Convex is not configured |
+
+---
 
 ## 3D models
 
-Schematic pack files (`public/models/schematic-*.glb`) are original teaching diagrams, not clinical scans. They are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Mesh names match the pack catalogs. Regenerate with `npm run model`. See `public/models/SOURCE.txt`.
+- **Schematic packs** (`public/models/schematic-*.glb`) are original teaching diagrams, not clinical scans, dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Regenerate them with `npm run model`. See `public/models/SOURCE.txt`.
+- **Reference skeleton** (`public/models/skeleton.glb`) is Draco-compressed and decoded from `/draco/`.
+- **High-detail meshes** (`public/models/hd/`) load lazily per pack. Refresh them with `npm run models:hd`. Their sources and licenses are in [ATTRIBUTIONS.md](ATTRIBUTIONS.md), which the app links to as **Licenses**.
 
-The full-body view loads a reference skeleton from `/models/skeleton.glb`. It is centered, scaled to 1.8 units, and stands on y = 0. Full body opens on the All layer so the high-definition muscles, organs, and skeleton are the first view. Draco decoding uses `/draco/`. If that file fails to load, a toast appears and the schematic mannequin stays usable.
+---
 
-Full body, Upper limb, Lower limb, Skull, Heart, and Neuro lazy-load higher-definition meshes from `public/models/hd/`. Female pelvic organs are shown with the Male/Female control. **Crisp** uses the full mesh and a higher pixel ratio. **Fast** uses a simplified LOD where one exists, and a lower pixel ratio otherwise. Refresh those files with `npm run models:hd`. License terms are in `ATTRIBUTIONS.md`, linked from the app as Licenses.
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Copy the MediaPipe and Draco assets, then start Vite on port 4317 |
+| `npm run convex:dev` | Run `convex dev` (sync functions and watch) |
+| `npm run build` | Regenerate the schematic GLBs, typecheck, and bundle |
+| `npm run preview` | Serve the build on port 4317 with the same `/api/*` routes |
+| `npm test` | Node unit tests (gestures, voice, PCM, profiles, …) plus Vitest (Convex functions) |
+| `npm run model` | Rebuild the schematic GLB packs |
+| `npm run models:hd` | Prepare the high-detail meshes |
+| `npm run mediapipe` | Re-copy the MediaPipe wasm and model |
+
+---
+
+## Project layout
+
+```
+convex/            Backend: schema, auth, profiles, AI HTTP actions, voice token
+  ai.ts            /api/explain and /api/chat (Together AI)
+  voice.ts         voice.createToken (Deepgram)
+  auth.ts          Convex Auth (email and password)
+  http.ts          HTTP routes
+server/            Vite plugin for local-only mode: explain, chat, socratic, voice token
+scripts/           Asset pipelines: GLB builders, MediaPipe/Draco copy, HD prep
+public/models/     Schematic packs, skeleton, HD meshes
+src/
+  App.tsx          The lab: header, stage, panels, controls
+  components/      Viewport, CameraRig, HandTracker, VoiceMic, ChatPanel, LayerHud, …
+  anatomy/         Model loaders (skeleton, HD regions, picking, lighting)
+  lib/             Gestures, voice session, packs, layers, theme, profile, bridge
+  data/            Pack catalogs (JSON)
+docs/              Convex setup and research notes
+```
+
+---
+
+## Deploying
+
+The app is built for Vercel and Convex:
+
+1. Create a production deployment in the Convex dashboard and copy its **deploy key**.
+2. In Vercel, set `CONVEX_DEPLOY_KEY` and use the build command
+   `npx convex deploy --cmd 'npm run build'`.
+3. Set the production keys on Convex:
+   ```bash
+   npx convex env set SITE_URL https://your-domain --prod
+   npx convex env set TOGETHER_API_KEY <key> --prod
+   npx convex env set DEEPGRAM_API_KEY <key> --prod
+   ```
+   Then generate production auth keys (`JWT_PRIVATE_KEY`, `JWKS`) as described in [docs/convex-setup.md](docs/convex-setup.md).
+4. Serve the site over HTTPS so the camera and microphone work.
+
+---
+
+## Contributing
+
+Issues and pull requests are welcome.
+
+- Run `npm test` and `npm run build` before opening a PR.
+- Gesture logic lives in `src/lib/gestures.ts` and is fully unit-tested, so add a test in `gestures.test.ts` for any new gesture.
+- Before you change anything in `convex/`, read `convex/_generated/ai/guidelines.md`.
+- Keep secrets out of git and out of `VITE_` variables.
+
+---
+
+## Licenses
+
+- Schematic models: CC0 1.0 (see above).
+- High-detail models and third-party assets: see [ATTRIBUTIONS.md](ATTRIBUTIONS.md).
+- Source code: no license file has been added yet. Until one is, the default copyright applies.

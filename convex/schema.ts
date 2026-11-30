@@ -28,4 +28,11 @@ export default defineSchema({
     createdAt: v.number(),
     updatedAt: v.number(),
   }).index("by_userId", ["userId"]),
+  /** Free voice talk time per account. Seconds are counted on the server clock. */
+  voiceUsage: defineTable({
+    userId: v.id("users"),
+    secondsUsed: v.number(),
+    /** Server time of the last counted beat. Unset while no session is open. */
+    lastBeatAt: v.optional(v.number()),
+  }).index("by_userId", ["userId"]),
 });

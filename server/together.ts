@@ -31,11 +31,22 @@ function requestBody(config: TogetherConfig, options: ChatOptions, stream: boole
     ],
     temperature: options.temperature,
     max_tokens: options.maxTokens,
-    // GLM thinks before it answers by default. These answers are short and grounded on a note.
-    reasoning: { enabled: false },
+    // GLM-5.3 cannot turn thinking off, and `reasoning: { enabled: false }` is ignored. Low effort
+    // keeps the thinking to a few tokens, so it no longer eats the answer budget.
+    reasoning_effort: 'low',
     ...(options.json ? { response_format: { type: 'json_object' } } : {}),
     ...(stream ? { stream: true } : {}),
   })
+}
+
+/** A failed Together AI request, with the HTTP status so callers can explain a rejected key. */
+export class TogetherError extends Error {
+  readonly status: number
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = 'TogetherError'
+    this.status = status
+  }
 }
 
 async function post(config: TogetherConfig, body: string, fetcher: Fetch): Promise<Response> {
@@ -53,7 +64,7 @@ async function post(config: TogetherConfig, body: string, fetcher: Fetch): Promi
     } catch {
       message = text
     }
-    throw new Error(message.trim().slice(0, 400) || `Together AI returned ${response.status}.`)
+    throw new TogetherError(message.trim().slice(0, 400) || `Together AI returned ${response.status}.`, response.status)
   }
   return response
 }

@@ -17,6 +17,7 @@ export const GESTURE_ROWS: GestureRow[] = [
   { id: 'fist', name: 'Fist', result: 'Reset', group: 'main' },
   { id: 'point', name: 'Point up or down', result: 'Peel layers', group: 'main' },
   { id: 'swipe', name: 'Point sideways', result: 'Next or previous part', group: 'main' },
+  { id: 'circle', name: 'Circle one finger', result: 'Spin the model', group: 'main' },
   { id: 'palm-push', name: 'Palm push', result: 'Camera back', group: 'main' },
   { id: 'peace', name: 'Peace', result: 'Labels', group: 'support' },
   { id: 'three', name: 'Three fingers', result: 'Next pack', group: 'support' },

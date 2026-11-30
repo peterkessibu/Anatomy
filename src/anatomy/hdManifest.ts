@@ -1,4 +1,4 @@
-import type { PackId } from '../lib/packs.ts'
+import { isBodyPack, type PackId } from '../lib/packs.ts'
 
 export type HdRegionId = 'upper-limb' | 'lower-limb' | 'skull' | 'heart' | 'neuro' | 'torso' | 'full'
 
@@ -52,7 +52,7 @@ const LEG_MUSCLE_GROUPS = ['Muscles']
 
 /** Crisp uses the full Draco mesh. Fast uses the simplified LOD where one exists. */
 export function hdModelsForPack(packId: PackId, crisp: boolean): HdSpec[] {
-  if (packId === 'full') {
+  if (isBodyPack(packId)) {
     return [
       {
         id: 'torso',

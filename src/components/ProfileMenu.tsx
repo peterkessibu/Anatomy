@@ -3,11 +3,10 @@ import { greetingName } from '../lib/userProfile.ts'
 
 type ProfileMenuProps = {
   name: string
-  onEdit: () => void
   onSignOut: () => void
 }
 
-export function ProfileMenu({ name, onEdit, onSignOut }: ProfileMenuProps) {
+export function ProfileMenu({ name, onSignOut }: ProfileMenuProps) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
 
@@ -40,16 +39,6 @@ export function ProfileMenu({ name, onEdit, onSignOut }: ProfileMenuProps) {
       </button>
       {open ? (
         <div className="profile-pop" role="menu">
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setOpen(false)
-              onEdit()
-            }}
-          >
-            Edit profile
-          </button>
           <button
             type="button"
             role="menuitem"
